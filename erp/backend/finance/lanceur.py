@@ -23,7 +23,7 @@ def resume(request):
     annee = AnneeAcademique.courante()
     frais = cache.get_or_set(f'lanceur:finance:{annee.pk if annee else 0}', lambda: indicateurs_frais(annee), DUREE_CACHE)
     if frais['taux_recouvrement'] is None:
-        return entree('finance', unite='%', libelle='des frais encaissés', detail='Aucun frais attendu')
+        return entree('finance', unite='%', libelle='frais encaissés', detail='Aucun frais attendu')
     retards = frais['dossiers_en_retard']
-    return entree('finance', valeur=frais['taux_recouvrement'], unite='%', libelle='des frais encaissés',
+    return entree('finance', valeur=frais['taux_recouvrement'], unite='%', libelle='frais encaissés',
                   detail=_retards(retards), ton='alerte' if retards else 'normal')

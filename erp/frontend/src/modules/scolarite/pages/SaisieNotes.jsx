@@ -11,6 +11,7 @@ import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
 import { note, optionsClasses } from '../lib/format';
+import { pluriel } from '@/lib/texte';
 
 const CHAMPS = [['devoir', 'Devoir'], ['session', 'Session'], ['sr', 'Rattrapage']];
 
@@ -58,8 +59,8 @@ export default function SaisieNotes() {
       client.invalidateQueries({ queryKey: ['scolarite', 'saisie'] });
       const nbErreurs = Object.keys(r.erreurs ?? {}).length;
       toast({
-        title: `${r.enregistrees} note(s) enregistrée(s)`,
-        description: nbErreurs ? `${nbErreurs} ligne(s) à corriger, signalée(s) en rouge.` : undefined,
+        title: `${pluriel(r.enregistrees, 'note enregistrée', 'notes enregistrées')}`,
+        description: nbErreurs ? (nbErreurs > 1 ? `${pluriel(nbErreurs, 'ligne')} à corriger, signalées en rouge.` : '1 ligne à corriger, signalée en rouge.') : undefined,
         variant: nbErreurs && !r.enregistrees ? 'destructive' : undefined,
       });
     },

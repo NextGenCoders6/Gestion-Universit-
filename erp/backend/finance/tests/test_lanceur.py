@@ -24,7 +24,7 @@ class ResumeFinanceTests(Base):
         paiements.encaisser(self.a, '300000', 'especes')      # attendus 3 000 000 (deux dossiers L1), encaissés 300 000
         e = tuile(self.util)
         tableau = self.util.get('/api/finance/tableau-de-bord/').data
-        self.assertEqual((e['valeur'], e['unite'], e['libelle']), (10.0, '%', 'des frais encaissés'))
+        self.assertEqual((e['valeur'], e['unite'], e['libelle']), (10.0, '%', 'frais encaissés'))
         retards = tableau['dossiers_en_retard']
         self.assertEqual(e['ton'], 'alerte' if retards else 'normal')
         self.assertEqual(e['detail'], 'Aucun dossier en retard' if retards == 0 else

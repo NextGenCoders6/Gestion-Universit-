@@ -8,6 +8,7 @@ import PageHeader from '@/components/shared/PageHeader';
 import Pastille from '@/components/shared/Pastille';
 import * as api from '../api';
 import { dateFr } from '../lib/format';
+import { pluriel } from '@/lib/texte';
 
 function joursRestants(date) {
   return Math.ceil((new Date(`${date}T00:00:00`) - new Date()) / 86_400_000);
@@ -20,7 +21,7 @@ export default function TableauDeBord() {
       <PageHeader titre="Tableau de bord" description="Effectifs sous contrat, échéances et vacations." />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicateur libelle="Enseignants actifs" valeur={d?.enseignants_actifs} icone={GraduationCap} lien="../enseignants?actif=true"
-          detail={d && `${d.enseignants_permanents} permanent(s), ${d.enseignants_vacataires} vacataire(s), ${d.chefs_departement} chef(s) de département`} />
+          detail={d && `${pluriel(d.enseignants_permanents, 'permanent')}, ${pluriel(d.enseignants_vacataires, 'vacataire')}, ${pluriel(d.chefs_departement, 'chef de département', 'chefs de département')}`} />
         <Indicateur libelle="Personnel actif" valeur={d?.personnel_actif} icone={Users} ton="info" lien="../personnel?actif=true"
           detail="Employés sous contrat en cours" />
         <Indicateur libelle="Vacations à confirmer" valeur={d?.vacations_a_confirmer} icone={Clock} ton="warning" lien="../vacations"

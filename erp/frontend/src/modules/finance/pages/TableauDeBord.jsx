@@ -7,14 +7,14 @@ import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
 import GraphiqueTresorerie from '../components/GraphiqueTresorerie';
 import { fcfa } from '../lib/format';
+import { pluriel, pourcentage } from '@/lib/texte';
 
 export default function TableauDeBord() {
   const d = useQuery({ queryKey: ['finance', 'tableau'], queryFn: () => api.tableauDeBord() }).data;
   if (!d) return <p className="text-sm text-muted-foreground">Chargement…</p>;
   const alertes = [
-    d.dossiers_en_retard > 0 && { texte: `${d.dossiers_en_retard} dossier(s) en retard : ${fcfa(d.montant_en_retard)} de mensualités échues non réglées.`, lien: '../frais?retard=true', ton: 'rouge' },
-    d.dossiers_sans_tarif > 0 && { texte: `${d.dossiers_sans_tarif} dossier(s) à 0 faute de tarif pour leur niveau (Paramètres → Tarifs).`, lien: '../frais', ton: 'ambre' },
-    d.trop_percus > 0 && { texte: `${d.trop_percus} trop-perçu(s) : ${fcfa(d.montant_trop_percu)}.`, lien: '../frais', ton: 'ambre' },
+    d.dossiers_sans_tarif > 0 && { texte: `${pluriel(d.dossiers_sans_tarif, 'dossier')} à 0 faute de tarif pour leur niveau (Paramètres → Tarifs).`, lien: '../frais', ton: 'ambre' },
+    d.trop_percus > 0 && { texte: `${pluriel(d.trop_percus, 'trop-perçu')} : ${fcfa(d.montant_trop_percu)}.`, lien: '../frais', ton: 'ambre' },
   ].filter(Boolean);
   const reste = Math.max(0, d.frais_attendus - d.frais_encaisses - d.montant_en_retard);
   return (
@@ -31,7 +31,7 @@ export default function TableauDeBord() {
             </div>
           )} />
         <Indicateur libelle="Mensualités en retard" valeur={fcfa(d.montant_en_retard)} icone={CalendarClock} ton="danger" lien="../frais?retard=true"
-          detail={`${d.dossiers_en_retard} dossier(s) sur ${d.dossiers}`} />
+          detail={`${pluriel(d.dossiers_en_retard, 'dossier')} sur ${d.dossiers}`} />
         <Indicateur libelle="Paie en attente" valeur={fcfa(d.paie_en_attente)} icone={Users} ton="warning" lien="../paie-enseignants"
           detail="Salaires et vacations restant à payer" />
       </div>
@@ -58,7 +58,7 @@ export default function TableauDeBord() {
         <section className="carte p-5">
           <h2 className="font-semibold tracking-tight">Recouvrement des frais</h2>
           <p className="mb-5 text-sm text-muted-foreground">Situation des {d.dossiers} dossiers de l’année.</p>
-          <Anneau titre="Recouvrement des frais de scolarité" centre={`${d.taux_recouvrement} %`} sousCentre="recouvré" formater={fcfa}
+          <Anneau titre="Recouvrement des frais de scolarité" centre={pourcentage(d.taux_recouvrement)} sousCentre="recouvré" formater={fcfa}
             segments={[
               { libelle: 'Encaissé', valeur: d.frais_encaisses, couleur: 'hsl(var(--success))' },
               { libelle: 'En retard', valeur: d.montant_en_retard, couleur: 'hsl(var(--destructive))' },

@@ -14,6 +14,7 @@ import { useClasses, useEstSecretariat, useSelection } from '../hooks';
 import { optionsClasses, STATUTS_ETUDIANT } from '../lib/format';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import Pastille from '@/components/shared/Pastille';
+import { pluriel } from '@/lib/texte';
 
 const libelleStatut = (s) => STATUTS_ETUDIANT.find((x) => x.valeur === s)?.libelle ?? s;
 
@@ -40,7 +41,7 @@ export default function Etudiants() {
 
   return (
     <div className="space-y-4">
-      <PageHeader titre="Étudiants" description={`${liste.data?.count ?? 0} étudiant(s) dans votre périmètre.`}>
+      <PageHeader titre="Étudiants" description={`${pluriel(liste.data?.count ?? 0, 'étudiant')} dans votre périmètre.`}>
         {secretariat && <Button onClick={() => setCreation(true)}><Plus /> Nouvel étudiant</Button>}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-[1fr_280px] lg:max-w-3xl">

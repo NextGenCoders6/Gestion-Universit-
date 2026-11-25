@@ -10,6 +10,7 @@ import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
 import { couleurDecision, note, optionsClasses } from '../lib/format';
+import { pluriel } from '@/lib/texte';
 
 export default function Deliberation() {
   const { toast } = useToast();
@@ -29,7 +30,7 @@ export default function Deliberation() {
     mutationFn: () => api.enregistrerDeliberation({ classe: Number(classe), semestre }),
     onSuccess: (r) => {
       client.setQueryData(['scolarite', 'deliberation', classe, semestre], r);
-      toast({ title: 'Délibération enregistrée', description: `${r.lignes.length} résultat(s) enregistré(s).` });
+      toast({ title: 'Délibération enregistrée', description: `${pluriel(r.lignes.length, 'résultat enregistré', 'résultats enregistrés')}.` });
     },
     onError: (e) => toast({ title: 'Enregistrement impossible', description: erreursServeur(e).global, variant: 'destructive' }),
   });
@@ -53,7 +54,7 @@ export default function Deliberation() {
   const valider = async () => {
     const ok = await confirmer({
       titre: d?.deliberee ? 'Mettre à jour la délibération ?' : 'Enregistrer la délibération ?',
-      description: d?.ecs_non_saisis ? `${d.ecs_non_saisis} note(s) ne sont pas saisies : elles seront ignorées du calcul.`
+      description: d?.ecs_non_saisis ? (d.ecs_non_saisis > 1 ? `${pluriel(d.ecs_non_saisis, 'note')} ne sont pas saisies : elles seront ignorées du calcul.` : "1 note n'est pas saisie : elle sera ignorée du calcul.")
         : 'Les résultats deviennent officiels : relevés et espace étudiant les afficheront.',
       libelleConfirmer: 'Enregistrer',
     });

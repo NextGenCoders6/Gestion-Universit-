@@ -11,6 +11,7 @@ import * as api from '../api';
 import Formulaire from '../Formulaire';
 import { STATUTS_BUS, useEstResponsableLogistique } from '../hooks';
 import Pastille from '@/components/shared/Pastille';
+import { pluriel } from '@/lib/texte';
 
 const CHAMPS = [
   { nom: 'numero', label: 'Numéro', requis: true },
@@ -48,7 +49,7 @@ export default function Bus() {
             <p className="text-sm">{b.affectation_active ? <>{b.affectation_active.chauffeur} · {b.affectation_active.trajet}</> : <span className="text-muted-foreground">Aucune affectation en cours</span>}</p>
             {responsable && (
               <div className="flex gap-1">
-                <Button size="sm" variant="outline" aria-label={`Statut du bus ${b.numero}`} onClick={() => setDialogue({ statut: b })}>Statut</Button>
+                <Button size="sm" variant="outline" aria-label={`Changer le statut du bus ${b.numero}`} onClick={() => setDialogue({ statut: b })}>Changer le statut</Button>
                 <Button size="icon-sm" variant="ghost" aria-label={`Modifier le bus ${b.numero}`} onClick={() => setDialogue({ modifier: b })}><Pencil /></Button>
                 <Button size="icon-sm" variant="ghost" className="text-destructive" aria-label={`Supprimer le bus ${b.numero}`} onClick={async () => {
                   if (!(await confirmer({ titre: `Supprimer le bus ${b.numero} ?`, libelleConfirmer: 'Supprimer', destructif: true }))) return;
@@ -70,7 +71,7 @@ export default function Bus() {
         envoyer={async (v) => {
           const r = await api.changerStatut(dialogue.statut.id, v.statut);
           rafraichir();
-          toast({ title: 'Statut mis à jour', description: r.affectations_terminees ? `${r.affectations_terminees} affectation terminée.` : undefined });
+          toast({ title: 'Statut mis à jour', description: r.affectations_terminees ? `${pluriel(r.affectations_terminees, 'affectation terminée', 'affectations terminées')}.` : undefined });
         }} />}
     </div>
   );

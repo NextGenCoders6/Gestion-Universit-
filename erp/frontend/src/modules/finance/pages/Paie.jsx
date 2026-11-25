@@ -15,6 +15,7 @@ import { MontantDialog, MotifDialog, PaiementDialog } from '../components/Dialog
 import { useEstResponsableFinance } from '../hooks';
 import { dateFr, fcfa, moisCourant, STATUTS_PAIE } from '../lib/format';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
+import { pluriel } from '@/lib/texte';
 
 function Paiements({ ligne, responsable, onAnnuler }) {
   const { toast } = useToast();
@@ -55,7 +56,7 @@ export default function Paie({ role, titre }) {
     try {
       const r = await api.genererPaie(mois);
       rafraichir();
-      toast({ title: `Paie de ${r.mois}`, description: `${r.creees} ligne(s) créée(s), ${r.existantes} déjà présente(s).` });
+      toast({ title: `Paie de ${r.mois}`, description: `${pluriel(r.creees, 'ligne créée', 'lignes créées')}, ${pluriel(r.existantes, 'déjà présente', 'déjà présentes')}.` });
     } catch (e) { toast({ title: 'Génération impossible', description: messageErreur(e), variant: 'destructive' }); }
   };
   const lignes = liste.data?.results ?? [];

@@ -8,7 +8,7 @@ import Lanceur from './Lanceur';
 
 vi.mock('@/api/lanceur', () => ({ lireLanceur: vi.fn() }));
 
-const FINANCE = { module: 'finance', valeur: 26.9, unite: '%', libelle: 'des frais encaissés', detail: '24 dossiers en retard', ton: 'alerte' };
+const FINANCE = { module: 'finance', valeur: 26.9, unite: '%', libelle: 'frais encaissés', detail: '24 dossiers en retard', ton: 'alerte' };
 const RH = { module: 'rh', valeur: 0, unite: '', libelle: 'contrats à échéance', detail: 'Aucune vacation à confirmer', ton: 'normal' };
 
 function connecter(modules, roles = []) {
@@ -48,7 +48,7 @@ describe('Lanceur', () => {
     expect(finance).toHaveAttribute('href', '/finance');
     expect(await within(finance).findByText('26,9')).toBeInTheDocument();
     expect(within(finance).getByText('%')).toBeInTheDocument();
-    expect(within(finance).getByText('des frais encaissés')).toBeInTheDocument();
+    expect(within(finance).getByText('frais encaissés')).toBeInTheDocument();
     expect(within(finance).getByText('24 dossiers en retard')).toBeInTheDocument();
     expect(within(screen.getByRole('link', { name: /Ressources humaines/ })).getByText('0')).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Logistique/ })).not.toBeInTheDocument();

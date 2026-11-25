@@ -38,7 +38,7 @@ describe('Logistique', () => {
   it('avertit avant de mettre en maintenance un bus affecté', async () => {
     const user = userEvent.setup();
     rendre(<Bus />, ['responsable']);
-    await user.click(await screen.findByRole('button', { name: /Statut du bus 01/ }));
+    await user.click(await screen.findByRole('button', { name: /Changer le statut du bus 01/ }));
     const dialog = within(screen.getByRole('dialog'));
     await user.selectOptions(dialog.getByLabelText(/^Statut/), 'maintenance');
     expect(dialog.getByText(/NZABA Didier.*sera terminée/)).toBeInTheDocument();

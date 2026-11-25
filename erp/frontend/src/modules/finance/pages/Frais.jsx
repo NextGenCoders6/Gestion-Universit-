@@ -11,6 +11,7 @@ import * as api from '../api';
 import { BadgeStatut } from '../components/Badges';
 import { dateFr, fcfa, STATUTS_FRAIS } from '../lib/format';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
+import { pluriel } from '@/lib/texte';
 
 export default function Frais() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export default function Frais() {
   ];
   return (
     <div className="space-y-4">
-      <PageHeader titre="Frais étudiants" description={`${liste.data?.count ?? 0} dossier(s).`} />
+      <PageHeader titre="Frais étudiants" description={`${pluriel(liste.data?.count ?? 0, 'dossier')}.`} />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <form className="space-y-1.5 sm:col-span-2" onSubmit={(e) => { e.preventDefault(); choisir({ q: recherche.trim(), page: '' }); }}>
           <label htmlFor="recherche" className="text-sm font-medium">Rechercher</label>

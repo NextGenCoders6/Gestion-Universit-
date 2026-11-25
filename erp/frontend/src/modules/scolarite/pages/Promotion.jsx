@@ -11,6 +11,7 @@ import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
 import { couleurDecision, optionsClasses } from '../lib/format';
+import { pluriel } from '@/lib/texte';
 
 export default function Promotion() {
   const { toast } = useToast();
@@ -37,7 +38,7 @@ export default function Promotion() {
       setCoches({});
       setFilieres({});
       client.invalidateQueries({ queryKey: ['scolarite'] });
-      toast({ title: `${r.promus} étudiant(s) inscrit(s) pour l'année suivante` });
+      toast({ title: `${pluriel(r.promus, 'étudiant inscrit', 'étudiants inscrits')} pour l'année suivante` });
     },
     onError: (e) => toast({ title: 'Passage impossible', description: erreursServeur(e).global, variant: 'destructive' }),
   });
@@ -45,7 +46,7 @@ export default function Promotion() {
   const etudiants = donnees.data?.etudiants ?? [];
   const nbChoisis = l1 ? Object.values(filieres).filter(Boolean).length : Object.values(coches).filter(Boolean).length;
   const valider = async () => {
-    if (await confirmer({ titre: `Inscrire ${nbChoisis} étudiant(s) pour l'année suivante ?`,
+    if (await confirmer({ titre: `Inscrire ${pluriel(nbChoisis, 'étudiant')} pour l'année suivante ?`,
       description: 'Leur inscription actuelle sera clôturée.', libelleConfirmer: 'Inscrire' })) appliquer.mutate();
   };
 
@@ -63,7 +64,7 @@ export default function Promotion() {
       )}
       {bilan?.ignores?.length > 0 && (
         <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
-          <p className="font-medium">{bilan.ignores.length} étudiant(s) non inscrit(s) :</p>
+          <p className="font-medium">{pluriel(bilan.ignores.length, 'étudiant non inscrit', 'étudiants non inscrits')} :</p>
           <ul className="list-disc pl-5">{bilan.ignores.map((x) => <li key={x.etudiant}>{x.motif}</li>)}</ul>
         </div>
       )}

@@ -1,5 +1,5 @@
 /**
- * Utilisateurs et droits : un niveau par module (comme Odoo), et pour la
+ * Utilisateurs et droits : un niveau par module, et pour la
  * Scolarité une faculté de rattachement facultative.
  */
 import { useState } from 'react';
@@ -104,7 +104,7 @@ export default function Utilisateurs() {
 
   return (
     <div className="space-y-4">
-      <PageHeader titre="Utilisateurs et droits" description="Un niveau d’accès par module, comme dans Odoo.">
+      <PageHeader titre="Utilisateurs et droits" description="Un niveau d’accès par module : lecture, saisie ou responsable.">
         <Button onClick={() => ouvrir(null)} disabled={modules.isLoading}>
           <Plus className="size-4" /> Nouvel utilisateur
         </Button>

@@ -13,6 +13,7 @@ import { libelleContrat } from '../lib/format';
 import NouvelleFicheDialog from './NouvelleFicheDialog';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import Pastille from '@/components/shared/Pastille';
+import { pluriel } from '@/lib/texte';
 
 export default function ListeFiches({ role, titre, lister, colonnes, filtres = [] }) {
   const navigate = useNavigate();
@@ -41,7 +42,7 @@ export default function ListeFiches({ role, titre, lister, colonnes, filtres = [
 
   return (
     <div className="space-y-4">
-      <PageHeader titre={titre} description={`${liste.data?.count ?? 0} fiche(s).`}>
+      <PageHeader titre={titre} description={`${pluriel(liste.data?.count ?? 0, 'fiche')}.`}>
         {responsable && (
           <Button onClick={() => setCreation(true)}><Plus /> {role === 'enseignant' ? 'Nouvel enseignant' : 'Nouveau membre'}</Button>
         )}
