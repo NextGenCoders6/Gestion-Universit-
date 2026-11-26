@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, BarChart3, MapPin, UserCheck, Users } from '@/components/ui/icons';
 import { Anneau, BarresRepartition } from '@/components/shared/Graphiques';
+import EtatRequete from '@/components/shared/EtatRequete';
 import Indicateur from '@/components/shared/Indicateur';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
@@ -8,13 +9,20 @@ import * as api from '../api';
 const fcfa = (v) => `${Number(v ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} FCFA`;
 
 export default function TableauDeBord() {
-  const d = useQuery({ queryKey: ['logistique', 'tableau'], queryFn: api.tableauDeBord }).data;
-  const couts = useQuery({ queryKey: ['logistique', 'couts'], queryFn: () => api.couts() }).data;
-  if (!d) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  const s = d.bus_par_statut;
+  const tableau = useQuery({ queryKey: ['logistique', 'tableau'], queryFn: api.tableauDeBord });
+  const couts = useQuery({ queryKey: ['logistique', 'couts'], queryFn: () => api.couts() });
   return (
     <div className="space-y-6">
       <PageHeader titre="Tableau de bord" description="Parc, affectations et coûts de transport." />
+      <EtatRequete requete={tableau} lignes={4}>{(d) => <Contenu d={d} couts={couts} />}</EtatRequete>
+    </div>
+  );
+}
+
+function Contenu({ d, couts }) {
+  const s = d.bus_par_statut;
+  return (
+    <div className="space-y-6">
       {d.alertes.length > 0 && (
         <ul className="space-y-2">{d.alertes.map((a) => (
           <li key={a.affectation} className="flex items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-100">
@@ -39,9 +47,9 @@ export default function TableauDeBord() {
         <section className="carte p-5 lg:col-span-2">
           <h2 className="font-semibold tracking-tight">Coûts par bus</h2>
           <p className="mb-5 text-sm text-muted-foreground">Carburant, entretien et réparations enregistrés par la Finance.</p>
-          {couts
-            ? <BarresRepartition formater={fcfa} lignes={couts.par_bus.map((b) => ({ libelle: `Bus ${b.numero}`, valeur: b.total }))} />
-            : <p className="text-sm text-muted-foreground">Chargement…</p>}
+          <EtatRequete requete={couts} lignes={1}>
+            {(c) => <BarresRepartition formater={fcfa} lignes={c.par_bus.map((b) => ({ libelle: `Bus ${b.numero}`, valeur: b.total }))} />}
+          </EtatRequete>
         </section>
       </div>
     </div>

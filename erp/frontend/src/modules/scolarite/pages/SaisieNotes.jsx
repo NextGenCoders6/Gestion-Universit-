@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertTriangle, CheckCircle2 } from '@/components/ui/icons';
+import EtatRequete from '@/components/shared/EtatRequete';
 import PageHeader from '@/components/shared/PageHeader';
 import Pastille from '@/components/shared/Pastille';
 import { useGardeModifications } from '@/hooks/useGardeModifications';
@@ -105,9 +106,7 @@ export default function SaisieNotes() {
       {grille.data?.deliberee && !grille.data?.archivee && (
         <p className="text-sm text-muted-foreground">Ce semestre est déjà délibéré : rouvrez la délibération pour modifier les notes.</p>
       )}
-      {grille.isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
-      {grille.isError && <p className="text-sm text-destructive">{erreursServeur(grille.error).global}</p>}
-      {grille.data && (
+      <EtatRequete requete={grille} lignes={3}>{() => (
         <div className="carte max-h-[70vh] overflow-auto">
           <table className="w-full text-sm">
             <thead className="sticky top-0 z-10 bg-muted text-xs uppercase tracking-wider text-muted-foreground">
@@ -158,7 +157,7 @@ export default function SaisieNotes() {
             </tbody>
           </table>
         </div>
-      )}
+      )}</EtatRequete>
       {nbModifies > 0 && !lectureSeule && (
         <div className="carte sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 px-4 py-3 shadow-flottant">
           <p className="mr-auto text-sm text-muted-foreground">

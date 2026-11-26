@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, Clock, GraduationCap, Users } from '@/components/ui/icons';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import { Anneau } from '@/components/shared/Graphiques';
+import EtatRequete from '@/components/shared/EtatRequete';
 import Indicateur from '@/components/shared/Indicateur';
 import PageHeader from '@/components/shared/PageHeader';
 import Pastille from '@/components/shared/Pastille';
@@ -15,10 +16,12 @@ function joursRestants(date) {
 }
 
 export default function TableauDeBord() {
-  const d = useQuery({ queryKey: ['rh', 'tableau'], queryFn: api.tableauDeBord }).data;
+  const tableau = useQuery({ queryKey: ['rh', 'tableau'], queryFn: api.tableauDeBord });
   return (
     <div className="space-y-6">
       <PageHeader titre="Tableau de bord" description="Effectifs sous contrat, échéances et vacations." />
+      <EtatRequete requete={tableau} lignes={4}>{(d) => (
+      <>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicateur libelle="Enseignants actifs" valeur={d?.enseignants_actifs} icone={GraduationCap} lien="../enseignants?actif=true"
           detail={d && `${pluriel(d.enseignants_permanents, 'permanent')}, ${pluriel(d.enseignants_vacataires, 'vacataire')}, ${pluriel(d.chefs_departement, 'chef de département', 'chefs de département')}`} />
@@ -58,6 +61,8 @@ export default function TableauDeBord() {
           </ul>
         </section>
       </div>
+      </>
+      )}</EtatRequete>
     </div>
   );
 }

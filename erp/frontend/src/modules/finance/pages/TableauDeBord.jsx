@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, BarChart3, CalendarClock, ChevronRight, GraduationCap, Users } from '@/components/ui/icons';
 import { Anneau } from '@/components/shared/Graphiques';
+import EtatRequete from '@/components/shared/EtatRequete';
 import Indicateur from '@/components/shared/Indicateur';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
@@ -10,8 +11,17 @@ import { fcfa } from '../lib/format';
 import { pluriel, pourcentage } from '@/lib/texte';
 
 export default function TableauDeBord() {
-  const d = useQuery({ queryKey: ['finance', 'tableau'], queryFn: () => api.tableauDeBord() }).data;
-  if (!d) return <p className="text-sm text-muted-foreground">Chargement…</p>;
+  const tableau = useQuery({ queryKey: ['finance', 'tableau'], queryFn: () => api.tableauDeBord() });
+  const annee = tableau.data?.annee_libelle;
+  return (
+    <div className="space-y-6">
+      <PageHeader titre="Tableau de bord" description={annee ? `Année académique ${annee} · trésorerie, frais et paie.` : 'Trésorerie, frais et paie.'} />
+      <EtatRequete requete={tableau} lignes={4}>{(d) => <Contenu d={d} />}</EtatRequete>
+    </div>
+  );
+}
+
+function Contenu({ d }) {
   const alertes = [
     d.dossiers_sans_tarif > 0 && { texte: `${pluriel(d.dossiers_sans_tarif, 'dossier')} à 0 faute de tarif pour leur niveau (Paramètres → Tarifs).`, lien: '../frais', ton: 'ambre' },
     d.trop_percus > 0 && { texte: `${pluriel(d.trop_percus, 'trop-perçu')} : ${fcfa(d.montant_trop_percu)}.`, lien: '../frais', ton: 'ambre' },
@@ -19,7 +29,6 @@ export default function TableauDeBord() {
   const reste = Math.max(0, d.frais_attendus - d.frais_encaisses - d.montant_en_retard);
   return (
     <div className="space-y-6">
-      <PageHeader titre="Tableau de bord" description={`Année académique ${d.annee_libelle ?? '—'} · trésorerie, frais et paie.`} />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Indicateur libelle="Solde de l’année" valeur={fcfa(d.solde)} icone={BarChart3} ton="primary"
           detail={`${fcfa(d.recettes)} de recettes · ${fcfa(d.depenses)} de dépenses`} />
