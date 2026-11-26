@@ -5,10 +5,11 @@ import { REGISTRE } from '@/app/modules';
 import { hslVersRgb, ratioContraste, teinte, variablesRacine } from './contraste';
 
 const BLANC = '0 0% 100%';
-const VARIABLES = variablesRacine(
-  // Lu sur disque : en test, Vite ne fournit pas le texte brut d'un .css (?raw vide).
-  fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8'),
-);
+// Lu sur disque : en test, Vite ne fournit pas le texte brut d'un .css (?raw vide).
+const CSS = fs.readFileSync(path.resolve(process.cwd(), 'src/index.css'), 'utf8');
+const VARIABLES = variablesRacine(CSS);
+const SOMBRE = variablesRacine(CSS, '.dark');
+const CARTE_SOMBRE = '222 18% 10%';
 
 describe('ratioContraste', () => {
   it('noir sur blanc : 21', () => expect(ratioContraste('0 0% 0%', BLANC)).toBeCloseTo(21, 1));
@@ -17,7 +18,7 @@ describe('ratioContraste', () => {
 });
 
 describe('Jetons de couleur (WCAG AA)', () => {
-  it.each(['--warning', '--success', '--info', '--destructive', '--primary'])('%s : texte lisible sur blanc et sur sa teinte', (nom) => {
+  it.each(['--warning', '--success', '--info', '--destructive', '--primary', '--uccb-vert', '--uccb-rouge', '--uccb-or-texte', '--pastille-violet'])('%s : texte lisible sur blanc et sur sa teinte', (nom) => {
     const couleur = VARIABLES[nom];
     expect(ratioContraste(couleur, BLANC)).toBeGreaterThanOrEqual(4.5);
     expect(ratioContraste(hslVersRgb(couleur), teinte(couleur))).toBeGreaterThanOrEqual(4.5);
@@ -26,6 +27,24 @@ describe('Jetons de couleur (WCAG AA)', () => {
   it('--input : contour de champ au moins 3:1 sur blanc', () => {
     expect(ratioContraste(VARIABLES['--input'], BLANC)).toBeGreaterThanOrEqual(3);
   });
+});
+
+describe('Jetons de marque', () => {
+  it('--primary reprend --uccb-vert', () => expect(VARIABLES['--primary']).toBe(VARIABLES['--uccb-vert']));
+  it('--destructive reprend --uccb-rouge', () => expect(VARIABLES['--destructive']).toBe(VARIABLES['--uccb-rouge']));
+  it('--uccb-or se détache de la barre latérale (3:1)', () =>
+    expect(ratioContraste(VARIABLES['--uccb-or'], VARIABLES['--sidebar'])).toBeGreaterThanOrEqual(3));
+  it.each(['--destructive', '--pastille-violet', '--success', '--warning', '--info'])('%s sombre : lisible sur la carte sombre', (nom) =>
+    expect(ratioContraste(SOMBRE[nom], CARTE_SOMBRE)).toBeGreaterThanOrEqual(4.5));
+});
+
+describe('Palette des graphiques', () => {
+  const noms = Array.from({ length: 7 }, (_, i) => `--graphique-${i + 1}`);
+  it.each(noms)('%s : 3:1 sur carte claire et sombre', (nom) => {
+    expect(ratioContraste(VARIABLES[nom], BLANC)).toBeGreaterThanOrEqual(3);
+    expect(ratioContraste(VARIABLES[nom], CARTE_SOMBRE)).toBeGreaterThanOrEqual(3);
+  });
+  it('commence par le vert UCCB', () => expect(parseFloat(VARIABLES['--graphique-1'])).toBeCloseTo(147.6, 1));
 });
 
 describe('Couleurs des modules', () => {

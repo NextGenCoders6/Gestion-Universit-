@@ -5,9 +5,15 @@
 
 @layer base {
   /* Thème « institutionnel premium » : toile gris chaud, cartes blanches en léger relief,
-     neutres chauds, vert UCCB (#0B7A3F) en primaire. Chaque module pose sa couleur
+     neutres chauds, vert UCCB (#0B7A3E) en primaire. Chaque module pose sa couleur
      d'accent dans --module (voir app/modules.js → couleur). */
   :root {
+    /* Couleurs de marque UCCB (logo, drapeau), assagies pour l'écran. --primary et
+       --destructive en reprennent les valeurs (vérifié par contraste.test.js). */
+    --uccb-vert: 147.6 83.4% 26.1%;
+    --uccb-or: 46 100% 48%;
+    --uccb-or-texte: 42 85% 28%;
+    --uccb-rouge: 350 85% 42%;
     --canvas: 40 14% 97%;
     --background: 0 0% 100%;
     --foreground: 222 28% 12%;
@@ -19,7 +25,7 @@
     --muted-foreground: 222 9% 43%;
     --accent: 147 40% 95%;
     --accent-foreground: 147.6 83.4% 20%;
-    --destructive: 2 74% 46%;
+    --destructive: 350 85% 42%;
     --destructive-foreground: 0 0% 100%;
     /* Seuils WCAG AA (texte 4,5:1, contour 3:1) vérifiés par src/lib/contraste.test.js. */
     --success: 147 70% 28%;
@@ -38,8 +44,22 @@
     --sidebar-foreground: 150 20% 96%;
     --sidebar-muted: 150 14% 72%;
     --module: 147.6 83.4% 26.1%;
+    /* Ton violet des pastilles (catégorie sans sens de statut). */
+    --pastille-violet: 262 55% 48%;
+    /* Palette catégorielle des graphiques : au moins 3:1 sur carte claire et sombre,
+       valable dans les deux modes. La première couleur est le vert UCCB. */
+    --graphique-1: 147.6 70% 30%;
+    --graphique-2: 221 65% 50%;
+    --graphique-3: 36 85% 40%;
+    --graphique-4: 262 50% 55%;
+    --graphique-5: 330 60% 48%;
+    --graphique-6: 190 70% 34%;
+    --graphique-7: 215 16% 50%;
   }
   .dark {
+    --uccb-or-texte: 46 100% 60%;
+    --uccb-rouge: 350 75% 60%;
+    --pastille-violet: 262 60% 70%;
     --canvas: 220 18% 6%;
     --background: 222 18% 9%;
     --foreground: 40 12% 94%;
@@ -51,7 +71,7 @@
     --muted-foreground: 220 9% 64%;
     --accent: 147 30% 16%;
     --accent-foreground: 147.6 60% 70%;
-    --destructive: 2 70% 55%;
+    --destructive: 350 75% 60%;
     --destructive-foreground: 0 0% 100%;
     --success: 147 55% 48%;
     --warning: 38 92% 56%;

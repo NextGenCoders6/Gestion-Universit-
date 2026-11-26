@@ -35,8 +35,10 @@ export function teinte(hsl, part = 0.1) {
   return hslVersRgb(hsl).map((c) => Math.round(c * part + 255 * (1 - part)));
 }
 
-/** Variables du premier bloc `:root { … }` d'une feuille de style : { '--warning': '35 92% 32%', … }. */
-export function variablesRacine(css) {
-  const bloc = css.match(/:root\s*{([^}]*)}/)?.[1] ?? '';
+/** Variables du premier bloc `selecteur { … }` d'une feuille de style (`:root` par défaut,
+ *  `.dark` pour le mode sombre) : { '--warning': '35 92% 32%', … }. */
+export function variablesRacine(css, selecteur = ':root') {
+  const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const bloc = css.match(new RegExp(`${echappe}\\s*{([^}]*)}`))?.[1] ?? '';
   return Object.fromEntries([...bloc.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, nom, v]) => [nom, v.trim()]));
 }
