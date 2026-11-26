@@ -12,6 +12,7 @@ import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
 import { couleurDecision, optionsClasses } from '../lib/format';
 import { pluriel } from '@/lib/texte';
+import { classeTon } from '@/lib/tons';
 
 export default function Promotion() {
   const { toast } = useToast();
@@ -60,10 +61,10 @@ export default function Promotion() {
         onChange={(v) => { setBilan(null); setCoches({}); setFilieres({}); choisir({ classe: v }); }} />
       {donnees.isError && <p className="text-sm text-destructive">{erreursServeur(donnees.error).global}</p>}
       {classeChoisie && !l1 && donnees.data && !donnees.data.classe_cible && (
-        <p className="text-sm text-amber-700">Aucune classe de niveau suivant pour l'année suivante (fin de cycle ou classe à créer dans Paramètres).</p>
+        <p className="text-sm text-warning">Aucune classe de niveau suivant pour l'année suivante (fin de cycle ou classe à créer dans Paramètres).</p>
       )}
       {bilan?.ignores?.length > 0 && (
-        <div role="alert" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+        <div role="alert" className={`rounded-md border border-warning/30 p-3 text-sm ${classeTon('ambre')}`}>
           <p className="font-medium">{pluriel(bilan.ignores.length, 'étudiant non inscrit', 'étudiants non inscrits')} :</p>
           <ul className="list-disc pl-5">{bilan.ignores.map((x) => <li key={x.etudiant}>{x.motif}</li>)}</ul>
         </div>

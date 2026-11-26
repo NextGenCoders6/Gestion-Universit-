@@ -15,14 +15,14 @@ export default function SeanceCard({ eventInfo }) {
     event.extendedProps;
 
   const typeStyle = SEANCE_COLORS[type_seance] || {
-    bg:     'bg-slate-50',
-    border: 'border-slate-400',
-    text:   'text-slate-900',
+    bg:     'bg-muted',
+    border: 'border-border',
+    text:   'text-foreground',
   };
 
   const statutStyle = STATUT_COLORS[statut] || {
-    bg:   'bg-slate-100',
-    text: 'text-slate-700',
+    bg:   'bg-muted',
+    text: 'text-muted-foreground',
   };
 
   const isAnnulee  = statut === 'Annulée';

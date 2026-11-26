@@ -41,7 +41,7 @@ export default function DossierFrais() {
       <div className="grid gap-3 sm:grid-cols-4">
         <div className="carte p-3"><p className="text-xs text-muted-foreground">Montant dû</p><p className="font-bold">{fcfa(d.montant_du)}{d.montant_ajuste && <span className="ml-1 text-xs font-normal text-muted-foreground">(ajusté)</span>}</p></div>
         <div className="carte p-3"><p className="text-xs text-muted-foreground">Payé</p><p className="font-bold">{fcfa(d.montant_paye)}</p></div>
-        <div className="carte p-3"><p className="text-xs text-muted-foreground">Reste</p><p className="font-bold">{fcfa(d.reste)}</p>{d.trop_percu > 0 && <p className="text-xs text-amber-700">Trop-perçu : {fcfa(d.trop_percu)}</p>}</div>
+        <div className="carte p-3"><p className="text-xs text-muted-foreground">Reste</p><p className="font-bold">{fcfa(d.reste)}</p>{d.trop_percu > 0 && <p className="text-xs text-warning">Trop-perçu : {fcfa(d.trop_percu)}</p>}</div>
         <div className="carte p-3"><p className="text-xs text-muted-foreground">Situation</p>
           {d.sans_tarif ? <BadgeStatut libelle="Sans tarif" alerte /> : d.en_retard ? <BadgeStatut libelle={`En retard : ${fcfa(d.montant_en_retard)}`} alerte /> : <BadgeStatut libelle={STATUTS_FRAIS[d.statut]} ok={d.statut === 'paye'} />}</div>
       </div>

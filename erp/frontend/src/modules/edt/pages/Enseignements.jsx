@@ -102,7 +102,7 @@ export default function Enseignements() {
                 label={`Avancement de ${l.ec_code}`} valeur={`${l.heures_effectuees} h faites, ${l.heures_consommees} h planifiées sur ${l.heures_max} h`} />
               <p className="text-xs text-muted-foreground">{l.heures_effectuees} h faites · {l.heures_consommees} h planifiées · {l.heures_max} h prévues</p>
               {totalAffecte > l.heures_max && (
-                <p className="flex items-center gap-1 text-xs font-medium text-amber-700">
+                <p className="flex items-center gap-1 text-xs font-medium text-warning">
                   <AlertTriangle className="size-3.5" /> Affectations ({totalAffecte} h) au-delà du volume de l’EC.
                 </p>
               )}

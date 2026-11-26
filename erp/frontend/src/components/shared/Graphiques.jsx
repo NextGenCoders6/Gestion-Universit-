@@ -1,7 +1,7 @@
 /** Petits graphiques SVG sans dépendance : anneau de répartition et barres de répartition. */
-// Teintes fixes et distinctes : la couleur du module n'y figure pas, sinon elle doublait
-// l'une d'elles (le violet des RH, par exemple).
-const PALETTE = ['hsl(221 83% 53%)', 'hsl(147.6 70% 34%)', 'hsl(36 88% 46%)', 'hsl(262 62% 56%)', 'hsl(330 65% 52%)', 'hsl(192 82% 38%)', 'hsl(215 16% 52%)'];
+// Palette catégorielle commune (jetons --graphique-1 à -7 de index.css, contrastes testés).
+// La couleur du module n'y figure pas : elle doublerait l'une des teintes.
+const PALETTE = Array.from({ length: 7 }, (_, i) => `hsl(var(--graphique-${i + 1}))`);
 
 const nombre = (v) => Number(v ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 });
 

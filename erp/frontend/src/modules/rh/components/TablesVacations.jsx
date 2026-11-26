@@ -22,7 +22,7 @@ export function TableVacations({ lignes, actions }) {
               <td className="px-2 py-1.5 text-center">
                 {l.vacation
                   ? <><Badge variant="secondary">{montant(l.vacation.montant)}</Badge><div className="text-xs text-muted-foreground">{heures(l.vacation.heures_retenues)} × {montant(l.vacation.taux_horaire)}{l.vacation.motif && ` · ${l.vacation.motif}`}</div></>
-                  : l.motif_blocage ? <span className="text-xs text-amber-700">{l.motif_blocage}</span>
+                  : l.motif_blocage ? <span className="text-xs text-warning">{l.motif_blocage}</span>
                     : <span className="text-xs text-muted-foreground">{l.terminee ? 'Terminée' : 'En cours'}</span>}
               </td>
               {actions && <td className="px-2 py-1.5 text-right">{actions(l)}</td>}

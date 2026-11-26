@@ -11,6 +11,7 @@ import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
 import { couleurDecision, note, optionsClasses } from '../lib/format';
 import { pluriel } from '@/lib/texte';
+import { classeTon } from '@/lib/tons';
 
 export default function Deliberation() {
   const { toast } = useToast();
@@ -101,7 +102,7 @@ export default function Deliberation() {
               ? <span className="rounded-md bg-primary/10 px-2 py-1 text-primary">Délibérée le {new Date(d.delibere_le).toLocaleString('fr-FR')}</span>
               : <span className="rounded-md bg-muted px-2 py-1 text-muted-foreground">Pas encore délibérée</span>}
             {d.ecs_non_saisis > 0 && (
-              <span role="alert" className="flex items-center gap-1 rounded-md bg-amber-100 px-2 py-1 text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+              <span role="alert" className={`flex items-center gap-1 rounded-md px-2 py-1 ${classeTon('ambre')}`}>
                 <AlertTriangle className="size-4" /> {d.ecs_non_saisis} notes non saisies : ignorées du calcul (pas comptées 0).
               </span>
             )}

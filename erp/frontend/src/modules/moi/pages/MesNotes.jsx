@@ -2,6 +2,7 @@
 import { useQuery } from '@tanstack/react-query';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
+import { classeTon } from '@/lib/tons';
 
 const note = (v) => (v === null || v === undefined ? '—' : Number(v).toFixed(2).replace('.', ','));
 
@@ -58,7 +59,7 @@ export default function MesNotes() {
         <div key={i.inscription} className="space-y-3">
           <h2 className="text-lg font-semibold">{i.classe}</h2>
           {i.resultats_masques && (
-            <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+            <p role="status" className={`rounded-md px-3 py-2 text-sm ${classeTon('ambre')}`}>
               {i.message_resultats}
             </p>
           )}

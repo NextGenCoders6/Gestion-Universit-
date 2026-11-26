@@ -5,6 +5,7 @@ import EtatRequete from '@/components/shared/EtatRequete';
 import Indicateur from '@/components/shared/Indicateur';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
+import { classeTon } from '@/lib/tons';
 
 const fcfa = (v) => `${Number(v ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} FCFA`;
 
@@ -25,7 +26,7 @@ function Contenu({ d, couts }) {
     <div className="space-y-6">
       {d.alertes.length > 0 && (
         <ul className="space-y-2">{d.alertes.map((a) => (
-          <li key={a.affectation} className="flex items-center gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-inset ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-100">
+          <li key={a.affectation} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${classeTon('ambre')}`}>
             <AlertTriangle className="size-4 shrink-0" />{a.message}</li>))}</ul>
       )}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

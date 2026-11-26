@@ -19,49 +19,50 @@ export const STATUT_LABELS = Object.freeze({
   [STATUT_SEANCE.REPORTEE]: 'Reportée',
 });
 
+// Couleurs des séances sur les jetons (mêmes tons que les pastilles, voir lib/tons.js).
 export const SEANCE_COLORS = Object.freeze({
   [TYPE_SEANCE.CM]: {
-    bg: 'bg-blue-100 dark:bg-blue-950/40',
-    text: 'text-blue-800 dark:text-blue-300',
-    border: 'border-blue-300 dark:border-blue-800',
+    bg: 'bg-info/10 dark:bg-info/15',
+    text: 'text-info',
+    border: 'border-info/30',
   },
   [TYPE_SEANCE.TD]: {
-    bg: 'bg-green-100 dark:bg-green-950/40',
-    text: 'text-green-800 dark:text-green-300',
-    border: 'border-green-300 dark:border-green-800',
+    bg: 'bg-success/10 dark:bg-success/15',
+    text: 'text-success',
+    border: 'border-success/30',
   },
   [TYPE_SEANCE.TP]: {
-    bg: 'bg-purple-100 dark:bg-purple-950/40',
-    text: 'text-purple-800 dark:text-purple-300',
-    border: 'border-purple-300 dark:border-purple-800',
+    bg: 'bg-pastille-violet/10 dark:bg-pastille-violet/15',
+    text: 'text-pastille-violet',
+    border: 'border-pastille-violet/30',
   },
 });
 
 export const STATUT_COLORS = Object.freeze({
   [STATUT_SEANCE.BROUILLON]: {
-    bg: 'bg-slate-100 dark:bg-slate-800',
-    text: 'text-slate-600 dark:text-slate-300',
-    border: 'border-slate-200',
+    bg: 'bg-muted',
+    text: 'text-muted-foreground',
+    border: 'border-border',
   },
   [STATUT_SEANCE.CONFIRMEE]: {
-    bg: 'bg-emerald-100 dark:bg-emerald-950/40',
-    text: 'text-emerald-800 dark:text-emerald-300',
-    border: 'border-emerald-300 dark:border-emerald-800',
+    bg: 'bg-success/10 dark:bg-success/15',
+    text: 'text-success',
+    border: 'border-success/30',
   },
   [STATUT_SEANCE.ANNULEE]: {
-    bg: 'bg-rose-100 dark:bg-rose-950/40',
-    text: 'text-rose-800 dark:text-rose-300',
-    border: 'border-rose-300 dark:border-rose-800',
+    bg: 'bg-destructive/10 dark:bg-destructive/15',
+    text: 'text-destructive',
+    border: 'border-destructive/30',
   },
   [STATUT_SEANCE.REPORTEE]: {
-    bg: 'bg-amber-100 dark:bg-amber-950/40',
-    text: 'text-amber-800 dark:text-amber-300',
-    border: 'border-amber-300 dark:border-amber-800',
+    bg: 'bg-warning/10 dark:bg-warning/15',
+    text: 'text-warning',
+    border: 'border-warning/30',
   },
   actif: {
-    bg: 'bg-green-100 dark:bg-green-950/40',
-    text: 'text-green-800 dark:text-green-300',
-    border: 'border-green-300 dark:border-green-800 rounded-full',
+    bg: 'bg-success/10 dark:bg-success/15',
+    text: 'text-success',
+    border: 'border-success/30 rounded-full',
   },
   suspendu: {
     bg: 'bg-destructive/10 dark:bg-destructive/20',

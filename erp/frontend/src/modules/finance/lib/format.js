@@ -1,3 +1,4 @@
+import { classeTon } from '@/lib/tons';
 export const fcfa = (v) => `${Number(v ?? 0).toLocaleString('fr-FR', { maximumFractionDigits: 0 })} FCFA`;
 export const dateFr = (d) => (d ? new Date(`${String(d).slice(0, 10)}T00:00:00`).toLocaleDateString('fr-FR') : '—');
 export const MODES = [
@@ -6,7 +7,7 @@ export const MODES = [
 ];
 export const ETATS_ECHEANCE = {
   payee: { libelle: 'Payée', classe: 'bg-primary/10 text-primary' },
-  partielle: { libelle: 'Partielle', classe: 'bg-amber-100 text-amber-900 dark:bg-amber-900/30 dark:text-amber-100' },
+  partielle: { libelle: 'Partielle', classe: classeTon('ambre') },
   en_retard: { libelle: 'En retard', classe: 'bg-destructive/10 text-destructive' },
   a_venir: { libelle: 'À venir', classe: 'bg-muted text-muted-foreground' },
 };

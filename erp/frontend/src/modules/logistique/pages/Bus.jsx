@@ -12,6 +12,7 @@ import Formulaire from '../Formulaire';
 import { STATUTS_BUS, useEstResponsableLogistique } from '../hooks';
 import Pastille from '@/components/shared/Pastille';
 import { pluriel } from '@/lib/texte';
+import { classeTon } from '@/lib/tons';
 
 const CHAMPS = [
   { nom: 'numero', label: 'Numéro', requis: true },
@@ -22,7 +23,7 @@ const CHAMPS = [
 function AvertissementStatut({ form, bus }) {
   const statut = useWatch({ control: form.control, name: 'statut' });
   if (!bus.affectation_active || !statut || statut === 'actif') return null;
-  return <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-900/20 dark:text-amber-100">
+  return <p className={`rounded-md px-3 py-2 text-sm ${classeTon('ambre')}`}>
     L’affectation en cours ({bus.affectation_active.chauffeur}, {bus.affectation_active.trajet}) sera terminée aujourd’hui.</p>;
 }
 

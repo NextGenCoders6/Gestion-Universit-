@@ -9,6 +9,7 @@ import * as api from '../api';
 import GraphiqueTresorerie from '../components/GraphiqueTresorerie';
 import { fcfa } from '../lib/format';
 import { pluriel, pourcentage } from '@/lib/texte';
+import { classeTon } from '@/lib/tons';
 
 export default function TableauDeBord() {
   const tableau = useQuery({ queryKey: ['finance', 'tableau'], queryFn: () => api.tableauDeBord() });
@@ -49,8 +50,8 @@ function Contenu({ d }) {
           {alertes.map((a) => (
             <li key={a.texte}>
               <Link to={a.lien} className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset transition-colors ${a.ton === 'rouge'
-                ? 'bg-red-50 text-red-800 ring-red-600/15 hover:bg-red-100/70 dark:bg-red-500/10 dark:text-red-200'
-                : 'bg-amber-50 text-amber-900 ring-amber-600/20 hover:bg-amber-100/70 dark:bg-amber-500/10 dark:text-amber-100'}`}>
+                ? `${classeTon('rouge')} hover:bg-destructive/15`
+                : `${classeTon('ambre')} hover:bg-warning/15`}`}>
                 <AlertTriangle className="size-4 shrink-0" /><span className="flex-1">{a.texte}</span>
                 <ChevronRight className="size-4 opacity-50 transition-transform group-hover:translate-x-0.5" />
               </Link>
