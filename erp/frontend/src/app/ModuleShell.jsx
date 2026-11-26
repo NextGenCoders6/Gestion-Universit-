@@ -9,7 +9,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { ConfirmDialogHost } from '@/components/shared/ConfirmDialog';
 import { ChevronRight, LayoutGrid, Menu } from '@/components/ui/icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import logoUccb from '@/assets/login/logo-uccb.svg';
+import pictogrammeUccb from '@/assets/marque/pictogramme-uccb.svg';
 import useAuthStore, { niveauxModule } from '@/store/authStore';
 import { cn } from '@/lib/utils';
 import MenuUtilisateur from './MenuUtilisateur';
@@ -29,7 +29,7 @@ function ModuleSidebar({ module, onNavigate }) {
 
       <div className="relative flex h-16 items-center gap-3 px-5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
-          <img src={logoUccb} alt="" className="size-full" />
+          <img src={pictogrammeUccb} alt="" className="size-full" />
         </span>
         <div className="min-w-0 leading-tight">
           <p className="text-[15px] font-bold tracking-tight">UCCB</p>

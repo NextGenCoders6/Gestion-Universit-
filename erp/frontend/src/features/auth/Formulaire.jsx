@@ -3,7 +3,7 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from '@/components/ui/icons';
-import logoUccb from '@/assets/login/logo-uccb.svg';
+import logoUccb from '@/assets/marque/logo-uccb.svg';
 
 const CHAMP = 'w-full h-[46px] box-border rounded-lg border border-[#BDB8AE] px-3.5 text-[16px] text-uccb-ink bg-white '
   + 'outline-none focus:border-2 focus:border-uccb-green focus:ring-4 focus:ring-uccb-green/20 transition';

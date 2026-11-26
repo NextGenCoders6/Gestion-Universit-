@@ -6,7 +6,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Navigate } from 'react-router-dom';
 import { Inbox, UserCircle } from '@/components/ui/icons';
-import logoUccb from '@/assets/login/logo-uccb.svg';
+import pictogrammeUccb from '@/assets/marque/pictogramme-uccb.svg';
 import { lireLanceur } from '@/api/lanceur';
 import { dateLongue } from '@/lib/dates';
 import useAuthStore, { aRole } from '@/store/authStore';
@@ -50,7 +50,7 @@ export default function Lanceur() {
     <div className="min-h-dvh bg-canvas" style={{ '--canvas': CANVAS_MON_ESPACE }}>
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-border bg-card px-4 md:px-8">
         <div className="flex min-w-0 items-center gap-2.5">
-          <img src={logoUccb} alt="" className="size-8 shrink-0" />
+          <img src={pictogrammeUccb} alt="" className="size-8 shrink-0" />
           <h1 className="truncate text-[15px] font-semibold tracking-tight text-foreground">UCCB · ERP</h1>
         </div>
         <div className="flex items-center gap-4">

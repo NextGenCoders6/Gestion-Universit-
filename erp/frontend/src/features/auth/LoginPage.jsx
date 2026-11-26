@@ -10,7 +10,7 @@ import useAuthStore from '@/store/authStore';
 import { loginSchema } from '@/lib/schemas';
 import { useLogin, parseLoginError } from './useLogin';
 import { effacerMessageConnexion, lireMessageConnexion } from '@/lib/messageConnexion';
-import logoUccb from '@/assets/login/logo-uccb.svg';
+import logoUccb from '@/assets/marque/logo-uccb.svg';
 import campusBatiment from '@/assets/login/campus-batiment.jpg';
 import campusSport from '@/assets/login/campus-sport.jpg';
 import campusVieEtudiante from '@/assets/login/campus-vie-etudiante.jpg';
