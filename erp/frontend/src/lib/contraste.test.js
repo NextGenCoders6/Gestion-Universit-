@@ -38,6 +38,19 @@ describe('Jetons de marque', () => {
     expect(ratioContraste(SOMBRE[nom], CARTE_SOMBRE)).toBeGreaterThanOrEqual(4.5));
 });
 
+describe('Titres de page', () => {
+  it('--titre : vert foncé UCCB, très lisible sur le fond clair (7:1)', () => {
+    expect(parseFloat(VARIABLES['--titre'])).toBeGreaterThan(140);
+    expect(ratioContraste(VARIABLES['--titre'], VARIABLES['--canvas'])).toBeGreaterThanOrEqual(7);
+  });
+  it('--titre sombre : lisible sur le fond sombre', () => {
+    expect(ratioContraste(SOMBRE['--titre'], SOMBRE['--canvas'])).toBeGreaterThanOrEqual(7);
+  });
+  it('.titre-page utilise le jeton --titre', () => {
+    expect(CSS.match(/\.titre-page\s*{([^}]*)}/)?.[1]).toMatch(/text-titre\b/);
+  });
+});
+
 describe('Palette des graphiques', () => {
   const noms = Array.from({ length: 7 }, (_, i) => `--graphique-${i + 1}`);
   it.each(noms)('%s : 3:1 sur carte claire et sombre', (nom) => {

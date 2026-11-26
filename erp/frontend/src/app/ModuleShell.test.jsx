@@ -62,6 +62,13 @@ describe('Cadre des modules', () => {
     expect(screen.getByRole('link', { name: 'Bêta' })).toHaveAttribute('aria-current', 'page');
   });
 
+  it('élément actif du menu en vert plein (marque), liseré à la couleur du module', () => {
+    rendre();
+    const nav = screen.getAllByRole('link', { name: 'Alpha' }).find((l) => l.getAttribute('aria-current') === 'page' && l.closest('aside'));
+    expect(nav).toHaveClass('bg-primary', 'text-primary-foreground', 'before:bg-module');
+    expect(screen.getAllByRole('link', { name: 'Bêta' }).find((l) => l.closest('aside'))).not.toHaveClass('bg-primary');
+  });
+
   it('les boutons de la barre du haut ont un anneau de focus visible', () => {
     rendre();
     expect(screen.getByRole('button', { name: 'Menu du compte' })).toHaveClass('focus-visible:ring-2');

@@ -46,7 +46,7 @@ function Contenu({ d }) {
           detail="Salaires et vacations restant à payer" />
       </div>
       {alertes.length > 0 && (
-        <ul className="grid gap-2 lg:grid-cols-2">
+        <ul className="grid gap-2">
           {alertes.map((a) => (
             <li key={a.texte}>
               <Link to={a.lien} className={`group flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset transition-colors ${a.ton === 'rouge'

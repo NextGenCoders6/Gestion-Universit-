@@ -16,6 +16,7 @@ export default {
           rouge: 'hsl(var(--uccb-rouge) / <alpha-value>)',
         },
         'pastille-violet': 'hsl(var(--pastille-violet) / <alpha-value>)',
+        titre: 'hsl(var(--titre))',
         canvas: 'hsl(var(--canvas))',
         background: 'hsl(var(--background))',
         input: 'hsl(var(--input))',

@@ -62,7 +62,7 @@ function ModuleSidebar({ module, onNavigate }) {
               className={({ isActive }) => cn(
                 'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150',
                 isActive
-                  ? 'bg-white/[0.12] text-white before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-module'
+                  ? 'bg-primary text-primary-foreground shadow-sm shadow-black/20 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-module'
                   : 'text-sidebar-muted hover:bg-white/[0.06] hover:text-white',
               )}
             >
