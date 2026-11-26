@@ -9,7 +9,7 @@ export default function AccesRapides({ liens }) {
       <ul className="flex flex-wrap gap-x-1 gap-y-1.5 text-sm">
         {liens.map((l, i) => (
           <li key={l.to} className="whitespace-nowrap">
-            <Link to={l.to} className="font-medium text-primary underline-offset-4 hover:underline">{l.libelle}</Link>
+            <Link to={l.to} className="inline-flex min-h-10 items-center px-1 font-medium text-primary underline-offset-4 hover:underline">{l.libelle}</Link>
             {i < liens.length - 1 && <span aria-hidden className="mx-1.5 text-muted-foreground">·</span>}
           </li>
         ))}

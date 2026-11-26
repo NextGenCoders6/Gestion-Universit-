@@ -1,9 +1,14 @@
 /**
  * src/components/shared/DataTable.jsx
  * * Composant de tableau générique et réutilisable.
- * Intègre la gestion native des états de chargement (skeletons), d'erreurs, 
+ * Intègre la gestion native des états de chargement (skeletons), d'erreurs,
  * de listes vides, ainsi que les actions de modification et de suppression.
  * * Propulsé par Tailwind CSS et les primitives de shadcn/ui.
+ *
+ * Sous 768 px, le tableau devient une liste de cartes : une carte par ligne,
+ * la colonne principale en titre, les autres en paires libellé / valeur.
+ * Une seule des deux vues est rendue (pas de contenu en double pour les
+ * lecteurs d'écran).
  */
 
 import React from 'react';
@@ -11,6 +16,7 @@ import { Pencil, Trash2, AlertCircle, MoreHorizontal } from '@/components/ui/ico
 import { Button, buttonVariants } from '@/components/ui/button';
 import { confirmer } from '@/lib/confirmer';
 import { cn } from '@/lib/utils';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +33,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 
+const MESSAGE_ERREUR = 'Une erreur est survenue lors du chargement des données.';
+
 export default function DataTable({
   columns = [],
   data = [],
@@ -41,7 +49,11 @@ export default function DataTable({
   // étroits, où trois boutons côte à côte finissaient hors de l'écran.
   actionsEnMenu = false,
   libelleLigne = () => 'cette ligne',
+  // Clé de la colonne affichée en titre de carte sur mobile (par défaut la première).
+  colonnePrincipale,
 }) {
+  const ecranEtroit = useEcranEtroit();
+
   // Calcul du nombre total de colonnes (colonnes de données + colonne Actions)
   const hasRowActions = Boolean(onEdit || onDelete || actionsSupplementaires.length);
   const totalColumns = columns.length + (hasRowActions ? 1 : 0);
@@ -59,6 +71,119 @@ export default function DataTable({
     });
     if (ok) onDelete?.(row);
   };
+
+  const valeur = (col, row) => (col.render ? col.render(row) : row[col.key]);
+
+  /** Menu « ⋯ » d'une ligne ; `tailleTrigger` : classes de taille du déclencheur. */
+  const menuActions = (row, tailleTrigger) => (
+    <DropdownMenu>
+      {/* Déclencheur Radix stylé en bouton : notre <Button> ne
+          transmet pas de ref (React 18), le menu ne saurait
+          pas où s'ouvrir. */}
+      <DropdownMenuTrigger
+        aria-label={`Actions pour ${libelleLigne(row)}`}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), tailleTrigger)}
+      >
+        <MoreHorizontal className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="min-w-44">
+        {actionsSupplementaires.map((action) => {
+          const Icone = action.icone;
+          return (
+            <DropdownMenuItem key={action.libelle} onSelect={() => action.onClick(row)}>
+              {Icone && <Icone className="text-muted-foreground" />}
+              {action.libelle}
+            </DropdownMenuItem>
+          );
+        })}
+        {onEdit && (
+          <DropdownMenuItem onSelect={() => onEdit(row)}>
+            <Pencil className="text-muted-foreground" />
+            Modifier
+          </DropdownMenuItem>
+        )}
+        {onDelete && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={() => handleDeleteClick(row)}>
+              <Trash2 />
+              Supprimer
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
+  /** Boutons Modifier / Supprimer visibles ; `hauteur` : classe de hauteur (cible tactile). */
+  const boutonsActions = (row, hauteur) => (
+    <>
+      {onEdit && (
+        <Button variant="ghost" size="sm" className={hauteur} onClick={() => onEdit(row)}>
+          <Pencil className="h-4 w-4 mr-1.5" />
+          Modifier
+        </Button>
+      )}
+      {onDelete && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className={cn('text-destructive hover:text-destructive hover:bg-destructive/10', hauteur)}
+          onClick={() => handleDeleteClick(row)}
+        >
+          <Trash2 className="h-4 w-4 mr-1.5" />
+          Supprimer
+        </Button>
+      )}
+    </>
+  );
+
+  if (ecranEtroit) {
+    const principale = columns.find((c) => c.key === colonnePrincipale) ?? columns[0];
+    const autres = columns.filter((c) => c !== principale);
+    const etat = isLoading
+      ? <div className="space-y-3 p-4">{Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-16 animate-pulse rounded-md bg-muted/40" />)}</div>
+      : isError
+        ? (
+          <div className="flex flex-col items-center justify-center gap-2 p-8 text-center text-destructive">
+            <AlertCircle className="h-5 w-5" />
+            <span className="text-sm font-medium">{MESSAGE_ERREUR}</span>
+          </div>
+        )
+        : data.length === 0
+          ? <p className="p-8 text-center text-sm font-medium text-muted-foreground">{emptyMessage}</p>
+          : null;
+
+    return (
+      <div className="carte w-full overflow-hidden">
+        {etat ?? (
+          <ul className="divide-y divide-border/60">
+            {data.map((row, rowIndex) => (
+              <li key={row.id || rowIndex} className="space-y-3 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 text-sm font-medium">{principale && valeur(principale, row)}</div>
+                  {hasRowActions && actionsEnMenu && <div className="-mr-2 -mt-2 shrink-0">{menuActions(row, 'size-10')}</div>}
+                </div>
+                {autres.length > 0 && (
+                  <dl className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+                    {autres.map((col) => (
+                      <React.Fragment key={col.key}>
+                        <dt className="text-muted-foreground">{col.label}</dt>
+                        <dd className="min-w-0 break-words text-right">{valeur(col, row)}</dd>
+                      </React.Fragment>
+                    ))}
+                  </dl>
+                )}
+                {hasRowActions && !actionsEnMenu && (
+                  <div className="-mx-2 flex flex-wrap justify-end gap-1">{boutonsActions(row, 'h-10')}</div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="carte w-full overflow-hidden">
@@ -80,7 +205,7 @@ export default function DataTable({
             )}
           </TableRow>
         </TableHeader>
-        
+
         <TableBody>
           {/* ÉTAT : CHARGEMENT (5 lignes de Skeletons) */}
           {isLoading && (
@@ -99,7 +224,7 @@ export default function DataTable({
               <TableCell colSpan={totalColumns} className="h-32 text-center">
                 <div className="flex flex-col items-center justify-center gap-2 text-destructive">
                   <AlertCircle className="h-5 w-5" />
-                  <span className="text-sm font-medium">Une erreur est survenue lors du chargement des données.</span>
+                  <span className="text-sm font-medium">{MESSAGE_ERREUR}</span>
                 </div>
               </TableCell>
             </TableRow>
@@ -117,86 +242,26 @@ export default function DataTable({
           {/* ÉTAT : RENDER DES DONNÉES */}
           {!isLoading && !isError && data.length > 0 && (
             data.map((row, rowIndex) => (
-              <TableRow 
-                key={row.id || rowIndex} 
+              <TableRow
+                key={row.id || rowIndex}
                 className="group border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/40"
               >
                 {/* Cellules de données */}
                 {columns.map((col) => (
                   <TableCell key={`${rowIndex}-${col.key}`} className="py-3.5 text-sm">
-                    {col.render ? col.render(row) : row[col.key]}
+                    {valeur(col, row)}
                   </TableCell>
                 ))}
-                
-                
+
                 {/* Cellule d'actions — toujours visibles : masqués jusqu'au
                     survol, ils n'apparaissaient jamais sur écran tactile. */}
                 {hasRowActions && actionsEnMenu && (
-                  <TableCell className="py-2 text-right">
-                    <DropdownMenu>
-                      {/* Déclencheur Radix stylé en bouton : notre <Button> ne
-                          transmet pas de ref (React 18), le menu ne saurait
-                          pas où s'ouvrir. */}
-                      <DropdownMenuTrigger
-                        aria-label={`Actions pour ${libelleLigne(row)}`}
-                        className={cn(buttonVariants({ variant: 'ghost', size: 'icon-sm' }))}
-                      >
-                        <MoreHorizontal className="size-4" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="min-w-44">
-                        {actionsSupplementaires.map((action) => {
-                          const Icone = action.icone;
-                          return (
-                            <DropdownMenuItem key={action.libelle} onSelect={() => action.onClick(row)}>
-                              {Icone && <Icone className="text-muted-foreground" />}
-                              {action.libelle}
-                            </DropdownMenuItem>
-                          );
-                        })}
-                        {onEdit && (
-                          <DropdownMenuItem onSelect={() => onEdit(row)}>
-                            <Pencil className="text-muted-foreground" />
-                            Modifier
-                          </DropdownMenuItem>
-                        )}
-                        {onDelete && (
-                          <>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuItem variant="destructive" onSelect={() => handleDeleteClick(row)}>
-                              <Trash2 />
-                              Supprimer
-                            </DropdownMenuItem>
-                          </>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
+                  <TableCell className="py-2 text-right">{menuActions(row)}</TableCell>
                 )}
 
                 {hasRowActions && !actionsEnMenu && (
                   <TableCell className="py-2 text-right whitespace-nowrap space-x-1">
-                    {onEdit && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => onEdit(row)}
-                      >
-                        <Pencil className="h-4 w-4 mr-1.5" />
-                        Modifier
-                      </Button>
-                    )}
-                    
-                    {onDelete && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        onClick={() => handleDeleteClick(row)}
-                      >
-                        <Trash2 className="h-4 w-4 mr-1.5" />
-                        Supprimer
-                      </Button>
-                    )}
+                    {boutonsActions(row)}
                   </TableCell>
                 )}
               </TableRow>
