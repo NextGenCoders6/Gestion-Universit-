@@ -79,7 +79,7 @@ function CampusCarousel() {
   return (
     <section
       aria-label="Photos du campus et date du jour"
-      className="relative hidden lg:block lg:w-[46%] xl:w-[42%] overflow-hidden bg-uccb-ink"
+      className="relative hidden lg:block lg:order-first lg:w-[46%] xl:w-[42%] overflow-hidden bg-uccb-ink"
     >
       {SLIDES.map((slide, i) => (
         <img
@@ -228,13 +228,6 @@ export default function LoginPage() {
     return <Navigate to={location.state?.from?.pathname ?? '/'} replace />;
   }
 
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSubmit(onSubmit)();
-    }
-  };
-
   return (
     <div className="min-h-screen w-full flex flex-col bg-uccb-paper">
       {/* Bandeau tricolore */}
@@ -244,9 +237,9 @@ export default function LoginPage() {
         <span className="flex-1 bg-uccb-red" />
       </div>
 
+      {/* Formulaire avant le carrousel dans le DOM : la tabulation commence par
+          l'identifiant ; lg:order-first garde le carrousel à gauche à l'écran. */}
       <div className="flex-1 flex">
-        <CampusCarousel />
-
         <section aria-label="Connexion" className="flex-1 flex flex-col px-6 py-8 sm:px-12 sm:py-10">
           <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-uccb-ink lg:hidden">
             <div className="flex items-center gap-3">
@@ -269,7 +262,7 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-[18px]" onKeyDown={handleKeyDown}>
+              <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[18px]">
                 {messageConnexion && !isError && (
                   <div role="status" className="p-3 text-sm font-medium text-uccb-ink bg-uccb-yellow/15 rounded-lg border border-uccb-yellow/50">
                     {messageConnexion}
@@ -313,7 +306,6 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      tabIndex={-1}
                       className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-3 flex items-center gap-1.5 text-sm font-bold text-uccb-ink underline underline-offset-4 hover:text-uccb-green transition-colors"
                       aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     >
@@ -327,21 +319,20 @@ export default function LoginPage() {
                 </div>
 
                 {isError && (
-                  <div role="alert" className="p-3 text-xs font-medium text-uccb-red bg-uccb-red/10 rounded-lg border border-uccb-red/20">
+                  <div role="alert" className="p-3 text-sm font-medium text-uccb-red bg-uccb-red/10 rounded-lg border border-uccb-red/20">
                     {parseLoginError(error)}
                   </div>
                 )}
 
                 <button
-                  type="button"
-                  onClick={handleSubmit(onSubmit)}
+                  type="submit"
                   disabled={isPending}
                   className="w-full h-[52px] mt-1.5 rounded-lg bg-uccb-green text-white font-bold text-[17px] flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-60 disabled:pointer-events-none transition"
                 >
                   {isPending ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Connexion...
+                      Connexion…
                     </>
                   ) : (
                     'Se connecter'
@@ -355,12 +346,14 @@ export default function LoginPage() {
                   Première connexion ?{' '}
                   <Link to="/activation" className="font-semibold text-uccb-green underline underline-offset-4">Activer mon compte</Link>
                 </p>
-              </div>
+              </form>
             </div>
           </div>
 
           <p className="text-[15px] text-[#4A4741]">Système de gestion de l'université</p>
         </section>
+
+        <CampusCarousel />
       </div>
     </div>
   );
