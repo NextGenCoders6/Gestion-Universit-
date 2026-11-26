@@ -19,6 +19,15 @@ export const STATUT_LABELS = Object.freeze({
   [STATUT_SEANCE.REPORTEE]: 'Reportée',
 });
 
+// Tons de Pastille (lib/tons.js) des listes : type de séance et statut.
+export const TON_TYPE_SEANCE = Object.freeze({ [TYPE_SEANCE.CM]: 'bleu', [TYPE_SEANCE.TD]: 'vert', [TYPE_SEANCE.TP]: 'violet' });
+export const TON_STATUT_SEANCE = Object.freeze({
+  [STATUT_SEANCE.BROUILLON]: 'gris',
+  [STATUT_SEANCE.CONFIRMEE]: 'vert',
+  [STATUT_SEANCE.ANNULEE]: 'rouge',
+  [STATUT_SEANCE.REPORTEE]: 'ambre',
+});
+
 // Couleurs des séances sur les jetons (mêmes tons que les pastilles, voir lib/tons.js).
 export const SEANCE_COLORS = Object.freeze({
   [TYPE_SEANCE.CM]: {

@@ -1,11 +1,11 @@
 /** Liste des séances : filtres, publication en masse des brouillons, conflits. */
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Plus, Send } from '@/components/ui/icons';
 import { Label } from '@/components/ui/label';
 import DataTable from '@/components/shared/DataTable';
+import Pastille from '@/components/shared/Pastille';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
@@ -16,7 +16,7 @@ import * as api from '../api';
 import SeanceDetailsDialog from '../components/SeanceDetailsDialog';
 import SeanceFormDialog from '../components/SeanceFormDialog';
 import { classesEtEcs, useAnnee, useEnseignements, usePeutGerer, useSeances } from '../hooks';
-import { STATUT_COLORS, STATUT_LABELS } from '../lib/constantes';
+import { STATUT_LABELS, TON_STATUT_SEANCE, TON_TYPE_SEANCE } from '../lib/constantes';
 import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
 
@@ -65,7 +65,8 @@ export default function Seances() {
   });
 
   const colonnes = [
-    ...(peutGerer ? [{
+    // Case à cocher seulement s'il y a des brouillons à publier : sinon la colonne resterait vide.
+    ...(peutGerer && (seances.data ?? []).some((s) => s.statut === 'brouillon') ? [{
       key: 'choix', label: '',
       render: (s) => (s.statut === 'brouillon' ? (
         <input type="checkbox" className="size-4 accent-primary" checked={selection.has(s.id)} onChange={() => basculer(s.id)}
@@ -76,10 +77,10 @@ export default function Seances() {
     { key: 'ec', label: 'EC', render: (s) => <span title={s.ec_code}>{s.ec_libelle}</span> },
     { key: 'classe_libelle', label: 'Classe' },
     { key: 'enseignant_nom', label: 'Enseignant' },
-    { key: 'type_seance', label: 'Type' },
+    { key: 'type_seance', label: 'Type', render: (s) => <Pastille ton={TON_TYPE_SEANCE[s.type_seance]} point={false}>{s.type_seance}</Pastille> },
     {
       key: 'statut', label: 'Statut',
-      render: (s) => <Badge variant="outline" className={`${STATUT_COLORS[s.statut]?.bg} ${STATUT_COLORS[s.statut]?.text}`}>{STATUT_LABELS[s.statut]}</Badge>,
+      render: (s) => <Pastille ton={TON_STATUT_SEANCE[s.statut]}>{STATUT_LABELS[s.statut] ?? s.statut}</Pastille>,
     },
   ];
 

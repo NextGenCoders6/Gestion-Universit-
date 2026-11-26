@@ -49,6 +49,26 @@ describe('EDT — Séances', () => {
     expect(screen.queryByRole('button', { name: /Publier/ })).not.toBeInTheDocument();
   });
 
+  it('type et statut en pastilles communes', async () => {
+    connecter(['utilisateur']);
+    rendre();
+    await screen.findAllByText('Bases de données');
+    const cellule = (texte) => screen.getAllByText(texte).find((e) => e.tagName !== 'OPTION');
+    expect(cellule('CM')).toHaveClass('text-info');
+    expect(cellule('TD')).toHaveClass('text-success');
+    expect(cellule('Brouillon')).toHaveClass('text-muted-foreground');
+    expect(cellule('Confirmée')).toHaveClass('text-success');
+  });
+
+  it('pas de colonne de sélection vide quand aucune séance n’est en brouillon', async () => {
+    connecter(['perimetre']);
+    api.listerSeances.mockResolvedValue([SEANCES[1]]);
+    rendre();
+    await screen.findByText('Bases de données');
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('columnheader')).toHaveLength(7); // 6 colonnes de données + actions
+  });
+
   it('un gestionnaire publie les brouillons sélectionnés', async () => {
     connecter(['perimetre']);
     api.publierEnMasse.mockResolvedValue({ detail: '1 séance(s) publiée(s).' });

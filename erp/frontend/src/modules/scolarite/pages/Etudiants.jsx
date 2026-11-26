@@ -44,7 +44,8 @@ export default function Etudiants() {
     { key: 'classe', label: 'Classe', render: (e) => e.inscription_courante?.classe_libelle ?? '—' },
     { key: 'statut', label: 'Statut', render: (e) => (
       <Pastille ton={{ actif: 'vert', diplome: 'bleu' }[e.statut] ?? 'gris'}>{libelleStatut(e.statut)}</Pastille>) },
-    { key: 'compte', label: 'Compte', render: (e) => (e.a_un_compte ? 'Activé' : 'Non activé') },
+    { key: 'compte', label: 'Compte', render: (e) => (
+      <Pastille ton={e.a_un_compte ? 'vert' : 'gris'} point={false}>{e.a_un_compte ? 'Activé' : 'Non activé'}</Pastille>) },
   ];
 
   return (
