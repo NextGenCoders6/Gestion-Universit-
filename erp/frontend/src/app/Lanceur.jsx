@@ -20,7 +20,7 @@ function Groupe({ titre, children }) {
   return (
     <section className="space-y-3">
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titre}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,11rem)] sm:gap-4">{children}</div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] sm:gap-4">{children}</div>
     </section>
   );
 }
@@ -45,7 +45,7 @@ export default function Lanceur() {
   const niveaux = (code) => user?.modules?.find((m) => m.code === code)?.niveaux ?? [];
   const rapides = modules.flatMap((m) => menuVisible(m, niveaux(m.code))
     .filter((item) => item.rapide)
-    .map((item) => ({ libelle: item.libelle, to: `${m.chemin}/${item.chemin}` })));
+    .map((item) => ({ libelle: item.libelle, to: `${m.chemin}/${item.chemin}`, icone: item.icone })));
 
   return (
     <div className="min-h-dvh bg-canvas" style={{ '--canvas': CANVAS_MON_ESPACE }}>

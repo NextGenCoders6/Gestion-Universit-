@@ -88,6 +88,23 @@ describe('Lanceur', () => {
     expect(within(rapides).queryByRole('link', { name: 'Saisie des notes' })).not.toBeInTheDocument();
   });
 
+  it('accès rapides en puces avec icône, sans séparateurs', () => {
+    connecter(modulesFinanceRh);
+    rendre();
+    const rapides = screen.getByRole('navigation', { name: 'Accès rapides' });
+    const lien = within(rapides).getByRole('link', { name: 'Frais étudiants' });
+    expect(lien).toHaveClass('rounded-full', 'border');
+    expect(lien.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    expect(within(rapides).queryByText('·')).not.toBeInTheDocument();
+  });
+
+  it('les tuiles occupent toute la largeur disponible', () => {
+    connecter(modulesFinanceRh);
+    rendre();
+    const grille = screen.getByRole('link', { name: /Finance/ }).parentElement;
+    expect(grille.className).toContain('minmax(11rem,1fr)');
+  });
+
   it('tuile Mon espace pour un enseignant chef de département', () => {
     connecter([{ code: 'edt', libelle: 'Emploi du temps', niveaux: ['perimetre'] }], ['enseignant', 'chef_departement']);
     rendre();
