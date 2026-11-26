@@ -7,7 +7,7 @@
  *   titre, description, libelleNouveau,
  *   colonnes: [{ key, label, render? }],         // pour DataTable
  *   champs: [{ nom, label, type, requis?, options?, source?, defaut? }],
- *     // source : { ressource, libelle: (o) => string } → <select> rempli depuis l'API,
+ *     // source : { ressource, libelle: (o) => string } → liste déroulante remplie depuis l'API,
  *     //          valeur envoyée = id numérique ou null
  *   libelleLigne: (ligne) => string,
  *   actions?: [{ libelle, icone, onClick(ligne) }],

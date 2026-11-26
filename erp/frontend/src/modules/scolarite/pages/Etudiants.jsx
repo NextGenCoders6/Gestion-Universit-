@@ -4,8 +4,7 @@ import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ChevronLeft, ChevronRight, Eye, Plus, Search } from '@/components/ui/icons';
+import { ChevronLeft, ChevronRight, Eye, Plus } from '@/components/ui/icons';
 import DataTable from '@/components/shared/DataTable';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
@@ -16,6 +15,7 @@ import { optionsClasses, STATUTS_ETUDIANT } from '../lib/format';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import Pastille from '@/components/shared/Pastille';
 import { pluriel } from '@/lib/texte';
+import ChampRecherche from '@/components/shared/ChampRecherche';
 
 const libelleStatut = (s) => STATUTS_ETUDIANT.find((x) => x.valeur === s)?.libelle ?? s;
 
@@ -53,13 +53,8 @@ export default function Etudiants() {
         {secretariat && <Button onClick={() => setCreation(true)}><Plus /> Nouvel étudiant</Button>}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-[1fr_280px] lg:max-w-3xl">
-        <form className="space-y-1.5" onSubmit={(e) => { e.preventDefault(); choisir({ q: recherche.trim(), page: '' }); }}>
-          <label htmlFor="recherche" className="text-sm font-medium">Rechercher</label>
-          <div className="flex gap-2">
-            <Input id="recherche" placeholder="Nom, prénom ou matricule" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-            <Button type="submit" variant="outline" size="icon-lg" aria-label="Rechercher"><Search /></Button>
-          </div>
-        </form>
+        <ChampRecherche id="recherche" placeholder="Nom, prénom ou matricule" valeur={recherche} onChange={setRecherche}
+          onValider={() => choisir({ q: recherche.trim(), page: '' })} />
         <Selecteur id="filtre-classe" label="Classe" vide="Toutes les classes" valeur={classe}
           options={optionsClasses(classes.data)} onChange={(v) => choisir({ classe: v, page: '' })} />
       </div>

@@ -4,8 +4,7 @@ import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { ChevronLeft, ChevronRight, Eye, Plus, Search } from '@/components/ui/icons';
+import { ChevronLeft, ChevronRight, Eye, Plus } from '@/components/ui/icons';
 import DataTable from '@/components/shared/DataTable';
 import PageHeader from '@/components/shared/PageHeader';
 import Selecteur from '@/components/shared/Selecteur';
@@ -15,6 +14,7 @@ import NouvelleFicheDialog from './NouvelleFicheDialog';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import Pastille from '@/components/shared/Pastille';
 import { pluriel } from '@/lib/texte';
+import ChampRecherche from '@/components/shared/ChampRecherche';
 
 export default function ListeFiches({ role, titre, lister, colonnes, filtres = [] }) {
   const navigate = useNavigate();
@@ -56,13 +56,8 @@ export default function ListeFiches({ role, titre, lister, colonnes, filtres = [
         )}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <form className="space-y-1.5 sm:col-span-2" onSubmit={(e) => { e.preventDefault(); choisir({ q: recherche.trim(), page: '' }); }}>
-          <label htmlFor="recherche" className="text-sm font-medium">Rechercher</label>
-          <div className="flex gap-2">
-            <Input id="recherche" placeholder="Nom, prénom ou matricule" value={recherche} onChange={(e) => setRecherche(e.target.value)} />
-            <Button type="submit" variant="outline" size="icon-lg" aria-label="Rechercher"><Search /></Button>
-          </div>
-        </form>
+        <ChampRecherche id="recherche" className="sm:col-span-2" placeholder="Nom, prénom ou matricule" valeur={recherche}
+          onChange={setRecherche} onValider={() => choisir({ q: recherche.trim(), page: '' })} />
         {filtres.map((f) => (
           <Selecteur key={f.cle} id={`filtre-${f.cle}`} label={f.label} vide={f.vide} valeur={valeur(f.cle)} options={f.options}
             onChange={(v) => choisir({ [f.cle]: v, page: '' })} />

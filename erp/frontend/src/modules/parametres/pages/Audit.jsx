@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import DataTable from '@/components/shared/DataTable';
 import PageHeader from '@/components/shared/PageHeader';
 import * as api from '../api';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
 const MODULES = [
   ['', 'Tous les modules'], ['parametres', 'Paramètres'], ['scolarite', 'Scolarité'], ['edt', 'Emploi du temps'],
@@ -27,14 +28,13 @@ export default function Audit() {
       <PageHeader titre="Journal d’audit" description="Actions sensibles de tous les modules, les plus récentes d’abord.">
         <div className="flex items-center gap-2">
           <Label htmlFor="filtre-module">Module</Label>
-          <select
-            id="filtre-module"
+          <ListeDeroulante
+            id="filtre-module" className="min-w-48"
             value={module}
             onChange={(e) => { setModule(e.target.value); setPage(1); }}
-            className="h-9 rounded-md border border-border bg-background px-3 text-sm"
           >
             {MODULES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
       </PageHeader>
       <DataTable

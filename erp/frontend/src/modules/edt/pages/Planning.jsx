@@ -12,8 +12,8 @@ import SeanceDetailsDialog from '../components/SeanceDetailsDialog';
 import SeanceFormDialog from '../components/SeanceFormDialog';
 import { classesEtEcs, useAnnee, useEnseignants, useEnseignements, usePeutGerer, useSeances } from '../hooks';
 import { deplacerSeance, enHeure, enIso, evenementsDepuisSeances } from '../lib/planning';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
-const SELECT = 'h-9 rounded-md border border-border bg-background px-3 text-sm';
 
 export default function Planning() {
   const peutGerer = usePeutGerer();
@@ -58,19 +58,19 @@ export default function Planning() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">
           <Label htmlFor="p-classe">Classe</Label>
-          <select id="p-classe" className={SELECT} value={filtres.classe}
+          <ListeDeroulante id="p-classe" className="min-w-48" value={filtres.classe}
             onChange={(e) => setFiltres({ ...filtres, classe: e.target.value })}>
             <option value="">Toutes</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
         <div className="space-y-1">
           <Label htmlFor="p-enseignant">Enseignant</Label>
-          <select id="p-enseignant" className={SELECT} value={filtres.enseignant}
+          <ListeDeroulante id="p-enseignant" className="min-w-48" value={filtres.enseignant}
             onChange={(e) => setFiltres({ ...filtres, enseignant: e.target.value })}>
             <option value="">Tous</option>
             {(enseignants.data ?? []).map((e) => <option key={e.id} value={e.id}>{e.nom_complet}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
       </div>
 

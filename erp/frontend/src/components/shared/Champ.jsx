@@ -2,10 +2,11 @@ import { useId } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
-const CLASSE_SELECT =
-  'flex h-9 w-full rounded-md border border-border bg-background px-3 py-1 text-sm shadow-xs outline-none ' +
-  'focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50';
+const CLASSE_TEXTAREA =
+  'flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none transition-colors ' +
+  'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50';
 
 /**
  * Un champ de formulaire : libellé, contrôle, erreur sous le champ.
@@ -28,17 +29,17 @@ export default function Champ({ nom, label, type = 'text', options = [], registe
   let controle;
   if (type === 'select') {
     controle = (
-      <select id={id} className={CLASSE_SELECT} {...enregistrement}>
+      <ListeDeroulante id={id} {...enregistrement}>
         <option value="">{vide}</option>
         {options.map((o) => <option key={o.valeur} value={o.valeur}>{o.libelle}</option>)}
-      </select>
+      </ListeDeroulante>
     );
   } else if (type === 'textarea') {
-    controle = <textarea id={id} rows={3} className={cn(CLASSE_SELECT, 'h-auto py-2')} {...enregistrement} />;
+    controle = <textarea id={id} rows={3} className={CLASSE_TEXTAREA} {...enregistrement} />;
   } else if (type === 'checkbox') {
     controle = <input id={id} type="checkbox" className="size-4 accent-primary" {...enregistrement} />;
   } else {
-    controle = <Input id={id} type={type} {...enregistrement} />;
+    controle = <Input id={id} type={type} className="h-10" {...enregistrement} />;
   }
 
   return (

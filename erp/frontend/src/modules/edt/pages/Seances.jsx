@@ -17,8 +17,8 @@ import SeanceDetailsDialog from '../components/SeanceDetailsDialog';
 import SeanceFormDialog from '../components/SeanceFormDialog';
 import { classesEtEcs, useAnnee, useEnseignements, usePeutGerer, useSeances } from '../hooks';
 import { STATUT_COLORS, STATUT_LABELS } from '../lib/constantes';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
-const SELECT = 'h-9 rounded-md border border-border bg-background px-3 text-sm';
 
 export default function Seances() {
   const peutGerer = usePeutGerer();
@@ -102,19 +102,19 @@ export default function Seances() {
       <div className="flex flex-wrap items-end gap-3">
         <div className="space-y-1">
           <Label htmlFor="f-classe">Classe</Label>
-          <select id="f-classe" className={SELECT} value={filtres.classe}
+          <ListeDeroulante id="f-classe" className="min-w-48" value={filtres.classe}
             onChange={(e) => setFiltres({ ...filtres, classe: e.target.value })}>
             <option value="">Toutes</option>
             {classes.map((c) => <option key={c.id} value={c.id}>{c.libelle}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
         <div className="space-y-1">
           <Label htmlFor="f-statut">Statut</Label>
-          <select id="f-statut" className={SELECT} value={filtres.statut}
+          <ListeDeroulante id="f-statut" className="min-w-40" value={filtres.statut}
             onChange={(e) => setFiltres({ ...filtres, statut: e.target.value })}>
             <option value="">Tous</option>
             {Object.entries(STATUT_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
       </div>
 

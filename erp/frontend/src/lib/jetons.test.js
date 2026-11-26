@@ -31,6 +31,14 @@ describe('Couleurs par jetons uniquement', () => {
   });
 });
 
+describe('Contrôles de formulaire communs', () => {
+  it.each(fichiersSources(DOSSIERS_SURVEILLES).filter((f) => !f.endsWith('/ListeDeroulante.jsx')))(
+    '%s : listes déroulantes via ListeDeroulante', (fichier) => {
+      expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toMatch(/<select\b/);
+    },
+  );
+});
+
 describe('Polices', () => {
   it('aucune police chargée depuis Google Fonts', () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');

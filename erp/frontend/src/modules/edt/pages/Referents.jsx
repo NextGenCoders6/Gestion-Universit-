@@ -13,6 +13,7 @@ import { erreursServeur } from '@/lib/erreurs';
 import useAuthStore, { aDroit } from '@/store/authStore';
 import * as api from '../api';
 import { useAnnee, useEnseignants } from '../hooks';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
 export default function Referents() {
   const estResponsable = useAuthStore((s) => aDroit(s, 'edt', 'responsable'));
@@ -72,11 +73,11 @@ export default function Referents() {
           <div className="space-y-4">
             <div className="space-y-1.5">
               <Label htmlFor="ref-enseignant">Enseignant</Label>
-              <select id="ref-enseignant" className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+              <ListeDeroulante id="ref-enseignant"
                 value={edition.enseignant} onChange={(e) => setEdition({ ...edition, enseignant: e.target.value })}>
                 <option value="">—</option>
                 {(enseignants.data ?? []).map((e) => <option key={e.id} value={e.id}>{e.nom_complet}</option>)}
-              </select>
+              </ListeDeroulante>
             </div>
             <fieldset className="space-y-2">
               <legend className="text-sm font-medium">Classes ({annee.data?.libelle})</legend>

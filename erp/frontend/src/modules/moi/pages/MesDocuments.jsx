@@ -10,8 +10,8 @@ import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
-const SELECT = 'h-9 w-full rounded-md border border-border bg-background px-3 text-sm';
 const TYPES = { cours: 'Cours', td: 'TD', tp: 'TP', autre: 'Autre' };
 
 export default function MesDocuments() {
@@ -51,11 +51,11 @@ export default function MesDocuments() {
         onSubmit={(e) => { e.preventDefault(); if (complet) deposer.mutate(); }}>
         <div className="space-y-1.5">
           <Label htmlFor="doc-ens">Enseignement</Label>
-          <select id="doc-ens" className={SELECT} value={saisie.affectation}
+          <ListeDeroulante id="doc-ens" value={saisie.affectation}
             onChange={(e) => setSaisie({ ...saisie, affectation: e.target.value })}>
             <option value="">—</option>
             {(affectations.data ?? []).map((a) => <option key={a.id} value={a.id}>{a.ec_code} · {a.classe_libelle}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="doc-titre">Titre</Label>
@@ -63,10 +63,10 @@ export default function MesDocuments() {
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="doc-type">Type</Label>
-          <select id="doc-type" className={SELECT} value={saisie.type_doc}
+          <ListeDeroulante id="doc-type" value={saisie.type_doc}
             onChange={(e) => setSaisie({ ...saisie, type_doc: e.target.value })}>
             {Object.entries(TYPES).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          </select>
+          </ListeDeroulante>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="doc-fichier">Fichier</Label>

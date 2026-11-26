@@ -13,6 +13,7 @@ import { useClasses, useSelection } from '../hooks';
 import { couleurDecision, optionsClasses } from '../lib/format';
 import { pluriel } from '@/lib/texte';
 import { classeTon } from '@/lib/tons';
+import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
 export default function Promotion() {
   const { toast } = useToast();
@@ -101,12 +102,11 @@ export default function Promotion() {
                   <td className="px-2 py-1.5 text-center text-xs">{e.statut === 'active' ? 'en cours' : e.statut}</td>
                   {l1 && (
                     <td className="px-2 py-1.5">
-                      <select aria-label={`Filière de ${e.nom_complet}`} disabled={e.statut !== 'active'}
-                        className="h-8 w-full rounded-md border border-border bg-background px-2 text-sm"
+                      <ListeDeroulante compacte aria-label={`Filière de ${e.nom_complet}`} disabled={e.statut !== 'active'}
                         value={filieres[e.etudiant] ?? ''} onChange={(ev) => setFilieres((f) => ({ ...f, [e.etudiant]: ev.target.value }))}>
                         <option value="">—</option>
                         {(donnees.data.filieres ?? []).map((f) => <option key={f.id} value={f.id}>{f.code} — {f.nom}</option>)}
-                      </select>
+                      </ListeDeroulante>
                     </td>
                   )}
                 </tr>
