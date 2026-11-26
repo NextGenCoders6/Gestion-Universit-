@@ -32,7 +32,7 @@ export const REGISTRE = [
   },
   {
     code: 'edt',
-    couleur: '192 82% 38%',
+    couleur: '192 82% 32%',
     libelle: 'Emploi du temps',
     icone: CalendarDays,
     chemin: '/edt',
@@ -59,7 +59,7 @@ export const REGISTRE = [
   },
   {
     code: 'finance',
-    couleur: '36 88% 44%',
+    couleur: '44 90% 30%',
     libelle: 'Finance',
     icone: BarChart3,
     chemin: '/finance',
@@ -74,7 +74,7 @@ export const REGISTRE = [
   },
   {
     code: 'logistique',
-    couleur: '18 85% 50%',
+    couleur: '18 85% 42%',
     libelle: 'Logistique',
     icone: MapPin,
     chemin: '/logistique',

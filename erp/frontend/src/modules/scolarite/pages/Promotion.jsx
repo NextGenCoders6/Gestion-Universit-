@@ -71,7 +71,7 @@ export default function Promotion() {
       {donnees.data && (
         <div className="carte overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="w-10 px-2 py-2" />
                 <th className="px-3 py-2 text-left">Étudiant</th>

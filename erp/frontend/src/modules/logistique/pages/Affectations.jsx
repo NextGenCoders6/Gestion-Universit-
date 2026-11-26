@@ -72,7 +72,7 @@ export default function Affectations() {
       <Tabs value={onglet} onValueChange={setOnglet}><TabsList><TabsTrigger value="actives">En cours</TabsTrigger><TabsTrigger value="toutes">Toutes</TabsTrigger></TabsList></Tabs>
       <div className="carte overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground"><tr>
+          <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
             <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="px-2 py-2" />
           </tr></thead>
           <tbody>

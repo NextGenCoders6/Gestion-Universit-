@@ -76,7 +76,7 @@ export default function Journal() {
       </div>
       <div className="carte overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground"><tr>
+          <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
             <th className="px-3 py-2 text-left">N°</th><th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-left">Libellé</th><th className="px-3 py-2 text-right">Montant</th><th className="px-2 py-2" />
           </tr></thead>
           <tbody>

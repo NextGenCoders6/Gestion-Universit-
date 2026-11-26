@@ -22,15 +22,16 @@
     --accent-foreground: 147.6 83.4% 20%;
     --destructive: 2 74% 46%;
     --destructive-foreground: 0 0% 100%;
-    --success: 147 70% 32%;
-    --warning: 35 92% 44%;
-    --info: 213 82% 48%;
+    /* Seuils WCAG AA (texte 4,5:1, contour 3:1) vérifiés par src/lib/contraste.test.js. */
+    --success: 147 70% 28%;
+    --warning: 35 92% 32%;
+    --info: 213 82% 45%;
     --card: 0 0% 100%;
     --card-foreground: 222 28% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 28% 12%;
     --border: 40 9% 88%;
-    --input: 40 9% 84%;
+    --input: 40 9% 56%;
     --ring: 147.6 83.4% 26.1%;
     --radius: 0.625rem;
     /* Barre latérale des modules : vert profond institutionnel. */

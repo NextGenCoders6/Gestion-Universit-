@@ -44,7 +44,7 @@ function ModuleSidebar({ module, onNavigate }) {
           </span>
         )}
         <div className="min-w-0">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-sidebar-muted">Module</p>
+          <p className="text-xs font-medium uppercase tracking-wider text-sidebar-muted">Module</p>
           <p className="truncate text-sm font-semibold">{module.libelle}</p>
         </div>
       </div>

@@ -110,7 +110,7 @@ export default function SaisieNotes() {
       {grille.data && (
         <div className="carte max-h-[70vh] overflow-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 z-10 bg-muted text-[11px] uppercase tracking-wider text-muted-foreground">
+            <thead className="sticky top-0 z-10 bg-muted text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">Étudiant</th>
                 {CHAMPS.map(([, libelle]) => <th key={libelle} className="w-28 px-2 py-2">{libelle}</th>)}
