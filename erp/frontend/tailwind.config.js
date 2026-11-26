@@ -13,6 +13,7 @@ export default {
           vert: 'hsl(var(--uccb-vert) / <alpha-value>)',
           or: 'hsl(var(--uccb-or) / <alpha-value>)',
           'or-texte': 'hsl(var(--uccb-or-texte) / <alpha-value>)',
+          'vert-clair': 'hsl(var(--uccb-vert-clair) / <alpha-value>)',
           rouge: 'hsl(var(--uccb-rouge) / <alpha-value>)',
         },
         'pastille-violet': 'hsl(var(--pastille-violet) / <alpha-value>)',

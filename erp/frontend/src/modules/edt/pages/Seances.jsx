@@ -20,6 +20,8 @@ import { STATUT_LABELS, TON_STATUT_SEANCE, TON_TYPE_SEANCE } from '../lib/consta
 import ListeDeroulante from '@/components/shared/ListeDeroulante';
 
 
+const AIDE_PUBLICATION = 'Cochez des séances en brouillon pour les publier.';
+
 export default function Seances() {
   const peutGerer = usePeutGerer();
   const client = useQueryClient();
@@ -92,9 +94,14 @@ export default function Seances() {
         </Button>
         {peutGerer && (
           <>
-            <Button variant="outline" disabled={selection.size === 0 || publier.isPending} onClick={() => publier.mutate()}>
-              <Send className="size-4" /> Publier la sélection{selection.size ? ` (${selection.size})` : ''}
-            </Button>
+            {/* Désactivé tant que rien n'est coché : la raison est dite au survol et aux lecteurs d'écran. */}
+            <span title={selection.size === 0 ? AIDE_PUBLICATION : undefined}>
+              <Button variant="outline" disabled={selection.size === 0 || publier.isPending} onClick={() => publier.mutate()}
+                aria-describedby={selection.size === 0 ? 'aide-publication' : undefined}>
+                <Send className="size-4" /> Publier la sélection{selection.size ? ` (${selection.size})` : ''}
+              </Button>
+              <span id="aide-publication" className="sr-only">{AIDE_PUBLICATION}</span>
+            </span>
             <Button onClick={() => setFormulaire({})}><Plus className="size-4" /> Nouvelle séance</Button>
           </>
         )}

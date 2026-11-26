@@ -237,7 +237,7 @@ export default function LoginPage() {
           l'identifiant ; lg:order-first garde le carrousel à gauche à l'écran. */}
       <div className="flex-1 flex">
         <section aria-label="Connexion" className="flex-1 flex flex-col px-6 py-8 sm:px-12 sm:py-10">
-          <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-foreground lg:hidden">
+          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-border lg:hidden">
             <div className="flex items-center gap-3">
               <img src={logoUccb} alt="Logo de l'Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
               <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-foreground">UCCB · ERP</span>
@@ -346,7 +346,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <p className="text-[15px] text-muted-foreground">Système de gestion de l'université</p>
+          <p className="text-center text-sm text-muted-foreground">Système de gestion de l'université</p>
         </section>
 
         <CampusCarousel />

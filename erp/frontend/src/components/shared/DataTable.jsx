@@ -82,7 +82,7 @@ export default function DataTable({
           pas où s'ouvrir. */}
       <DropdownMenuTrigger
         aria-label={`Actions pour ${libelleLigne(row)}`}
-        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), tailleTrigger)}
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'size-10 text-muted-foreground hover:text-foreground', tailleTrigger)}
       >
         <MoreHorizontal className="size-4" />
       </DropdownMenuTrigger>

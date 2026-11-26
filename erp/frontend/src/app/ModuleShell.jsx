@@ -27,15 +27,17 @@ function ModuleSidebar({ module, onNavigate }) {
     <aside className="relative flex h-full w-[264px] select-none flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
       {/* Halo discret aux couleurs du module, en haut de la barre. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-module/25 to-transparent" />
-      <BandeTricolore className="absolute inset-x-0 top-0 z-10" />
+      <BandeTricolore surFonce className="absolute inset-x-0 top-0 z-10 h-1" />
 
       <div className="relative flex h-16 items-center gap-3 px-5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
           <img src={pictogrammeUccb} alt="" className="size-full" />
         </span>
         <div className="min-w-0 leading-tight">
-          <p className="text-[15px] font-bold tracking-tight">UCCB</p>
-          <p className="line-clamp-2 text-[11px] text-sidebar-muted">Université Catholique du Congo-Brazzaville</p>
+          <p className="truncate text-[15px] font-bold tracking-tight">
+            UCCB <span className="font-normal text-sidebar-muted">· ERP</span>
+          </p>
+          <span className="sr-only">Université Catholique du Congo-Brazzaville</span>
         </div>
       </div>
 

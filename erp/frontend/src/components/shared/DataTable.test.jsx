@@ -62,7 +62,7 @@ describe('DataTable', () => {
     const { unmount } = render(
       <DataTable columns={COLONNES} data={LIGNES} onEdit={() => {}} actionsEnMenu libelleLigne={(r) => r.nom} />,
     );
-    expect(screen.getByRole('button', { name: 'Actions pour ALPHA Grâce' })).toHaveClass('size-10');
+    expect(screen.getByRole('button', { name: 'Actions pour ALPHA Grâce' })).toHaveClass('size-10', 'text-muted-foreground');
     unmount();
     render(<DataTable columns={COLONNES} data={LIGNES} onEdit={() => {}} onDelete={() => {}} />);
     const carte = within(screen.getAllByRole('listitem')[0]);

@@ -69,6 +69,15 @@ describe('EDT — Séances', () => {
     expect(screen.getAllByRole('columnheader')).toHaveLength(7); // 6 colonnes de données + actions
   });
 
+  it('« Publier la sélection » explique pourquoi il est désactivé', async () => {
+    connecter(['perimetre']);
+    rendre();
+    await screen.findAllByText('Bases de données');
+    const bouton = screen.getByRole('button', { name: /Publier la sélection/ });
+    expect(bouton).toBeDisabled();
+    expect(bouton).toHaveAccessibleDescription('Cochez des séances en brouillon pour les publier.');
+  });
+
   it('un gestionnaire publie les brouillons sélectionnés', async () => {
     connecter(['perimetre']);
     api.publierEnMasse.mockResolvedValue({ detail: '1 séance(s) publiée(s).' });

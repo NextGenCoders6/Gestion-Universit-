@@ -12,6 +12,11 @@ describe('BandeTricolore', () => {
     ]);
   });
 
+  it('surFonce : vert éclairci pour rester visible sur fond vert foncé', () => {
+    const { container } = render(<BandeTricolore surFonce />);
+    expect(container.firstChild.firstChild).toHaveClass('bg-uccb-vert-clair');
+  });
+
   it('className remplace la hauteur par défaut', () => {
     const { container } = render(<BandeTricolore className="h-2" />);
     expect(container.firstChild).toHaveClass('h-2');

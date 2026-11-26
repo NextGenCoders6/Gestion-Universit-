@@ -51,6 +51,13 @@ describe('Titres de page', () => {
   });
 });
 
+describe('Bande et bordures', () => {
+  it('--uccb-vert-clair se détache de la barre latérale (3:1)', () =>
+    expect(ratioContraste(VARIABLES['--uccb-vert-clair'], VARIABLES['--sidebar'])).toBeGreaterThanOrEqual(3));
+  it('--border sombre : les cartes se détachent du fond sombre', () =>
+    expect(ratioContraste(SOMBRE['--border'], SOMBRE['--card'])).toBeGreaterThanOrEqual(1.6));
+});
+
 describe('Palette des graphiques', () => {
   const noms = Array.from({ length: 7 }, (_, i) => `--graphique-${i + 1}`);
   it.each(noms)('%s : 3:1 sur carte claire et sombre', (nom) => {

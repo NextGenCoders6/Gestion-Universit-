@@ -13,17 +13,25 @@ const court = (v) => (v >= 1e6 ? `${(v / 1e6).toLocaleString('fr-FR', { maximumF
 
 export default function GraphiqueTresorerie({ donnees = [] }) {
   const max = arrondiHaut(Math.max(0, ...donnees.flatMap((d) => [d.recettes, d.depenses])));
-  const L = 680; const H = 220; const G = 44; const B = 24;
+  const L = 680; const H = 220; const G = 52; const B = 24;
   const largeurUtile = L - G;
   const pas = largeurUtile / Math.max(1, donnees.length);
   const barre = Math.max(5, Math.min(14, pas / 3.2));
   const y = (v) => H - B - (v / max) * (H - B - 10);
+  // Peu de mois renseignés : le graphique paraît vide, on le dit plutôt que de laisser deviner.
+  const moisActifs = donnees.filter((d) => d.recettes > 0 || d.depenses > 0).length;
+  const clairseme = donnees.length >= 6 && moisActifs < donnees.length / 2;
   return (
     <figure className="space-y-3">
       <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-sm bg-primary" /> Recettes</span>
         <span className="flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-sm bg-module" /> Dépenses</span>
       </figcaption>
+      {clairseme && (
+        <p className="text-xs text-muted-foreground">
+          Seuls {moisActifs} mois sur {donnees.length} ont des écritures : les autres barres sont à zéro.
+        </p>
+      )}
       <svg viewBox={`0 0 ${L} ${H}`} className="h-64 w-full" role="img" aria-label="Recettes et dépenses des douze derniers mois">
         <defs>
           <linearGradient id="grad-recettes" x1="0" y1="0" x2="0" y2="1">
@@ -38,7 +46,7 @@ export default function GraphiqueTresorerie({ donnees = [] }) {
         {[0, 0.25, 0.5, 0.75, 1].map((t) => (
           <g key={t}>
             <line x1={G} x2={L} y1={y(max * t)} y2={y(max * t)} className="stroke-border" strokeDasharray={t ? '3 4' : undefined} />
-            <text x={G - 8} y={y(max * t) + 3} textAnchor="end" className="fill-muted-foreground text-[10px]">{court(max * t)}</text>
+            <text x={G - 8} y={y(max * t) + 4} textAnchor="end" className="fill-muted-foreground text-[12px]">{court(max * t)}</text>
           </g>
         ))}
         {donnees.map((d, i) => {
@@ -52,7 +60,7 @@ export default function GraphiqueTresorerie({ donnees = [] }) {
               <rect x={x + 1.5} y={y(d.depenses)} width={barre} height={H - B - y(d.depenses)} rx="3" fill="url(#grad-depenses)">
                 <title>{`${libelle} : dépenses ${fcfa(d.depenses)}`}</title>
               </rect>
-              <text x={x} y={H - 6} textAnchor="middle" className="fill-muted-foreground text-[10px]">{libelle}</text>
+              <text x={x} y={H - 5} textAnchor="middle" className="fill-muted-foreground text-[12px]">{libelle}</text>
             </g>
           );
         })}

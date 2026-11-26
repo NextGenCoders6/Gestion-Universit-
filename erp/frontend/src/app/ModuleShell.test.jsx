@@ -75,8 +75,16 @@ describe('Cadre des modules', () => {
     expect(screen.getByRole('button', { name: 'Ouvrir le menu de navigation' })).toHaveClass('focus-visible:ring-2');
   });
 
-  it("le nom de l'université tient sur deux lignes au lieu d'être tronqué", () => {
+  it('en-tête de la barre latérale sur une ligne : « UCCB · ERP », nom complet pour les lecteurs d’écran', () => {
     rendre();
-    expect(screen.getByText('Université Catholique du Congo-Brazzaville')).toHaveClass('line-clamp-2');
+    expect(screen.getByText('· ERP')).toBeInTheDocument();
+    expect(screen.getByText('Université Catholique du Congo-Brazzaville')).toHaveClass('sr-only');
+  });
+
+  it('bande tricolore lisible sur le vert foncé de la barre latérale', () => {
+    const { container } = rendre();
+    const bande = container.querySelector('aside [aria-hidden="true"].flex');
+    expect(bande.firstChild).toHaveClass('bg-uccb-vert-clair');
+    expect(bande).toHaveClass('h-1');
   });
 });
