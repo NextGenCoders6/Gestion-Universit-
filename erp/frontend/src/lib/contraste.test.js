@@ -52,6 +52,16 @@ describe('Couleurs des modules', () => {
     expect(ratioContraste(couleur, BLANC)).toBeGreaterThanOrEqual(4.5);
   });
 
+  it('même famille : saturation 55–70 %, clarté 30–48 %', () => {
+    for (const m of REGISTRE.filter((x) => parseFloat(x.couleur.split(/\s+/)[1]) >= 20)) {
+      const [, s, l] = m.couleur.split(/\s+/).map(parseFloat);
+      expect(s, m.code).toBeGreaterThanOrEqual(55);
+      expect(s, m.code).toBeLessThanOrEqual(70);
+      expect(l, m.code).toBeGreaterThanOrEqual(30);
+      expect(l, m.code).toBeLessThanOrEqual(48);
+    }
+  });
+
   it('teintes assez éloignées pour distinguer les modules', () => {
     const colores = REGISTRE.filter((m) => parseFloat(m.couleur.split(/\s+/)[1]) >= 20);
     for (const a of colores) {

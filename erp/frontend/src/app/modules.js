@@ -18,7 +18,7 @@ import {
 export const REGISTRE = [
   {
     code: 'scolarite',
-    couleur: '221 83% 53%',
+    couleur: '221 65% 42%',
     libelle: 'Scolarité',
     icone: GraduationCap,
     chemin: '/scolarite',
@@ -32,7 +32,7 @@ export const REGISTRE = [
   },
   {
     code: 'edt',
-    couleur: '192 82% 32%',
+    couleur: '190 70% 32%',
     libelle: 'Emploi du temps',
     icone: CalendarDays,
     chemin: '/edt',
@@ -45,7 +45,7 @@ export const REGISTRE = [
   },
   {
     code: 'rh',
-    couleur: '262 62% 56%',
+    couleur: '262 55% 48%',
     libelle: 'Ressources humaines',
     icone: Users,
     chemin: '/rh',
@@ -59,7 +59,7 @@ export const REGISTRE = [
   },
   {
     code: 'finance',
-    couleur: '44 90% 30%',
+    couleur: '36 70% 32%',
     libelle: 'Finance',
     icone: BarChart3,
     chemin: '/finance',
@@ -74,7 +74,7 @@ export const REGISTRE = [
   },
   {
     code: 'logistique',
-    couleur: '18 85% 42%',
+    couleur: '16 70% 40%',
     libelle: 'Logistique',
     icone: MapPin,
     chemin: '/logistique',
@@ -136,5 +136,5 @@ export function styleModule(module) {
 /** Couleur d'accent de « Mon espace » : le vert UCCB. */
 export const COULEUR_MON_ESPACE = '147.6 83.4% 30%';
 
-/** Toile vert sauge de « Mon espace », proche de #E4E8E3 éclairci ; les autres modules gardent la toile commune. */
+/** Toile vert sauge très clair de « Mon espace » ; les autres modules gardent la toile commune. */
 export const CANVAS_MON_ESPACE = '105 12% 93%';
