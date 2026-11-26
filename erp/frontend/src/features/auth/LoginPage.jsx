@@ -11,6 +11,7 @@ import { loginSchema } from '@/lib/schemas';
 import { useLogin, parseLoginError } from './useLogin';
 import { effacerMessageConnexion, lireMessageConnexion } from '@/lib/messageConnexion';
 import logoUccb from '@/assets/marque/logo-uccb.svg';
+import BandeTricolore from '@/components/shared/BandeTricolore';
 import campusBatiment from '@/assets/login/campus-batiment.jpg';
 import campusSport from '@/assets/login/campus-sport.jpg';
 import campusVieEtudiante from '@/assets/login/campus-vie-etudiante.jpg';
@@ -112,16 +113,16 @@ function CampusCarousel() {
       <div className="absolute left-10 right-10 bottom-9 flex flex-col gap-6 text-white">
         <div className="flex items-end gap-5">
           <span
-            className="leading-[0.8] font-extrabold tracking-tight"
-            style={{ fontFamily: "'Fraunces', Georgia, serif", fontSize: 'clamp(96px, 12vw, 168px)' }}
+            className="chiffres leading-[0.8] font-extrabold tracking-tight"
+            style={{ fontSize: 'clamp(96px, 12vw, 168px)' }}
           >
             {today.dayNumber}
           </span>
           <div className="flex flex-col gap-1 pb-1">
-            <span className="text-3xl font-semibold capitalize" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
+            <span className="text-3xl font-semibold capitalize">
               {today.weekday}
             </span>
-            <span className="text-lg text-white/85 capitalize" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
+            <span className="text-lg text-white/85 capitalize">
               {today.month} {today.year}
             </span>
           </div>
@@ -140,7 +141,7 @@ function CampusCarousel() {
                 }`}
               >
                 <span>{WEEKDAY_SHORT[d.getDay()]}</span>
-                <b className="text-[19px] font-semibold" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
+                <b className="text-[19px] font-semibold">
                   {d.getDate()}
                 </b>
               </div>
@@ -230,12 +231,7 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen w-full flex flex-col bg-uccb-paper">
-      {/* Bandeau tricolore */}
-      <div aria-hidden="true" className="h-2 flex-none flex">
-        <span className="flex-1 bg-uccb-green" />
-        <span className="flex-1 bg-uccb-yellow" />
-        <span className="flex-1 bg-uccb-red" />
-      </div>
+      <BandeTricolore className="h-2 flex-none" />
 
       {/* Formulaire avant le carrousel dans le DOM : la tabulation commence par
           l'identifiant ; lg:order-first garde le carrousel à gauche à l'écran. */}
@@ -253,7 +249,7 @@ export default function LoginPage() {
               <div className="flex flex-col gap-2">
                 <h1
                   className="text-4xl font-semibold tracking-tight text-uccb-ink"
-                  style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+                 
                 >
                   Bonjour.
                 </h1>

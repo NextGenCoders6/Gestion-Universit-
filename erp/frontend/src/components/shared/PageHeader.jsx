@@ -15,7 +15,7 @@ export default function PageHeader({ titre, description, children, className }) 
       )}
     >
       <div className="min-w-0">
-        <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-foreground text-balance">{titre}</h1>
+        <h1 className="titre-page text-balance">{titre}</h1>
         {description && (
           <p className="mt-1.5 max-w-3xl text-sm text-muted-foreground text-pretty">{description}</p>
         )}

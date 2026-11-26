@@ -106,6 +106,16 @@
   .carte {
     @apply rounded-xl border border-border/70 bg-card shadow-card;
   }
+  /* Échelle des titres (Inter) : page, section, carte. */
+  .titre-page {
+    @apply text-2xl font-semibold leading-tight tracking-tight text-foreground;
+  }
+  .titre-section {
+    @apply text-lg font-semibold leading-snug tracking-tight text-foreground;
+  }
+  .titre-carte {
+    @apply text-[15px] font-semibold leading-snug text-foreground;
+  }
   .carte-interactive {
     @apply carte transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-card-hover;
   }

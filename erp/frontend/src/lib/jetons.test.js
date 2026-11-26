@@ -27,6 +27,17 @@ describe('Couleurs par jetons uniquement', () => {
   });
 });
 
+describe('Polices', () => {
+  it('aucune police chargée depuis Google Fonts', () => {
+    const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');
+    expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
+  });
+
+  it.each(fichiersSources([...DOSSIERS_SURVEILLES, 'src/features']))('%s : pas de Fraunces (Inter seule)', (fichier) => {
+    expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toContain('Fraunces');
+  });
+});
+
 describe('classeTon', () => {
   it('ambre : texte sur le jeton --warning', () => expect(classeTon('ambre')).toContain('text-warning'));
   it('ton inconnu : repli sur gris', () => expect(classeTon('inconnu')).toBe(TONS.gris));

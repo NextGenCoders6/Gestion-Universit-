@@ -10,6 +10,7 @@ import { ConfirmDialogHost } from '@/components/shared/ConfirmDialog';
 import { ChevronRight, LayoutGrid, Menu } from '@/components/ui/icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import pictogrammeUccb from '@/assets/marque/pictogramme-uccb.svg';
+import BandeTricolore from '@/components/shared/BandeTricolore';
 import useAuthStore, { niveauxModule } from '@/store/authStore';
 import { cn } from '@/lib/utils';
 import MenuUtilisateur from './MenuUtilisateur';
@@ -26,6 +27,7 @@ function ModuleSidebar({ module, onNavigate }) {
     <aside className="relative flex h-full w-[264px] select-none flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
       {/* Halo discret aux couleurs du module, en haut de la barre. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-module/25 to-transparent" />
+      <BandeTricolore className="absolute inset-x-0 top-0 z-10" />
 
       <div className="relative flex h-16 items-center gap-3 px-5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
