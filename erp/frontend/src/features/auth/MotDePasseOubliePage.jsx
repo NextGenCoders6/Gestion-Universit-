@@ -31,7 +31,7 @@ export default function MotDePasseOubliePage() {
       sousTitre="Saisissez votre identifiant ou votre adresse e-mail : vous recevrez un lien pour choisir un nouveau mot de passe.">
       {envoye ? (
         <div className="space-y-4">
-          <p role="status" className="rounded-lg border border-uccb-green/20 bg-uccb-green/10 p-3 text-sm font-medium text-uccb-ink">
+          <p role="status" className="rounded-lg border border-primary/20 bg-primary/10 p-3 text-sm font-medium text-foreground">
             {envoye}
           </p>
           <LienRetour />

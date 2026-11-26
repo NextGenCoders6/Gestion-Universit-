@@ -80,7 +80,7 @@ function CampusCarousel() {
   return (
     <section
       aria-label="Photos du campus et date du jour"
-      className="relative hidden lg:block lg:order-first lg:w-[46%] xl:w-[42%] overflow-hidden bg-uccb-ink"
+      className="relative hidden lg:block lg:order-first lg:w-[46%] xl:w-[42%] overflow-hidden bg-sidebar"
     >
       {SLIDES.map((slide, i) => (
         <img
@@ -136,7 +136,7 @@ function CampusCarousel() {
                 key={d.toISOString()}
                 className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border h-14 text-[13px] font-bold ${
                   isToday
-                    ? 'bg-uccb-green border-uccb-green text-white'
+                    ? 'bg-uccb-vert border-uccb-vert text-white'
                     : 'border-white/35 bg-white/10 text-white/85'
                 }`}
               >
@@ -163,7 +163,7 @@ function CampusCarousel() {
               >
                 <span
                   className={`block h-1 rounded-full transition-all duration-300 ${
-                    i === slideIdx ? 'w-7 bg-uccb-yellow' : 'w-3 bg-white/50'
+                    i === slideIdx ? 'w-7 bg-uccb-or' : 'w-3 bg-white/50'
                   }`}
                 />
               </button>
@@ -230,44 +230,44 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen w-full flex flex-col bg-uccb-paper">
+    <div className="min-h-screen w-full flex flex-col bg-canvas">
       <BandeTricolore className="h-2 flex-none" />
 
       {/* Formulaire avant le carrousel dans le DOM : la tabulation commence par
           l'identifiant ; lg:order-first garde le carrousel à gauche à l'écran. */}
       <div className="flex-1 flex">
         <section aria-label="Connexion" className="flex-1 flex flex-col px-6 py-8 sm:px-12 sm:py-10">
-          <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-uccb-ink lg:hidden">
+          <div className="flex items-center justify-between gap-3 pb-3.5 border-b-2 border-foreground lg:hidden">
             <div className="flex items-center gap-3">
               <img src={logoUccb} alt="Logo de l'Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
-              <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-uccb-ink">UCCB · ERP</span>
+              <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-foreground">UCCB · ERP</span>
             </div>
           </div>
 
           <div className="flex-1 flex items-center justify-center">
-            <div className="w-full max-w-[480px] box-border rounded-2xl border border-[#E2DDD3] bg-white px-8 py-9 sm:px-11 sm:py-10 flex flex-col gap-7 shadow-[0_12px_32px_rgba(20,20,20,0.08)]">
+            <div className="w-full max-w-[480px] box-border rounded-2xl border border-border bg-card px-8 py-9 sm:px-11 sm:py-10 flex flex-col gap-7 shadow-[0_12px_32px_rgba(20,20,20,0.08)]">
               <div className="flex flex-col gap-2">
                 <h1
-                  className="text-4xl font-semibold tracking-tight text-uccb-ink"
+                  className="text-4xl font-semibold tracking-tight text-foreground"
                  
                 >
                   Bonjour.
                 </h1>
-                <p className="text-[16.5px] leading-relaxed text-[#4A4741]">
+                <p className="text-[16.5px] leading-relaxed text-muted-foreground">
                   Identifiez-vous avec le compte fourni par l'université.
                 </p>
               </div>
 
               <form noValidate onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-[18px]">
                 {messageConnexion && !isError && (
-                  <div role="status" className="p-3 text-sm font-medium text-uccb-ink bg-uccb-yellow/15 rounded-lg border border-uccb-yellow/50">
+                  <div role="status" className="p-3 text-sm font-medium text-foreground bg-uccb-or/15 rounded-lg border border-uccb-or/50">
                     {messageConnexion}
                   </div>
                 )}
 
                 {/* Identifiant */}
                 <div>
-                  <label htmlFor="username" className="block text-sm font-semibold text-uccb-ink mb-2">
+                  <label htmlFor="username" className="block text-sm font-semibold text-foreground mb-2">
                     Identifiant
                   </label>
                   <input
@@ -276,18 +276,18 @@ export default function LoginPage() {
                     autoComplete="username"
                     autoFocus
                     placeholder="prenom.nom ou matricule"
-                    className="w-full h-[50px] box-border rounded-lg border border-[#BDB8AE] px-3.5 font-inherit text-[17px] text-uccb-ink bg-white outline-none focus:border-2 focus:border-uccb-green focus:ring-4 focus:ring-uccb-green/20 transition"
+                    className="w-full h-[50px] box-border rounded-lg border border-input px-3.5 font-inherit text-[17px] text-foreground bg-card outline-none focus:border-2 focus:border-primary focus:ring-4 focus:ring-primary/20 transition"
                     aria-invalid={!!errors.username}
                     {...register('username')}
                   />
                   {errors.username && (
-                    <p className="text-xs font-medium text-uccb-red mt-1.5">{errors.username.message}</p>
+                    <p className="text-xs font-medium text-destructive mt-1.5">{errors.username.message}</p>
                   )}
                 </div>
 
                 {/* Mot de passe */}
                 <div>
-                  <label htmlFor="password" className="block text-sm font-semibold text-uccb-ink mb-2">
+                  <label htmlFor="password" className="block text-sm font-semibold text-foreground mb-2">
                     Mot de passe
                   </label>
                   <div className="relative">
@@ -295,14 +295,14 @@ export default function LoginPage() {
                       id="password"
                       type={showPassword ? 'text' : 'password'}
                       autoComplete="current-password"
-                      className="w-full h-[50px] box-border rounded-lg border border-[#BDB8AE] pl-3.5 pr-24 font-inherit text-[17px] text-uccb-ink bg-white outline-none focus:border-2 focus:border-uccb-green focus:ring-4 focus:ring-uccb-green/20 transition"
+                      className="w-full h-[50px] box-border rounded-lg border border-input pl-3.5 pr-24 font-inherit text-[17px] text-foreground bg-card outline-none focus:border-2 focus:border-primary focus:ring-4 focus:ring-primary/20 transition"
                       aria-invalid={!!errors.password}
                       {...register('password')}
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-3 flex items-center gap-1.5 text-sm font-bold text-uccb-ink underline underline-offset-4 hover:text-uccb-green transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-3 flex items-center gap-1.5 text-sm font-bold text-foreground underline underline-offset-4 hover:text-primary transition-colors"
                       aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -310,12 +310,12 @@ export default function LoginPage() {
                     </button>
                   </div>
                   {errors.password && (
-                    <p className="text-xs font-medium text-uccb-red mt-1.5">{errors.password.message}</p>
+                    <p className="text-xs font-medium text-destructive mt-1.5">{errors.password.message}</p>
                   )}
                 </div>
 
                 {isError && (
-                  <div role="alert" className="p-3 text-sm font-medium text-uccb-red bg-uccb-red/10 rounded-lg border border-uccb-red/20">
+                  <div role="alert" className="p-3 text-sm font-medium text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
                     {parseLoginError(error)}
                   </div>
                 )}
@@ -323,7 +323,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full h-[52px] mt-1.5 rounded-lg bg-uccb-green text-white font-bold text-[17px] flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-60 disabled:pointer-events-none transition"
+                  className="w-full h-[52px] mt-1.5 rounded-lg bg-primary text-primary-foreground font-bold text-[17px] flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-60 disabled:pointer-events-none transition"
                 >
                   {isPending ? (
                     <>
@@ -335,18 +335,18 @@ export default function LoginPage() {
                   )}
                 </button>
 
-                <p className="self-center text-[14px] text-[#4A4741]">
-                  <Link to="/mot-de-passe-oublie" className="font-semibold text-uccb-green underline underline-offset-4">Mot de passe oublié ?</Link>
+                <p className="self-center text-[14px] text-muted-foreground">
+                  <Link to="/mot-de-passe-oublie" className="font-semibold text-primary underline underline-offset-4">Mot de passe oublié ?</Link>
                 </p>
-                <p className="self-center text-[14px] text-[#4A4741]">
+                <p className="self-center text-[14px] text-muted-foreground">
                   Première connexion ?{' '}
-                  <Link to="/activation" className="font-semibold text-uccb-green underline underline-offset-4">Activer mon compte</Link>
+                  <Link to="/activation" className="font-semibold text-primary underline underline-offset-4">Activer mon compte</Link>
                 </p>
               </form>
             </div>
           </div>
 
-          <p className="text-[15px] text-[#4A4741]">Système de gestion de l'université</p>
+          <p className="text-[15px] text-muted-foreground">Système de gestion de l'université</p>
         </section>
 
         <CampusCarousel />

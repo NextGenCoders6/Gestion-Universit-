@@ -8,18 +8,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Couleurs de marque (jetons --uccb-* de index.css). green / yellow / red / ink /
-        // paper : anciens noms de la page de connexion, retirés une fois celle-ci migrée.
+        // Couleurs de marque (jetons --uccb-* de index.css).
         uccb: {
           vert: 'hsl(var(--uccb-vert) / <alpha-value>)',
           or: 'hsl(var(--uccb-or) / <alpha-value>)',
           'or-texte': 'hsl(var(--uccb-or-texte) / <alpha-value>)',
           rouge: 'hsl(var(--uccb-rouge) / <alpha-value>)',
-          green: 'hsl(var(--uccb-vert) / <alpha-value>)',
-          yellow: 'hsl(var(--uccb-or) / <alpha-value>)',
-          red: 'hsl(var(--uccb-rouge) / <alpha-value>)',
-          ink: '#141414',
-          paper: '#F5F3EE',
         },
         'pastille-violet': 'hsl(var(--pastille-violet) / <alpha-value>)',
         canvas: 'hsl(var(--canvas))',

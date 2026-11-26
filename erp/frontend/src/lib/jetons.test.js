@@ -8,7 +8,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { TONS, classeTon } from './tons';
 
-const DOSSIERS_SURVEILLES = ['src/app', 'src/components', 'src/modules'];
+const DOSSIERS_SURVEILLES = ['src/app', 'src/components', 'src/modules', 'src/features'];
 const PALETTE_BRUTE = /\b(?:bg|text|ring|border|fill|stroke|from|to|divide)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
 const HEXA = /#[0-9a-fA-F]{6}\b/;
 
@@ -25,6 +25,10 @@ describe('Couleurs par jetons uniquement', () => {
     expect(texte).not.toMatch(PALETTE_BRUTE);
     expect(texte).not.toMatch(HEXA);
   });
+
+  it.each(fichiersSources(DOSSIERS_SURVEILLES))('%s : pas d’anciens noms uccb-*', (fichier) => {
+    expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toMatch(/uccb-(?:green|yellow|red|ink|paper)\b/);
+  });
 });
 
 describe('Polices', () => {
@@ -33,7 +37,7 @@ describe('Polices', () => {
     expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic/);
   });
 
-  it.each(fichiersSources([...DOSSIERS_SURVEILLES, 'src/features']))('%s : pas de Fraunces (Inter seule)', (fichier) => {
+  it.each(fichiersSources(DOSSIERS_SURVEILLES))('%s : pas de Fraunces (Inter seule)', (fichier) => {
     expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toContain('Fraunces');
   });
 });
