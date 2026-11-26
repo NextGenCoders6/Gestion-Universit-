@@ -102,7 +102,7 @@ describe('Lanceur', () => {
     connecter(modulesFinanceRh);
     rendre();
     const grille = screen.getByRole('link', { name: /Finance/ }).parentElement;
-    expect(grille.className).toContain('minmax(11rem,1fr)');
+    expect(grille.className).toContain('minmax(10rem,1fr)');
   });
 
   it('tuile Mon espace pour un enseignant chef de département', () => {
