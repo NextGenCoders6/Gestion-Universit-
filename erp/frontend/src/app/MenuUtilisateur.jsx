@@ -20,7 +20,8 @@ export default function MenuUtilisateur() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          className="flex items-center gap-3 rounded-lg px-3 py-2 text-right transition-colors hover:bg-muted/50 focus:outline-none"
+          aria-label="Menu du compte"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-right transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span className="hidden text-sm font-semibold leading-tight text-foreground sm:block">{user?.nom_complet}</span>
           <Avatar className="h-9 w-9">

@@ -7,9 +7,9 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import { ConfirmDialogHost } from '@/components/shared/ConfirmDialog';
-import { ChevronRight, LayoutGrid, LogOut, Menu } from '@/components/ui/icons';
+import { ChevronRight, LayoutGrid, Menu } from '@/components/ui/icons';
+import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import logoUccb from '@/assets/login/logo-uccb.svg';
-import { logout } from '@/api/auth';
 import useAuthStore, { niveauxModule } from '@/store/authStore';
 import { cn } from '@/lib/utils';
 import MenuUtilisateur from './MenuUtilisateur';
@@ -33,7 +33,7 @@ function ModuleSidebar({ module, onNavigate }) {
         </span>
         <div className="min-w-0 leading-tight">
           <p className="text-[15px] font-bold tracking-tight">UCCB</p>
-          <p className="truncate text-[11px] text-sidebar-muted">Université Catholique du Congo-Brazzaville</p>
+          <p className="line-clamp-2 text-[11px] text-sidebar-muted">Université Catholique du Congo-Brazzaville</p>
         </div>
       </div>
 
@@ -71,8 +71,9 @@ function ModuleSidebar({ module, onNavigate }) {
         })}
       </nav>
 
-      <div className="relative space-y-1 border-t border-white/10 p-3">
-        {!seulEspace && (
+      {/* La déconnexion est dans le menu du compte (barre du haut), pas ici. */}
+      {!seulEspace && (
+        <div className="relative border-t border-white/10 p-3">
           <Link
             to="/"
             onClick={onNavigate}
@@ -82,16 +83,8 @@ function ModuleSidebar({ module, onNavigate }) {
             <LayoutGrid className="h-[18px] w-[18px] shrink-0" />
             <span>Tous les modules</span>
           </Link>
-        )}
-        <button
-          type="button"
-          onClick={() => logout()}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-sidebar-muted transition-colors duration-150 hover:bg-red-500/15 hover:text-red-200"
-        >
-          <LogOut className="h-[18px] w-[18px] shrink-0" />
-          <span>Déconnexion</span>
-        </button>
-      </div>
+        </div>
+      )}
     </aside>
   );
 }
@@ -112,14 +105,14 @@ export default function ModuleShell({ module, children }) {
         <ModuleSidebar module={module} />
       </div>
 
-      {menuMobile && (
-        <div className="fixed inset-0 z-50 flex animate-in fade-in duration-200 md:hidden">
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm" onClick={() => setMenuMobile(false)} />
-          <div className="relative flex h-full w-auto max-w-xs animate-in slide-in-from-left duration-200">
-            <ModuleSidebar module={module} onNavigate={() => setMenuMobile(false)} />
-          </div>
-        </div>
-      )}
+      {/* Menu mobile : tiroir Radix (focus piégé, Échap et clic à côté le ferment). */}
+      <Sheet open={menuMobile} onOpenChange={setMenuMobile}>
+        <SheetContent side="left" showCloseButton={false}
+          className="w-auto gap-0 border-0 p-0 data-[side=left]:w-auto md:hidden">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <ModuleSidebar module={module} onNavigate={() => setMenuMobile(false)} />
+        </SheetContent>
+      </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border/70 bg-background/80 px-4 backdrop-blur-md md:px-8">
@@ -127,7 +120,7 @@ export default function ModuleShell({ module, children }) {
             <button
               type="button"
               onClick={() => setMenuMobile(true)}
-              className="-ml-2 rounded-md p-2 text-muted-foreground hover:bg-muted focus:outline-none md:hidden"
+              className="-ml-2 rounded-md p-2 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:hidden"
               aria-label="Ouvrir le menu de navigation"
             >
               <Menu className="h-5 w-5" />
@@ -140,10 +133,10 @@ export default function ModuleShell({ module, children }) {
               {page !== module.libelle && (
                 <>
                   <ChevronRight className="hidden size-4 text-muted-foreground/60 sm:block" />
-                  <h2 className="truncate font-semibold tracking-tight text-foreground">{page}</h2>
+                  <span aria-current="page" className="truncate font-semibold tracking-tight text-foreground">{page}</span>
                 </>
               )}
-              {page === module.libelle && <h2 className="truncate font-semibold tracking-tight text-foreground sm:hidden">{page}</h2>}
+              {page === module.libelle && <span aria-current="page" className="truncate font-semibold tracking-tight text-foreground sm:hidden">{page}</span>}
             </nav>
           </div>
           <MenuUtilisateur />
