@@ -8,10 +8,6 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: {
-          primary: '#2563EB',
-          secondary: '#7C3AED',
-        },
         uccb: {
           green: '#0B7A3E',
           yellow: '#F7C600',
