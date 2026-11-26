@@ -1,5 +1,6 @@
 /** Journal des opérations : filtres, opérations manuelles (responsable), reçus, annulations. */
 import { useState } from 'react';
+import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import { useForm } from 'react-hook-form';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -50,9 +51,12 @@ export default function Journal() {
   const client = useQueryClient();
   const { toast } = useToast();
   const responsable = useEstResponsableFinance();
-  const [filtre, setFiltre] = useState({ debut: '', fin: '', categorie: '', q: '', page: 1 });
+  const [filtre, setFiltre] = useState({ debut: '', fin: '', categorie: '', page: 1 });
   const [dialogue, setDialogue] = useState(null);
-  const requete = Object.fromEntries(Object.entries(filtre).filter(([, v]) => v));
+  // Recherche différée de 300 ms : une requête par pause dans la frappe, pas par touche.
+  const [recherche, setRecherche] = useState('');
+  const rechercheDifferee = useValeurDifferee(recherche.trim());
+  const requete = Object.fromEntries(Object.entries({ ...filtre, q: rechercheDifferee }).filter(([, v]) => v));
   const liste = useQuery({ queryKey: ['finance', 'journal', requete], queryFn: () => api.listerOperations(requete), placeholderData: keepPreviousData });
   const changer = (c, v) => setFiltre((f) => ({ ...f, [c]: v, page: 1 }));
   const recu = async (o) => {
@@ -72,7 +76,7 @@ export default function Journal() {
         <div className="space-y-1.5"><Label htmlFor="fin">Au</Label><Input id="fin" type="date" value={filtre.fin} onChange={(e) => changer('fin', e.target.value)} /></div>
         <Selecteur id="categorie" label="Catégorie" vide="Toutes" valeur={filtre.categorie} onChange={(v) => changer('categorie', v)}
           options={CATEGORIES.map(([valeur, libelle]) => ({ valeur, libelle }))} />
-        <div className="space-y-1.5"><Label htmlFor="q">Rechercher</Label><Input id="q" value={filtre.q} onChange={(e) => changer('q', e.target.value)} placeholder="Libellé ou numéro" /></div>
+        <div className="space-y-1.5"><Label htmlFor="q">Rechercher</Label><Input id="q" value={recherche} onChange={(e) => { setRecherche(e.target.value); setFiltre((x) => (x.page === 1 ? x : { ...x, page: 1 })); }} placeholder="Libellé ou numéro" /></div>
       </div>
       <div className="carte overflow-x-auto">
         <table className="w-full text-sm">

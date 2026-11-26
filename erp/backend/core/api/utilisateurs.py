@@ -38,7 +38,9 @@ class UtilisateurSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ['id', 'username', 'is_active', 'password', 'groupes', 'personne_id', 'faculte_rattachee_id']
+        fields = ['id', 'username', 'is_active', 'is_superuser', 'password', 'groupes', 'personne_id', 'faculte_rattachee_id']
+        # Affiché pour expliquer des droits complets sans groupe ; jamais modifiable par l'API.
+        read_only_fields = ['is_superuser']
 
     def validate_groupes(self, valeur):
         inconnus = [g for g in valeur if g not in tous_les_groupes()]

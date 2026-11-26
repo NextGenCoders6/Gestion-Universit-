@@ -37,6 +37,25 @@ class UtilisateursApiTests(TestCase):
         self.assertEqual(sorted(r.data['groupes']), ['rh_responsable', 'scolarite_faculte'])
         self.assertTrue(JournalAudit.objects.filter(action='creation_utilisateur', module='parametres').exists())
 
+    def test_liste_signale_le_superutilisateur(self):
+        # Seul un superutilisateur voit les superutilisateurs dans la liste.
+        su = User.objects.create_superuser(username='admin', password='Mot-de-passe-1')
+        c = APIClient()
+        c.force_authenticate(su)
+        r = c.get('/api/core/utilisateurs/')
+        self.assertEqual(r.status_code, 200)
+        lignes = r.data['results'] if isinstance(r.data, dict) else r.data
+        par_nom = {u['username']: u for u in lignes}
+        self.assertIs(par_nom['admin']['is_superuser'], True)
+        self.assertIs(par_nom['param']['is_superuser'], False)
+
+    def test_is_superuser_en_lecture_seule(self):
+        u = User.objects.create_user(username='x', password='Mot-de-passe-1')
+        r = self.admin.patch(f'/api/core/utilisateurs/{u.pk}/', {'is_superuser': True}, format='json')
+        self.assertIn(r.status_code, (200, 400))
+        u.refresh_from_db()
+        self.assertFalse(u.is_superuser)
+
     def test_modifier_droits_retire_rattachement(self):
         _, cible = client_pour(['scolarite_faculte'], username='cible')
         RattachementFaculte.objects.create(user=cible, faculte=f.faculte())

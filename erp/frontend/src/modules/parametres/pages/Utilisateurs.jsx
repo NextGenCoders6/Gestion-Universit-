@@ -85,7 +85,10 @@ export default function Utilisateurs() {
     { key: 'nom_complet', label: 'Personne' },
     {
       key: 'groupes', label: 'Droits',
-      render: (u) => (u.groupes.length === 0
+      // Un superutilisateur n'a souvent aucun groupe mais accède à tout : « Aucun » serait faux.
+      render: (u) => (u.is_superuser
+        ? <Badge>Tous les modules (superutilisateur)</Badge>
+        : u.groupes.length === 0
         ? <span className="text-muted-foreground">Aucun</span>
         : (
           <div className="flex flex-wrap gap-1">

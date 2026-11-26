@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { BadgeStatut } from '../components/Badges';
 import { dateFr, fcfa, STATUTS_FRAIS } from '../lib/format';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import { pluriel } from '@/lib/texte';
+import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 
 export default function Frais() {
   const navigate = useNavigate();
@@ -23,6 +24,13 @@ export default function Frais() {
     setParams(suivant, { replace: true });
   };
   const [recherche, setRecherche] = useState(v('q'));
+
+  // Recherche pendant la frappe, 300 ms après la dernière touche ; Entrée reste immédiat.
+  const rechercheDifferee = useValeurDifferee(recherche.trim());
+  useEffect(() => {
+    if (rechercheDifferee !== v('q')) choisir({ q: rechercheDifferee, page: '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seule la saisie différée déclenche la recherche
+  }, [rechercheDifferee]);
   const requete = { q: v('q') || undefined, statut: v('statut') || undefined, retard: v('retard') || undefined, page: v('page') || 1 };
   const liste = useQuery({ queryKey: ['finance', 'frais', requete], queryFn: () => api.listerFrais(requete), placeholderData: keepPreviousData });
   const numero = Number(v('page') || 1);

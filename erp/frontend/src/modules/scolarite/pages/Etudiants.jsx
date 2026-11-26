@@ -1,5 +1,6 @@
 /** Liste des étudiants du périmètre : recherche, filtre par classe, ajout avec inscription. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import { useNavigate } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,13 @@ export default function Etudiants() {
   const classes = useClasses();
   const [{ q, classe, page }, choisir] = useSelection(['q', 'classe', 'page']);
   const [recherche, setRecherche] = useState(q);
+
+  // Recherche pendant la frappe, 300 ms après la dernière touche ; Entrée reste immédiat.
+  const rechercheDifferee = useValeurDifferee(recherche.trim());
+  useEffect(() => {
+    if (rechercheDifferee !== q) choisir({ q: rechercheDifferee, page: '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seule la saisie différée déclenche la recherche
+  }, [rechercheDifferee]);
   const [creation, setCreation] = useState(false);
   const params = { q: q || undefined, classe: classe || undefined, page: page || 1 };
   const liste = useQuery({ queryKey: ['scolarite', 'etudiants', params], queryFn: () => api.listerEtudiants(params),

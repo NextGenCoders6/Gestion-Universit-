@@ -1,5 +1,6 @@
 /** Liste paginée d'enseignants ou de membres du personnel : recherche, filtres, ajout. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,13 @@ export default function ListeFiches({ role, titre, lister, colonnes, filtres = [
     setParams(suivant, { replace: true });
   };
   const [recherche, setRecherche] = useState(valeur('q'));
+
+  // Recherche pendant la frappe, 300 ms après la dernière touche ; Entrée reste immédiat.
+  const rechercheDifferee = useValeurDifferee(recherche.trim());
+  useEffect(() => {
+    if (rechercheDifferee !== valeur('q')) choisir({ q: rechercheDifferee, page: '' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seule la saisie différée déclenche la recherche
+  }, [rechercheDifferee]);
   const [creation, setCreation] = useState(false);
   const requete = { q: valeur('q') || undefined, actif: valeur('actif') || undefined, page: valeur('page') || 1,
     ...Object.fromEntries(filtres.map((f) => [f.cle, valeur(f.cle) || undefined])) };
