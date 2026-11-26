@@ -59,3 +59,8 @@ export function bornesSemaine(date = new Date()) {
 
 /** « 2026-10-05 » → « 05/10/2026 ». */
 export const jjmmaaaa = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+
+/** Vue du planning selon la largeur : un jour sous 768 px (six colonnes y seraient illisibles), la semaine au-delà. */
+export function vuePlanning(largeur) {
+  return largeur < 768 ? 'timeGridDay' : 'timeGridWeek';
+}

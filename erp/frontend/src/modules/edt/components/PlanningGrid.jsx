@@ -3,13 +3,15 @@
  * @description Grille FullCalendar — skeleton, erreur, calendrier thématisé
  * avec barre de navigation 100% custom (shadcn).
  */
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { AlertCircle, ChevronLeft, ChevronRight, CalendarDays, Clock } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import SeanceCard from './SeanceCard';
+import { vuePlanning } from '../lib/planning';
 
 /**
  * @param {{ events: Array, isLoading: boolean, isError: boolean, onEventClick: Function,
@@ -29,12 +31,21 @@ export default function PlanningGrid({
   const calendarRef = useRef(null);
   const [currentViewRange, setCurrentViewRange] = useState({ start: null, end: null });
   const [viewTitle, setViewTitle] = useState('');
+  const ecranEtroit = useEcranEtroit();
+  const vue = ecranEtroit ? 'timeGridDay' : 'timeGridWeek';
+  const unite = ecranEtroit ? 'Jour' : 'Semaine';
 
   const getCalendarApi = () => calendarRef.current?.getApi();
 
   const handlePrev = () => { getCalendarApi()?.prev(); };
   const handleNext = () => { getCalendarApi()?.next(); };
   const handleToday = () => { getCalendarApi()?.today(); };
+
+  // Passage d'un écran large à étroit (rotation, fenêtre redimensionnée) : on change de vue.
+  useEffect(() => {
+    const api = getCalendarApi();
+    if (api && api.view.type !== vue) api.changeView(vue);
+  }, [vue]);
 
   const handleDatesSet = useCallback((arg) => {
     setCurrentViewRange(prev => {
@@ -44,6 +55,13 @@ export default function PlanningGrid({
       return { start: arg.start, end: arg.end };
     });
     onRangeChange?.({ start: arg.start, end: arg.end });
+
+    // Vue jour : « mardi 25 novembre ».
+    if (arg.view.type === 'timeGridDay') {
+      const jour = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(arg.start);
+      setViewTitle(jour.charAt(0).toUpperCase() + jour.slice(1));
+      return;
+    }
 
     // Compute "3 – 8 Août 2026" style title using Intl
     const fmtDay = new Intl.DateTimeFormat('fr-FR', { day: 'numeric' });
@@ -58,18 +76,23 @@ export default function PlanningGrid({
     setViewTitle(title.charAt(0).toUpperCase() + title.slice(1));
   }, [onRangeChange]);
 
-  // Heures de cours de la semaine affichée.
+  // Séances de la période affichée.
+  const seancesPeriode = useMemo(() => {
+    if (!currentViewRange.start || !currentViewRange.end) return [];
+    return events.filter((e) => {
+      const start = new Date(e.start);
+      return start >= currentViewRange.start && start < currentViewRange.end;
+    });
+  }, [events, currentViewRange]);
+  const periodeVide = Boolean(currentViewRange.start) && seancesPeriode.length === 0;
+
+  // Heures de cours de la période affichée.
   const totalHours = useMemo(() => {
-    if (!currentViewRange.start || !currentViewRange.end) return 0;
-    const totalMs = events
-      .filter((e) => {
-        const start = new Date(e.start);
-        return start >= currentViewRange.start && start < currentViewRange.end;
-      })
+    const totalMs = seancesPeriode
       .reduce((somme, e) => somme + (new Date(e.end) - new Date(e.start)), 0);
     const hours = totalMs / (1000 * 60 * 60);
     return hours % 1 === 0 ? hours : parseFloat(hours.toFixed(1));
-  }, [events, currentViewRange]);
+  }, [seancesPeriode]);
 
   if (isLoading) {
     return (
@@ -102,14 +125,14 @@ export default function PlanningGrid({
 
         {/* Navigation gauche */}
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={handlePrev} aria-label="Semaine précédente" className="h-9 w-9">
+          <Button variant="outline" size="icon" onClick={handlePrev} aria-label={`${unite} précédent${unite === 'Semaine' ? 'e' : ''}`} className="h-9 w-9">
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Button variant="outline" onClick={handleToday} className="h-9 px-4 text-sm font-medium gap-2">
             <CalendarDays className="h-4 w-4" />
             Aujourd'hui
           </Button>
-          <Button variant="outline" size="icon" onClick={handleNext} aria-label="Semaine suivante" className="h-9 w-9">
+          <Button variant="outline" size="icon" onClick={handleNext} aria-label={`${unite} suivant${unite === 'Semaine' ? 'e' : ''}`} className="h-9 w-9">
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
@@ -125,6 +148,12 @@ export default function PlanningGrid({
           <span>{totalHours}h de cours</span>
         </div>
       </div>
+
+      {periodeVide && (
+        <p role="status" className="rounded-lg border border-dashed border-border bg-muted/30 px-4 py-3 text-center text-sm text-muted-foreground">
+          Aucune séance sur cette période.
+        </p>
+      )}
 
       {/* ── FullCalendar (sans sa propre toolbar) ── */}
       <style>{`
@@ -143,7 +172,7 @@ export default function PlanningGrid({
       <FullCalendar
         ref={calendarRef}
         plugins={[timeGridPlugin, interactionPlugin]}
-        initialView="timeGridWeek"
+        initialView={vuePlanning(typeof window === 'undefined' ? 1024 : window.innerWidth)}
         locale="fr"
         headerToolbar={false}
         slotMinTime="09:00:00"
