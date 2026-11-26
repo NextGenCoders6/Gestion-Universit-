@@ -127,7 +127,7 @@ export default function Utilisateurs() {
         onConfirm={form.handleSubmit((v) => enregistrer.mutate(v))}
         isPending={enregistrer.isPending}
       >
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+        <div className="space-y-4">
           <Champ nom="username" label="Identifiant" requis register={form.register} erreur={erreurChamp('username')} />
           <Champ
             nom="password" label="Mot de passe" type="password" requis={!edition?.id}
@@ -164,7 +164,7 @@ export default function Utilisateurs() {
             <ErreurFormulaire message={erreurs.champs.groupes} />
           </fieldset>
           <ErreurFormulaire message={erreurs.global} />
-        </form>
+        </div>
       </FormModal>
     </div>
   );

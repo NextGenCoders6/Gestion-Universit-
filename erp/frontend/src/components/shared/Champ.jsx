@@ -15,7 +15,15 @@ const CLASSE_SELECT =
  */
 export default function Champ({ nom, label, type = 'text', options = [], register, erreur, requis, vide = '—', aide }) {
   const id = useId();
-  const enregistrement = register(nom, requis ? { required: 'Ce champ est obligatoire.' } : {});
+  const idMessage = `${id}-message`;
+  const message = erreur || aide;
+  // Attributs lus par les lecteurs d'écran : champ requis, en erreur, et texte d'aide ou d'erreur associé.
+  const enregistrement = {
+    ...register(nom, requis ? { required: 'Ce champ est obligatoire.' } : {}),
+    'aria-required': requis ? 'true' : undefined,
+    'aria-invalid': erreur ? 'true' : undefined,
+    'aria-describedby': message ? idMessage : undefined,
+  };
 
   let controle;
   if (type === 'select') {
@@ -40,8 +48,8 @@ export default function Champ({ nom, label, type = 'text', options = [], registe
         {requis && <span aria-hidden="true" className="text-sm text-destructive">*</span>}
       </div>
       {controle}
-      {aide && !erreur && <p className="text-xs text-muted-foreground">{aide}</p>}
-      {erreur && <p className="text-xs font-medium text-destructive">{erreur}</p>}
+      {aide && !erreur && <p id={idMessage} className="text-xs text-muted-foreground">{aide}</p>}
+      {erreur && <p id={idMessage} className="text-xs font-medium text-destructive">{erreur}</p>}
     </div>
   );
 }

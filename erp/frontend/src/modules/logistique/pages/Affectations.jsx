@@ -39,7 +39,7 @@ function NouvelleAffectation({ onFermer, onCree }) {
   const r = form.register;
   return (
     <FormModal open onClose={onFermer} title="Nouvelle affectation" onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="date_debut" label="À partir du" type="date" requis register={r} erreur={erreur('date_debut')} />
         <Champ nom="bus" label="Bus" type="select" requis register={r} erreur={erreur('bus')}
           options={(bus.data ?? []).filter((b) => b.statut === 'actif').map((b) => ({ valeur: String(b.id), libelle: `Bus ${b.numero} (${b.plaque})${b.affectation_active ? ' — déjà affecté' : ''}` }))} />
@@ -49,7 +49,7 @@ function NouvelleAffectation({ onFermer, onCree }) {
         <Champ nom="trajet" label="Trajet" type="select" requis register={r} erreur={erreur('trajet')}
           options={(trajets.data ?? []).map((t) => ({ valeur: String(t.id), libelle: t.nom }))} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

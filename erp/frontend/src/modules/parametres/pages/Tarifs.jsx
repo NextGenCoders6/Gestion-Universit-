@@ -41,7 +41,7 @@ function TarifDialog({ tarif, annees, parcours, onFermer }) {
   const r = form.register;
   return (
     <FormModal open onClose={onFermer} title={tarif ? 'Modifier le tarif' : 'Nouveau tarif'} onConfirm={form.handleSubmit((x) => enregistrer.mutate(x))} isPending={enregistrer.isPending}>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <Champ nom="annee" label="Année" type="select" requis register={r} erreur={erreur('annee')} options={annees.map((a) => ({ valeur: String(a.id), libelle: a.libelle }))} />
         <Champ nom="parcours" label="Niveau" type="select" requis register={r} erreur={erreur('parcours')}
           options={parcours.filter((p) => p.type_parcours !== 'Doctorat').map((p) => ({ valeur: String(p.id), libelle: p.code }))} />
@@ -58,7 +58,7 @@ function TarifDialog({ tarif, annees, parcours, onFermer }) {
           )}
         </div>
         <div className="sm:col-span-2"><ErreurFormulaire message={erreurs.global} /></div>
-      </form>
+      </div>
     </FormModal>
   );
 }

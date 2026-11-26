@@ -52,7 +52,7 @@ export default function NouvelleFicheDialog({ role, onFermer, onCree }) {
   return (
     <FormModal open onClose={onFermer} title={enseignant ? 'Nouvel enseignant' : 'Nouveau membre du personnel'}
       onConfirm={form.handleSubmit((v) => creer.mutate(v))} isPending={creer.isPending}>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <Champ nom="nom" label="Nom" requis register={r} erreur={erreur('nom')} />
         <Champ nom="prenom" label="Prénom" requis register={r} erreur={erreur('prenom')} />
         <Champ nom="genre" label="Genre" type="select" requis register={r} erreur={erreur('genre')}
@@ -81,7 +81,7 @@ export default function NouvelleFicheDialog({ role, onFermer, onCree }) {
         <ChampsContrat register={r} control={form.control} erreur={erreur} prefixe="contrat_"
           types={enseignant ? TYPES_CONTRAT : TYPES_CONTRAT.filter((t) => t.valeur === 'permanent')} />
         <div className="sm:col-span-2"><ErreurFormulaire message={erreurs.global} /></div>
-      </form>
+      </div>
     </FormModal>
   );
 }

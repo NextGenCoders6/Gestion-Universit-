@@ -30,7 +30,7 @@ function DepenseDialog({ onFermer, onCree }) {
   const erreur = (n) => erreurs.champs[n] ?? form.formState.errors[n]?.message;
   return (
     <FormModal open onClose={onFermer} title="Nouvelle dépense de transport" onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="bus" label="Bus" type="select" requis register={form.register} erreur={erreur('bus')}
           options={(bus.data ?? []).map((b) => ({ valeur: String(b.id), libelle: `Bus ${b.numero} (${b.plaque})` }))} />
         <Champ nom="type" label="Type" type="select" requis register={form.register} erreur={erreur('type')} options={TYPES} />
@@ -38,7 +38,7 @@ function DepenseDialog({ onFermer, onCree }) {
         <Champ nom="date" label="Date" type="date" register={form.register} erreur={erreur('date')} aide="Aujourd’hui si vide." />
         <Champ nom="description" label="Description" register={form.register} erreur={erreur('description')} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

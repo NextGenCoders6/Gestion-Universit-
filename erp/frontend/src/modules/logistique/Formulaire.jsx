@@ -17,13 +17,13 @@ export default function Formulaire({ titre, champs, valeurs = {}, envoyer, onFer
   };
   return (
     <FormModal open onClose={onFermer} title={titre} onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         {champs.map((c) => (
           <Champ key={c.nom} {...c} register={form.register} erreur={erreurs.champs[c.nom] ?? form.formState.errors[c.nom]?.message} />
         ))}
         {enfants?.(form)}
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

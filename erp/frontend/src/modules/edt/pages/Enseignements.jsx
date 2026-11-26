@@ -51,7 +51,7 @@ function AffectationDialog({ ligne, affectation, onFermer }) {
   return (
     <FormModal open onClose={onFermer} title={`Affectation — ${ligne.ec_code} · ${ligne.classe_libelle}`}
       onConfirm={form.handleSubmit((v) => enregistrer.mutate(v))} isPending={enregistrer.isPending}>
-      <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-4">
         <Champ nom="enseignant" label="Enseignant" type="select" requis register={form.register} erreur={erreur('enseignant')}
           options={(enseignants.data ?? []).map((e) => ({ valeur: String(e.id), libelle: `${e.nom_complet} (${e.departement_libelle})` }))} />
         <Champ nom="type_seance" label="Type de séance" type="select" vide="Tous types" register={form.register}
@@ -60,7 +60,7 @@ function AffectationDialog({ ligne, affectation, onFermer }) {
           erreur={erreur('heures_prevues')} />
         <Champ nom="hors_departement" label="Enseignant d’un autre département" type="checkbox" register={form.register} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

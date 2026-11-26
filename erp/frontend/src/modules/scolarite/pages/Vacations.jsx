@@ -45,13 +45,13 @@ function ConfirmerDialog({ ligne, onFermer }) {
     <FormModal open onClose={onFermer} title={`Vacation — ${ligne.enseignant_nom}`} confirmLabel="Confirmer la vacation"
       description={`${ligne.ec_code} · ${ligne.classe_libelle} · ${heures(ligne.heures_effectuees)} faites sur ${heures(ligne.heures_prevues)} prévues, taux ${montant(ligne.taux_horaire)} / h.`}
       onConfirm={form.handleSubmit(valider)} isPending={confirmer.isPending}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="heures_retenues" label="Heures retenues" type="number" requis register={form.register} erreur={erreur('heures_retenues')}
           aide={`Heures dues : ${heures(ligne.heures_dues)}${ligne.heures_jumelles ? ` (${heures(ligne.heures_jumelles)} de cours mutualisés déjà comptées sur l’autre classe)` : ''}.`} />
         <Champ nom="motif" label="Motif" type="textarea" register={form.register} erreur={erreur('motif')}
           aide="Obligatoire si les heures changent ou si l’affectation n’est pas terminée." />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }
@@ -70,11 +70,11 @@ function RetirerDialog({ ligne, onFermer }) {
     <FormModal open onClose={onFermer} title="Retirer la confirmation ?" confirmLabel="Retirer la confirmation" isDestructive
       description={`${ligne.enseignant_nom} · ${ligne.ec_code} · ${montant(ligne.vacation?.montant)}`}
       onConfirm={form.handleSubmit((v) => retirer.mutate(v))} isPending={retirer.isPending}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="motif" label="Motif" type="textarea" requis register={form.register}
           erreur={erreurs.champs.motif ?? form.formState.errors.motif?.message} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

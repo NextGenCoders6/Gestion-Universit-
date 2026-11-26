@@ -39,7 +39,7 @@ export default function NouvelEtudiantDialog({ onFermer, onCree }) {
     <FormModal open onClose={onFermer} title="Nouvel étudiant" confirmLabel="Inscrire"
       description="L'e-mail et la date de naissance servent à l'étudiant pour activer son compte."
       onConfirm={form.handleSubmit((v) => creer.mutate(v))} isPending={creer.isPending}>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <Champ nom="nom" label="Nom" requis register={form.register} erreur={erreur('nom')} />
         <Champ nom="prenom" label="Prénom" requis register={form.register} erreur={erreur('prenom')} />
         <Champ nom="genre" label="Genre" type="select" requis register={form.register} erreur={erreur('genre')}
@@ -53,7 +53,7 @@ export default function NouvelEtudiantDialog({ onFermer, onCree }) {
         <Champ nom="date_inscription" label="Date d'inscription" type="date" register={form.register}
           erreur={erreur('date_inscription')} aide="Aujourd'hui si vide." />
         <div className="sm:col-span-2"><ErreurFormulaire message={erreurs.global} /></div>
-      </form>
+      </div>
     </FormModal>
   );
 }

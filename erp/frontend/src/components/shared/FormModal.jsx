@@ -2,6 +2,10 @@
  * src/components/shared/FormModal.jsx
  * * Modale de formulaire générique et réutilisable basée sur le Dialog de shadcn/ui.
  * Gère les états de validation, de chargement (pending) et les actions destructives.
+ *
+ * La modale porte elle-même le <form> : Entrée dans un champ valide, comme le bouton
+ * de confirmation. Les enfants ne doivent donc pas ouvrir leur propre <form>
+ * (formulaires imbriqués interdits en HTML).
  */
 
 import React from 'react';
@@ -16,6 +20,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
+/** Libellé du bouton de confirmation pendant un enregistrement, le même dans toutes les modales. */
+export const LIBELLE_ATTENTE = 'Enregistrement…';
+
 export default function FormModal({
   open,
   onClose,
@@ -27,65 +34,59 @@ export default function FormModal({
   isPending = false,
   isDestructive = false,
 }) {
-  /**
-   * Intercepte la soumission pour éviter les rechargements de page 
-   * si la modale est englobée par un tag <form> natif
-   */
-  const handleConfirm = (e) => {
+  /** Soumission par Entrée ou par le bouton ; ignorée pendant un envoi pour ne pas l'envoyer deux fois. */
+  const handleSubmit = (e) => {
     e.preventDefault();
-    if (onConfirm) {
-      onConfirm();
-    }
+    if (!isPending) onConfirm?.();
   };
 
   return (
     <Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
       <DialogContent className="sm:max-w-lg gap-6">
-        
-        <DialogHeader>
-          <DialogTitle className="text-xl font-semibold tracking-tight">
-            {title}
-          </DialogTitle>
-          {description && (
-            <DialogDescription className="text-sm text-muted-foreground mt-1">
-              {description}
-            </DialogDescription>
-          )}
-        </DialogHeader>
-
-        {/* Corps de la modale avec défilement interne sécurisé pour les longs formulaires */}
-        <div className="overflow-y-auto max-h-[60vh] pr-1 -mr-1 py-1">
-          {children}
-        </div>
-
-        <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-0">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            disabled={isPending}
-          >
-            Annuler
-          </Button>
-          
-          <Button
-            type="button"
-            variant={isDestructive ? "destructive" : "default"}
-            onClick={handleConfirm}
-            disabled={isPending}
-            className="min-w-[100px]"
-          >
-            {isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Veuillez patienter
-              </>
-            ) : (
-              confirmLabel
+        <form onSubmit={handleSubmit} noValidate className="contents">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold tracking-tight">
+              {title}
+            </DialogTitle>
+            {description && (
+              <DialogDescription className="text-sm text-muted-foreground mt-1">
+                {description}
+              </DialogDescription>
             )}
-          </Button>
-        </DialogFooter>
+          </DialogHeader>
 
+          {/* Corps de la modale avec défilement interne sécurisé pour les longs formulaires */}
+          <div className="overflow-y-auto max-h-[60vh] pr-1 -mr-1 py-1">
+            {children}
+          </div>
+
+          <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              disabled={isPending}
+            >
+              Annuler
+            </Button>
+
+            <Button
+              type="submit"
+              variant={isDestructive ? "destructive" : "default"}
+              disabled={isPending}
+              className="min-w-[100px]"
+            >
+              {isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  {LIBELLE_ATTENTE}
+                </>
+              ) : (
+                confirmLabel
+              )}
+            </Button>
+          </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );

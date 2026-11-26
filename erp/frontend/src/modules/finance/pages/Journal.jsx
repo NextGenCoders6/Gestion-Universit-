@@ -35,13 +35,13 @@ function OperationDialog({ onFermer, onCree }) {
   const erreur = (n) => erreurs.champs[n] ?? form.formState.errors[n]?.message;
   return (
     <FormModal open onClose={onFermer} title="Nouvelle opération" onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="libelle" label="Libellé" requis register={form.register} erreur={erreur('libelle')} />
         <Champ nom="sens" label="Sens" type="select" requis register={form.register} options={[{ valeur: 'recette', libelle: 'Recette (+)' }, { valeur: 'depense', libelle: 'Dépense (−)' }]} />
         <Champ nom="montant" label="Montant (FCFA)" type="number" requis register={form.register} erreur={erreur('montant')} />
         <Champ nom="date" label="Date" type="date" register={form.register} erreur={erreur('date')} aide="Aujourd’hui si vide." />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

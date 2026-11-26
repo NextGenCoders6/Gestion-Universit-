@@ -30,10 +30,10 @@ function NouveauContrat({ personne, types, onFermer }) {
   const erreur = (n) => erreurs.champs[n] ?? form.formState.errors[n]?.message;
   return (
     <FormModal open onClose={onFermer} title="Nouveau contrat" onConfirm={form.handleSubmit((v) => creer.mutate(v))} isPending={creer.isPending}>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => e.preventDefault()}>
+      <div className="grid gap-3 sm:grid-cols-2">
         <ChampsContrat register={form.register} control={form.control} erreur={erreur} requis types={types} />
         <div className="sm:col-span-2"><ErreurFormulaire message={erreurs.global} /></div>
-      </form>
+      </div>
     </FormModal>
   );
 }
@@ -52,11 +52,11 @@ function FinContrat({ contrat, onFermer }) {
     <FormModal open onClose={onFermer} title="Mettre fin au contrat" confirmLabel="Terminer le contrat" isDestructive
       description="La personne n'est plus active après cette date." onConfirm={form.handleSubmit((v) => terminer.mutate(v))}
       isPending={terminer.isPending}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="date_fin" label="Dernier jour du contrat" type="date" requis register={form.register}
           erreur={erreurs.champs.date_fin ?? form.formState.errors.date_fin?.message} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

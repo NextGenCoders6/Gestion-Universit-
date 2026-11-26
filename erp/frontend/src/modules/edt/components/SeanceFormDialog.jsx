@@ -67,7 +67,7 @@ export default function SeanceFormDialog({ seance, initial, onFermer }) {
       onConfirm={form.handleSubmit((v) => enregistrer.mutate(v))}
       isPending={enregistrer.isPending}
     >
-      <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-4">
         <Champ nom="classe" label="Classe" type="select" requis register={form.register} erreur={erreur('classe')}
           options={classes.map((c) => ({ valeur: String(c.id), libelle: c.libelle }))} />
         <Champ nom="ec" label="Élément constitutif" type="select" requis register={form.register} erreur={erreur('ec')}
@@ -86,7 +86,7 @@ export default function SeanceFormDialog({ seance, initial, onFermer }) {
         <p className="text-xs text-muted-foreground">Créneaux : 09:00–11:00, 11:15–13:15, 14:15–16:15 (fin au plus tard 16:20).</p>
         <Champ nom="libelle" label="Intitulé (facultatif)" register={form.register} erreur={erreur('libelle')} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

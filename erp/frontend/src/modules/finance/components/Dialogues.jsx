@@ -25,13 +25,13 @@ export function PaiementDialog({ titre, reste, libelleBouton = 'Encaisser', envo
   return (
     <FormModal open onClose={onFermer} title={titre} description={`Reste à payer : ${fcfa(reste)}`} confirmLabel={libelleBouton}
       onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="montant" label="Montant (FCFA)" type="number" requis register={form.register} erreur={erreur('montant')} />
         <Champ nom="mode" label="Mode de paiement" type="select" requis register={form.register} erreur={erreur('mode')} options={MODES} />
         <Champ nom="date" label="Date du paiement" type="date" register={form.register} erreur={erreur('date')} aide="Aujourd’hui si vide." />
         <Champ nom="reference" label="Référence (n° de transaction, de chèque…)" register={form.register} erreur={erreur('reference')} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }
@@ -41,11 +41,11 @@ export function MontantDialog({ titre, description, valeur, envoyer, onFermer })
   const { erreurs, enCours, soumettre } = useEnvoi((v) => envoyer(v.montant), ['montant'], onFermer);
   return (
     <FormModal open onClose={onFermer} title={titre} description={description} onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="montant" label="Montant (FCFA)" type="number" requis register={form.register}
           erreur={erreurs.champs.montant ?? form.formState.errors.montant?.message} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }
@@ -56,11 +56,11 @@ export function MotifDialog({ titre, description, libelleBouton = 'Annuler le pa
   return (
     <FormModal open onClose={onFermer} title={titre} description={description} confirmLabel={libelleBouton} isDestructive
       onConfirm={form.handleSubmit(soumettre)} isPending={enCours}>
-      <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
+      <div className="space-y-3">
         <Champ nom="motif" label="Motif" type="textarea" requis register={form.register}
           erreur={erreurs.champs.motif ?? form.formState.errors.motif?.message} />
         <ErreurFormulaire message={erreurs.global} />
-      </form>
+      </div>
     </FormModal>
   );
 }

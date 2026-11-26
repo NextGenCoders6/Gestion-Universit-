@@ -28,11 +28,11 @@ export default function EcheancierDialog({ dossier, envoyer, onFermer }) {
             <Input aria-label={`Mois ${i + 1}`} value={l.mois} onChange={(e) => changer(i, 'mois', e.target.value)} placeholder="AAAA-MM" />
             <Input aria-label={`Date limite ${i + 1}`} type="date" value={l.date_limite} onChange={(e) => changer(i, 'date_limite', e.target.value)} />
             <Input aria-label={`Montant ${i + 1}`} type="number" value={l.montant} onChange={(e) => changer(i, 'montant', e.target.value)} />
-            <Button variant="ghost" size="icon" aria-label={`Supprimer la mensualité ${i + 1}`} onClick={() => setLignes((ls) => ls.filter((_, j) => j !== i))}><Trash2 /></Button>
+            <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer la mensualité ${i + 1}`} onClick={() => setLignes((ls) => ls.filter((_, j) => j !== i))}><Trash2 /></Button>
           </div>
         ))}
         <div className="flex items-center justify-between text-sm">
-          <Button variant="outline" size="sm" onClick={() => setLignes((ls) => [...ls, { mois: '', date_limite: '', montant: '' }])}><Plus /> Mensualité</Button>
+          <Button type="button" variant="outline" size="sm" onClick={() => setLignes((ls) => [...ls, { mois: '', date_limite: '', montant: '' }])}><Plus /> Mensualité</Button>
           <span className={total === dossier.montant_du ? 'text-primary' : 'text-destructive'}>Total : {fcfa(total)}</span>
         </div>
         <ErreurFormulaire message={erreur} />

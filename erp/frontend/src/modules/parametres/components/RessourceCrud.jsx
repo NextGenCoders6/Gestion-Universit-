@@ -115,7 +115,7 @@ export default function RessourceCrud({ config, params, enTete = true }) {
         onConfirm={form.handleSubmit((valeurs) => enregistrer.mutate(valeurs))}
         isPending={enregistrer.isPending}
       >
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
+        <div className="space-y-4">
           {champs.map((c) => {
             const i = sources.indexOf(c);
             const opts = c.source
@@ -133,7 +133,7 @@ export default function RessourceCrud({ config, params, enTete = true }) {
             );
           })}
           <ErreurFormulaire message={erreurs.global} />
-        </form>
+        </div>
       </FormModal>
     </div>
   );
