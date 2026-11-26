@@ -12,3 +12,11 @@ export const STATUTS_ETUDIANT = [
 ];
 
 export const optionsClasses = (classes = []) => classes.map((c) => ({ valeur: String(c.id), libelle: c.libelle }));
+
+/** Contrôle d'une cellule de note avant l'envoi : vide accepté, virgule décimale, 0 à 20. */
+export function erreurNote(texte) {
+  const t = String(texte ?? '').trim();
+  if (!t) return null;
+  const n = Number(t.replace(',', '.'));
+  return Number.isFinite(n) && n >= 0 && n <= 20 ? null : 'Note entre 0 et 20.';
+}

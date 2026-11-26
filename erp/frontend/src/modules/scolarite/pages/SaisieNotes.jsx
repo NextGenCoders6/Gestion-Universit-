@@ -5,12 +5,14 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AlertTriangle, CheckCircle2 } from '@/components/ui/icons';
 import PageHeader from '@/components/shared/PageHeader';
+import Pastille from '@/components/shared/Pastille';
+import { useGardeModifications } from '@/hooks/useGardeModifications';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
-import { note, optionsClasses } from '../lib/format';
+import { erreurNote, note, optionsClasses } from '../lib/format';
 import { pluriel } from '@/lib/texte';
 
 const CHAMPS = [['devoir', 'Devoir'], ['session', 'Session'], ['sr', 'Rattrapage']];
@@ -42,7 +44,14 @@ export default function SaisieNotes() {
   const [brouillon, setBrouillon] = useState({});
   const [erreurs, setErreurs] = useState({});
 
-  const changerSelection = (modif) => { setBrouillon({}); setErreurs({}); choisir(modif); };
+  const nbModifies = Object.keys(brouillon).length;
+  const { confirmerAbandon } = useGardeModifications(nbModifies > 0);
+  // Changer de classe ou d'EC vide le brouillon : on demande d'abord confirmation.
+  const changerSelection = async (modif) => {
+    if (!(await confirmerAbandon())) return;
+    setBrouillon({}); setErreurs({}); choisir(modif);
+  };
+  const annulerModifications = () => { setBrouillon({}); setErreurs({}); };
   const valeur = (l, champ) => brouillon[l.note_id]?.[champ] ?? (champ === 'absent' ? l.absent : texte(l[champ]));
   const modifier = (l, champ, v) => setBrouillon((b) => ({
     ...b, [l.note_id]: { devoir: valeur(l, 'devoir'), session: valeur(l, 'session'), sr: valeur(l, 'sr'),
@@ -67,16 +76,23 @@ export default function SaisieNotes() {
     onError: (e) => toast({ title: 'Enregistrement impossible', description: erreursServeur(e).global, variant: 'destructive' }),
   });
 
-  const nbModifies = Object.keys(brouillon).length;
   const lignes = grille.data?.lignes ?? [];
   const lectureSeule = Boolean(grille.data?.archivee || grille.data?.deliberee);
+  // Contrôle 0–20 des lignes modifiées, avant l'envoi ; affiché comme les erreurs du serveur.
+  const erreursLocales = (l) => (brouillon[l.note_id]
+    ? Object.fromEntries(CHAMPS.map(([champ]) => [champ, erreurNote(valeur(l, champ))]).filter(([, m]) => m))
+    : {});
+  const saisieInvalide = lignes.some((l) => Object.keys(erreursLocales(l)).length > 0);
+  const boutonEnregistrer = (
+    <Button onClick={() => enregistrer.mutate()} disabled={!nbModifies || saisieInvalide || enregistrer.isPending || lectureSeule}>
+      <CheckCircle2 /> Enregistrer{nbModifies ? ` (${nbModifies})` : ''}
+    </Button>
+  );
 
   return (
     <div className="space-y-4">
       <PageHeader titre="Saisie des notes" description="Devoir et session sur 20 ; le rattrapage remplace la session s'il est meilleur.">
-        <Button onClick={() => enregistrer.mutate()} disabled={!nbModifies || enregistrer.isPending || lectureSeule}>
-          <CheckCircle2 /> Enregistrer{nbModifies ? ` (${nbModifies})` : ''}
-        </Button>
+        {boutonEnregistrer}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
         <Selecteur id="classe" label="Classe" valeur={classe} options={optionsClasses(classes.data)}
@@ -92,9 +108,9 @@ export default function SaisieNotes() {
       {grille.isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
       {grille.isError && <p className="text-sm text-destructive">{erreursServeur(grille.error).global}</p>}
       {grille.data && (
-        <div className="carte overflow-x-auto">
+        <div className="carte max-h-[70vh] overflow-auto">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-[11px] uppercase tracking-wider text-muted-foreground">
+            <thead className="sticky top-0 z-10 bg-muted text-[11px] uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">Étudiant</th>
                 {CHAMPS.map(([, libelle]) => <th key={libelle} className="w-28 px-2 py-2">{libelle}</th>)}
@@ -107,8 +123,8 @@ export default function SaisieNotes() {
                 <tr><td colSpan={6} className="px-3 py-8 text-center text-muted-foreground">Aucun étudiant inscrit dans cette classe.</td></tr>
               )}
               {lignes.map((l, i) => {
-                const err = erreurs[l.note_id] ?? {};
-                const messages = Object.values(err);
+                const err = { ...erreurs[l.note_id], ...erreursLocales(l) };
+                const messages = [...new Set(Object.values(err))];
                 return (
                   <tr key={l.note_id} aria-label={l.nom_complet} className={`border-t border-border ${messages.length ? 'bg-destructive/5' : ''}`}>
                     <td className="px-3 py-1.5">
@@ -133,12 +149,25 @@ export default function SaisieNotes() {
                         disabled={lectureSeule} checked={Boolean(valeur(l, 'absent'))}
                         onChange={(e) => modifier(l, 'absent', e.target.checked)} />
                     </td>
-                    <td className="px-2 py-1.5 text-center font-semibold">{brouillon[l.note_id] ? '…' : note(l.moyenne)}</td>
+                    <td className="px-2 py-1.5 text-center font-semibold">{brouillon[l.note_id]
+                        ? <Pastille ton="ambre" point={false}>Non enregistrée</Pastille>
+                        : note(l.moyenne)}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+        </div>
+      )}
+      {nbModifies > 0 && !lectureSeule && (
+        <div className="carte sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 px-4 py-3 shadow-flottant">
+          <p className="mr-auto text-sm text-muted-foreground">
+            {pluriel(nbModifies, 'ligne modifiée', 'lignes modifiées')}, pas encore enregistrée{nbModifies > 1 ? 's' : ''}.
+          </p>
+          <Button variant="outline" onClick={annulerModifications} disabled={enregistrer.isPending}>
+            Annuler les modifications
+          </Button>
+          {boutonEnregistrer}
         </div>
       )}
     </div>
