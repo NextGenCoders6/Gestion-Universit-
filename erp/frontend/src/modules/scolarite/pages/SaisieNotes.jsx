@@ -108,7 +108,7 @@ export default function SaisieNotes() {
       )}
       <EtatRequete requete={grille} lignes={3}>{() => (
         <div className="carte max-h-[70vh] overflow-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[40rem] text-sm">
             <thead className="sticky top-0 z-10 bg-muted text-xs uppercase tracking-wider text-muted-foreground">
               <tr>
                 <th className="px-3 py-2 text-left">Étudiant</th>

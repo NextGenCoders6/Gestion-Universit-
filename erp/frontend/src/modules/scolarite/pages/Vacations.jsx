@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import EtatRequete from '@/components/shared/EtatRequete';
 import Champ from '@/components/shared/Champ';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
@@ -101,11 +102,12 @@ export default function Vacations() {
       <SelecteurAnnee lister={api.listerAnnees} valeur={annee} onChange={setAnnee} />
       <Tabs value={onglet} onValueChange={setOnglet}>
         <TabsList>{ONGLETS.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
+        <TabsContent value={onglet} className="pt-2">
+          {onglet === 'historique'
+            ? <TableHistorique lignes={historique.data ?? []} />
+            : <EtatRequete requete={lignes}>{(data) => <TableVacations lignes={data} actions={actions} />}</EtatRequete>}
+        </TabsContent>
       </Tabs>
-      {onglet === 'historique'
-        ? <TableHistorique lignes={historique.data ?? []} />
-        : lignes.isLoading ? <p className="text-sm text-muted-foreground">Chargement…</p>
-          : <TableVacations lignes={lignes.data ?? []} actions={actions} />}
       {confirmation && <ConfirmerDialog ligne={confirmation} onFermer={() => setConfirmation(null)} />}
       {retrait && <RetirerDialog ligne={retrait} onFermer={() => setRetrait(null)} />}
     </div>

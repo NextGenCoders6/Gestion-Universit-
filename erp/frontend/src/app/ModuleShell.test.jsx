@@ -51,7 +51,7 @@ describe('Cadre des modules', () => {
     rendre();
     const barre = screen.getByRole('banner');
     expect(within(barre).getByText('2026-2027')).toBeInTheDocument();
-    const compte = within(barre).getByRole('button', { name: 'Menu du compte' });
+    const compte = within(barre).getByRole('button', { name: /menu du compte/i });
     expect(within(compte).getByText('Divine Mboko')).toBeInTheDocument();
     expect(within(compte).getByText('Chef de département · Informatique')).toBeInTheDocument();
   });
@@ -70,7 +70,7 @@ describe('Cadre des modules', () => {
     const user = userEvent.setup();
     rendre();
     expect(screen.queryByText('Déconnexion')).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Menu du compte' }));
+    await user.click(screen.getByRole('button', { name: /menu du compte/i }));
     const items = await screen.findAllByText('Déconnexion');
     expect(items).toHaveLength(1);
     expect(items[0].closest('[role="menu"]')).not.toBeNull();
@@ -101,7 +101,7 @@ describe('Cadre des modules', () => {
 
   it('les boutons de la barre du haut ont un anneau de focus visible', () => {
     rendre();
-    expect(screen.getByRole('button', { name: 'Menu du compte' })).toHaveClass('focus-visible:ring-2');
+    expect(screen.getByRole('button', { name: /menu du compte/i })).toHaveClass('focus-visible:ring-2');
     expect(screen.getByRole('button', { name: 'Ouvrir le menu de navigation' })).toHaveClass('focus-visible:ring-2');
   });
 

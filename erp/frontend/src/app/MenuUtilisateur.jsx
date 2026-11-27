@@ -20,7 +20,6 @@ export default function MenuUtilisateur() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Menu du compte"
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-right transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {/* Qui est connecté : le nom, et dessous le profil (« Étudiante · L1 MIP », « Chef de département · … »). */}
@@ -28,7 +27,9 @@ export default function MenuUtilisateur() {
             <span className="max-w-[16rem] truncate text-sm font-semibold text-foreground">{user?.nom_complet}</span>
             {user?.profil && <span className="max-w-[16rem] truncate text-xs text-muted-foreground">{user.profil}</span>}
           </span>
-          <Avatar className="h-9 w-9">
+          {/* Nom accessible = texte visible (nom, profil) + « menu du compte » (WCAG 2.5.3). */}
+          <span className="sr-only">Menu du compte</span>
+          <Avatar aria-hidden className="h-9 w-9">
             {user?.photo && <AvatarImage src={user.photo} alt="" className="object-cover" />}
             <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
               {initiales(user?.nom_complet)}

@@ -108,7 +108,7 @@ export default function Deliberation() {
             )}
           </div>
           <div className="carte overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full min-w-[40rem] text-sm">
               <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
                 <tr>
                   <th className="px-2 py-2">Rang</th>

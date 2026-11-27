@@ -57,7 +57,7 @@ export function BoutonEnvoi({ envoi, children }) {
 export function LienRetour({ to = '/login', children = 'Retour à la connexion' }) {
   return (
     <p className="text-center text-sm">
-      <Link to={to} className="font-semibold text-primary underline underline-offset-4">{children}</Link>
+      <Link to={to} className="inline-flex min-h-6 items-center font-semibold text-primary underline underline-offset-4">{children}</Link>
     </p>
   );
 }

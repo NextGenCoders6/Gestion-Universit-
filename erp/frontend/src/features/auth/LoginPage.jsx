@@ -104,7 +104,7 @@ function CampusCarousel() {
       {/* En-tête : logo + établissement */}
       <div className="absolute top-7 left-10 right-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <img src={logoUccb} alt="Logo de l'Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
+          <img src={logoUccb} alt="Logo de l’Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
           <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-white">UCCB · ERP</span>
         </div>
       </div>
@@ -235,11 +235,11 @@ export default function LoginPage() {
 
       {/* Formulaire avant le carrousel dans le DOM : la tabulation commence par
           l'identifiant ; lg:order-first garde le carrousel à gauche à l'écran. */}
-      <div className="flex-1 flex">
+      <main className="flex-1 flex">
         <section aria-label="Connexion" className="flex-1 flex flex-col px-6 py-8 sm:px-12 sm:py-10">
           <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-border lg:hidden">
             <div className="flex items-center gap-3">
-              <img src={logoUccb} alt="Logo de l'Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
+              <img src={logoUccb} alt="Logo de l’Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
               <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-foreground">UCCB · ERP</span>
             </div>
           </div>
@@ -254,7 +254,7 @@ export default function LoginPage() {
                   Bonjour.
                 </h1>
                 <p className="text-[16.5px] leading-relaxed text-muted-foreground">
-                  Identifiez-vous avec le compte fourni par l'université.
+                  Identifiez-vous avec le compte fourni par l’université.
                 </p>
               </div>
 
@@ -336,21 +336,21 @@ export default function LoginPage() {
                 </button>
 
                 <p className="self-center text-[14px] text-muted-foreground">
-                  <Link to="/mot-de-passe-oublie" className="font-semibold text-primary underline underline-offset-4">Mot de passe oublié ?</Link>
+                  <Link to="/mot-de-passe-oublie" className="inline-flex min-h-6 items-center font-semibold text-primary underline underline-offset-4">Mot de passe oublié&nbsp;?</Link>
                 </p>
                 <p className="self-center text-[14px] text-muted-foreground">
-                  Première connexion ?{' '}
+                  Première connexion&nbsp;?{' '}
                   <Link to="/activation" className="font-semibold text-primary underline underline-offset-4">Activer mon compte</Link>
                 </p>
               </form>
             </div>
           </div>
 
-          <p className="text-center text-sm text-muted-foreground">Système de gestion de l'université</p>
+          <p className="text-center text-sm text-muted-foreground">Système de gestion de l’université</p>
         </section>
 
         <CampusCarousel />
-      </div>
+      </main>
     </div>
   );
 }

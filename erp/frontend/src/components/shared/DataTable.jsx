@@ -195,7 +195,7 @@ export default function DataTable({
                 key={col.key}
                 className="h-11 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
-                {col.label}
+                {col.label || <span className="sr-only">{col.libelleMasque ?? 'Sélection'}</span>}
               </TableHead>
             ))}
             {hasRowActions && (

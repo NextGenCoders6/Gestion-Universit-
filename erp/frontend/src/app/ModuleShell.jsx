@@ -69,7 +69,6 @@ function ModuleSidebar({ module, onNavigate }) {
           <Link
             to="/"
             onClick={onNavigate}
-            aria-label="Retour aux modules"
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-white/[0.06] hover:text-white"
           >
             <LayoutGrid className="h-[18px] w-[18px] shrink-0" />
@@ -106,7 +105,7 @@ function Emplacement({ module }) {
     <nav aria-label="Fil d’Ariane" className="flex min-w-0 items-center gap-1.5 text-sm">
       <span className="hidden text-muted-foreground sm:flex">{nomModule}</span>
       <ChevronRight aria-hidden className="hidden size-4 shrink-0 text-muted-foreground/60 sm:block" />
-      <Link to={base} className="truncate rounded-sm font-semibold tracking-tight text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+      <Link to={base} className="block truncate rounded-sm py-0.5 font-semibold tracking-tight text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         {item.libelle}
       </Link>
     </nav>

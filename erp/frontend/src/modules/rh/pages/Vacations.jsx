@@ -1,7 +1,8 @@
 /** Vacations en lecture pour la RH : volumes, état, historique (la faculté confirme dans la Scolarité). */
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import EtatRequete from '@/components/shared/EtatRequete';
 import PageHeader from '@/components/shared/PageHeader';
 import SelecteurAnnee from '../components/SelecteurAnnee';
 import * as api from '../api';
@@ -23,10 +24,12 @@ export default function Vacations() {
       <SelecteurAnnee lister={api.listerAnnees} valeur={annee} onChange={setAnnee} />
       <Tabs value={onglet} onValueChange={setOnglet}>
         <TabsList>{ONGLETS.map(([v, l]) => <TabsTrigger key={v} value={v}>{l}</TabsTrigger>)}</TabsList>
+        <TabsContent value={onglet} className="pt-2">
+          {onglet === 'historique'
+            ? <TableHistorique lignes={historique.data ?? []} />
+            : <EtatRequete requete={lignes}>{(data) => <TableVacations lignes={data} />}</EtatRequete>}
+        </TabsContent>
       </Tabs>
-      {onglet === 'historique'
-        ? <TableHistorique lignes={historique.data ?? []} />
-        : lignes.isLoading ? <p className="text-sm text-muted-foreground">Chargement…</p> : <TableVacations lignes={lignes.data ?? []} />}
     </div>
   );
 }

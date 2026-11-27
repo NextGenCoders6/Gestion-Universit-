@@ -8,7 +8,7 @@ import Champ from '@/components/shared/Champ';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
 import PageHeader from '@/components/shared/PageHeader';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur, messageErreur } from '@/lib/erreurs';
 import * as api from '../api';
@@ -69,11 +69,11 @@ export default function Affectations() {
       <PageHeader titre="Affectations" description="Un chauffeur, un bus, un trajet : une seule affectation active par bus et par chauffeur.">
         {responsable && <Button onClick={() => setDialogue('nouvelle')}><Plus /> Nouvelle affectation</Button>}
       </PageHeader>
-      <Tabs value={onglet} onValueChange={setOnglet}><TabsList><TabsTrigger value="actives">En cours</TabsTrigger><TabsTrigger value="toutes">Toutes</TabsTrigger></TabsList></Tabs>
-      <div className="carte overflow-x-auto">
-        <table className="w-full text-sm">
+      <Tabs value={onglet} onValueChange={setOnglet}><TabsList><TabsTrigger value="actives">En cours</TabsTrigger><TabsTrigger value="toutes">Toutes</TabsTrigger></TabsList>
+      <TabsContent value={onglet} className="pt-2"><div className="carte overflow-x-auto">
+        <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="px-2 py-2" />
+            <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune affectation.</td></tr>}
@@ -92,7 +92,7 @@ export default function Affectations() {
             ))}
           </tbody>
         </table>
-      </div>
+      </div></TabsContent></Tabs>
       {dialogue === 'nouvelle' && <NouvelleAffectation onFermer={() => setDialogue(null)}
         onCree={() => { rafraichir(); toast({ title: 'Affectation enregistrée' }); }} />}
       {dialogue?.terminer && <Formulaire titre={`Terminer — Bus ${dialogue.terminer.bus_numero}`} valeurs={{ date_fin: aujourdhui() }} onFermer={() => setDialogue(null)}

@@ -79,9 +79,9 @@ export default function Journal() {
         <div className="space-y-1.5"><Label htmlFor="q">Rechercher</Label><Input id="q" value={recherche} onChange={(e) => { setRecherche(e.target.value); setFiltre((x) => (x.page === 1 ? x : { ...x, page: 1 })); }} placeholder="Libellé ou numéro" /></div>
       </div>
       <div className="carte overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">N°</th><th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-left">Libellé</th><th className="px-3 py-2 text-right">Montant</th><th className="px-2 py-2" />
+            <th className="px-3 py-2 text-left">N°</th><th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-left">Libellé</th><th className="px-3 py-2 text-right">Montant</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {operations.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune opération.</td></tr>}

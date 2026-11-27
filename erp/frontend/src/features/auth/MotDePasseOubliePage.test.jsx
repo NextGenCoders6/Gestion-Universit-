@@ -40,7 +40,7 @@ describe('Mot de passe oublié', () => {
         <MemoryRouter><LoginPage /></MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(screen.getByRole('link', { name: 'Mot de passe oublié ?' })).toHaveAttribute('href', '/mot-de-passe-oublie');
+    expect(screen.getByRole('link', { name: /Mot de passe oublié\s\?/ })).toHaveAttribute('href', '/mot-de-passe-oublie');
     expect(screen.queryByText(/Contactez l’administration/)).not.toBeInTheDocument();
   });
 });
