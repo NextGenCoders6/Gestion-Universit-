@@ -24,4 +24,13 @@ describe('PlanningGrid', () => {
     expect(await screen.findByText(/2h de cours/)).toBeInTheDocument();
     expect(screen.queryByText('Aucune séance sur cette période.')).toBeNull();
   });
+
+  // Les cartes de séance ont un fond teinté translucide (bg-info/10…) : sans fond opaque sous elles,
+  // le bleu par défaut de FullCalendar (#3788d8) transparaît et rend le texte illisible.
+  it('fond des séances opaque (carte) et sans bordure bleue par défaut', () => {
+    const { container } = render(<PlanningGrid events={[]} isLoading={false} isError={false} />);
+    const theme = [...container.querySelectorAll('style')].map((s) => s.textContent).join('');
+    expect(theme).toContain('--fc-event-bg-color: hsl(var(--card))');
+    expect(theme).toContain('--fc-event-border-color: transparent');
+  });
 });

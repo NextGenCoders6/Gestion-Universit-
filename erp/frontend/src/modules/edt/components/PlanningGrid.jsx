@@ -158,6 +158,8 @@ export default function PlanningGrid({
       {/* ── FullCalendar (sans sa propre toolbar) ── */}
       <style>{`
         .fc-theme-custom { --fc-border-color: hsl(var(--border)); --fc-today-bg-color: hsl(var(--primary) / 0.04); --fc-page-bg-color: transparent; }
+        /* Fond opaque sous les cartes de séance (teinte translucide) : sinon le bleu par défaut de FullCalendar transparaît. */
+        .fc-theme-custom { --fc-event-bg-color: hsl(var(--card)); --fc-event-border-color: transparent; }
         .fc-theme-custom .fc-col-header-cell-cushion { color: hsl(var(--foreground)); font-size: 0.8rem; font-weight: 600; text-transform: capitalize; padding: 10px 4px; }
         .fc-theme-custom .fc-timegrid-slot-label-cushion { color: hsl(var(--muted-foreground)); font-size: 0.75rem; }
         .fc-theme-custom .fc-timegrid-now-indicator-line { border-color: hsl(var(--destructive)); }
