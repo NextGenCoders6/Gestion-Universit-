@@ -37,15 +37,22 @@ launchpad. Nulle part ailleurs.
 
 ## Typographie
 
-Inter seule, hébergée avec l'application (aucune police externe).
+Inter seule, hébergée avec l'application (aucune police externe), chargée avec son axe de
+taille optique (`@fontsource-variable/inter/opsz.css`) : les grands corps prennent
+automatiquement le dessin « Display » d'Inter, plus serré.
 
 | Classe | Rendu | Usage |
 |---|---|---|
 | `titre-page` | 24 px, 600 | titre de page (`PageHeader`) |
 | `titre-section` | 18 px, 600 | section d'une page |
 | `titre-carte` | 15 px, 600 | titre de carte |
+| `titre-groupe` | 15 px, 600 | groupe de tuiles ou de liens (launchpad) |
+| `chiffre-tuile` | 36 px, 600, tabulaire | chiffre vivant d'une tuile du launchpad |
 | texte | 14 px | courant |
 | légende | 12 px | aides, métadonnées |
+
+Pas de libellé en majuscules espacées au-dessus d'un contenu : les titres de groupe sont
+en casse de phrase.
 
 Chiffres comparés (montants, notes, heures) : classe `chiffres` ou tableau (tabulaires).
 
@@ -54,6 +61,9 @@ Chiffres comparés (montants, notes, heures) : classe `chiffres` ou tableau (tab
 Pastilles, alertes et décisions passent par `classeTon(ton)` de `lib/tons.js`
 (`vert`, `rouge`, `ambre`, `bleu`, `violet`, `gris`) : fond teinté, texte et liseré sur
 les jetons, lisibles en clair comme en sombre.
+
+Une alerte ne repose jamais sur la seule couleur : texte en `--warning` **et** icône
+d'alerte (ex. ligne de détail d'une tuile du launchpad).
 
 ## Règle
 

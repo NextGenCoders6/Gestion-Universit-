@@ -121,6 +121,16 @@
   .titre-carte {
     @apply text-[15px] font-semibold leading-snug text-foreground;
   }
+  /* Titre d'un groupe de tuiles ou de liens (launchpad) : casse de phrase, pas de majuscules. */
+  .titre-groupe {
+    @apply text-[15px] font-semibold leading-snug text-foreground;
+  }
+  /* Chiffre vivant d'une tuile : 36 px, rendu « Display » d'Inter par la taille optique automatique. */
+  .chiffre-tuile {
+    @apply text-4xl font-semibold leading-none;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+  }
   .carte-interactive {
     @apply carte transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-card-hover;
   }

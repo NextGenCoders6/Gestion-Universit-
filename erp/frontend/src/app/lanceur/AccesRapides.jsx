@@ -5,7 +5,7 @@ export default function AccesRapides({ liens }) {
   if (!liens.length) return null;
   return (
     <nav aria-label="Accès rapides" className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Accès rapides</h2>
+      <h2 className="titre-groupe">Accès rapides</h2>
       <ul className="flex flex-wrap gap-2">
         {liens.map(({ to, libelle, icone: Icone }) => (
           <li key={to}>

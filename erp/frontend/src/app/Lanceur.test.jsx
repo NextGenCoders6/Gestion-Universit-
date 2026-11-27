@@ -63,6 +63,28 @@ describe('Lanceur', () => {
     expect(screen.getByText('0')).not.toHaveClass('text-warning');
   });
 
+  it('alerte signalée par une icône, pas seulement par la couleur', async () => {
+    connecter(modulesFinanceRh);
+    rendre();
+    const finance = screen.getByRole('link', { name: /Finance/ });
+    const detail = await within(finance).findByText('24 dossiers en retard');
+    expect(detail.parentElement.querySelector('svg[aria-hidden]')).not.toBeNull();
+    const rh = screen.getByRole('link', { name: /Ressources humaines/ });
+    expect(within(rh).getByText('Aucune vacation à confirmer').parentElement.querySelector('svg')).toBeNull();
+  });
+
+  it('chiffre suivi de ce qu’il compte, titres de groupe en casse de phrase', async () => {
+    connecter(modulesFinanceRh);
+    rendre();
+    const chiffre = await screen.findByText('26,9');
+    expect(chiffre).toHaveClass('chiffre-tuile');
+    const libelle = screen.getByText('frais encaissés');
+    expect(chiffre.compareDocumentPosition(libelle) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    for (const titre of ['Modules', 'Accès rapides']) {
+      expect(screen.getByRole('heading', { name: titre })).not.toHaveClass('uppercase');
+    }
+  });
+
   it('erreur du serveur : tuile sans chiffre, lien actif', async () => {
     lireLanceur.mockRejectedValue(new Error('500'));
     connecter(modulesFinanceRh);

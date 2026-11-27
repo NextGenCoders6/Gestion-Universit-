@@ -19,7 +19,7 @@ import { CANVAS_MON_ESPACE, COULEUR_MON_ESPACE, espacePersonnelSeul, menuVisible
 function Groupe({ titre, children }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{titre}</h2>
+      <h2 className="titre-groupe">{titre}</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] sm:gap-4">{children}</div>
     </section>
   );
