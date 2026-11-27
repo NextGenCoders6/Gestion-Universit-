@@ -5,7 +5,9 @@ from core.droits import a_droit
 
 
 def message_suspension(motif):
-    return f'Votre profil est suspendu. Motif : {motif or "non précisé"}.'
+    # Le motif saisi se termine souvent par un point : pas de « .. » dans le message.
+    motif = (motif or '').strip().rstrip('.') or 'non précisé'
+    return f'Votre profil est suspendu. Motif : {motif}.'
 
 
 class ProfilSuspendu(PermissionDenied):
