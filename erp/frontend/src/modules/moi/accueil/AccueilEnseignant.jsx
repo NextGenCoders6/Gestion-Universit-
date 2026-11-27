@@ -5,7 +5,6 @@ import Indicateur from '@/components/shared/Indicateur';
 import { bornesSemaine } from '@/lib/dates';
 import { dateFr } from '@/modules/finance/lib/format';
 import BarreAvancement from '@/modules/edt/components/BarreAvancement';
-import useAuthStore from '@/store/authStore';
 import * as api from '../api';
 import { bilanEnseignements, heuresSeances, prochainesSeances, regrouperMutualisees } from './calculs';
 import { INDISPONIBLE, quatorzeJours } from './commun';
@@ -24,7 +23,6 @@ function selon(requete, calcul) {
 }
 
 export default function AccueilEnseignant() {
-  const nomComplet = useAuthStore((s) => s.user?.nom_complet);
   const maintenant = new Date();
   const semaine = bornesSemaine(maintenant);
   const aVenir = quatorzeJours(maintenant);
@@ -41,7 +39,7 @@ export default function AccueilEnseignant() {
 
   return (
     <div className="space-y-6">
-      <EnTeteAccueil nomComplet={nomComplet} />
+      <EnTeteAccueil />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Indicateur libelle="Cours cette semaine" icone={CalendarDays} lien="/moi/planning"
           {...selon(seancesSemaine, (d) => ({ valeur: heures(heuresSeances(regrouperMutualisees(d))), detail: `Semaine du ${dateFr(semaine.debut)}` }))} />

@@ -47,10 +47,7 @@ function ModuleSidebar({ module, onNavigate }) {
             <IconeModule className="size-5" />
           </span>
         )}
-        <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-sidebar-muted">Module</p>
-          <p className="truncate text-sm font-semibold">{module.libelle}</p>
-        </div>
+        <p className="min-w-0 truncate text-sm font-semibold">{module.libelle}</p>
       </div>
 
       <nav className="relative flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
@@ -93,15 +90,41 @@ function ModuleSidebar({ module, onNavigate }) {
   );
 }
 
-function titrePage(module, pathname) {
+/** Entrée du menu qui contient la page, et vrai si la page est plus profonde (fiche, détail…). */
+function emplacement(module, pathname) {
   const item = module.menu.find((i) => pathname.startsWith(`${module.chemin}/${i.chemin}`));
-  return item?.libelle ?? module.libelle;
+  if (!item) return { item: null, profonde: false };
+  const base = `${module.chemin}/${item.chemin}`;
+  return { item, base, profonde: pathname.replace(/\/+$/, '') !== base };
+}
+
+/** Gauche de la barre : le nom du module ; sous une entrée du menu (fiche, détail…), un fil
+ *  d'Ariane « Module › Entrée » dont l'entrée ramène à sa liste. Au premier niveau, le menu
+ *  latéral et le titre de la page disent déjà où l'on est. */
+function Emplacement({ module }) {
+  const { pathname } = useLocation();
+  const { item, base, profonde } = emplacement(module, pathname);
+  const nomModule = (
+    <span className="flex min-w-0 items-center gap-2">
+      <span aria-hidden className="size-2 shrink-0 rounded-full bg-module" />
+      <span className="truncate">{module.libelle}</span>
+    </span>
+  );
+  if (!profonde) return <p className="min-w-0 text-sm font-semibold tracking-tight text-foreground">{nomModule}</p>;
+  return (
+    <nav aria-label="Fil d’Ariane" className="flex min-w-0 items-center gap-1.5 text-sm">
+      <span className="hidden text-muted-foreground sm:flex">{nomModule}</span>
+      <ChevronRight aria-hidden className="hidden size-4 shrink-0 text-muted-foreground/60 sm:block" />
+      <Link to={base} className="truncate rounded-sm font-semibold tracking-tight text-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        {item.libelle}
+      </Link>
+    </nav>
+  );
 }
 
 export default function ModuleShell({ module, children }) {
   const [menuMobile, setMenuMobile] = useState(false);
-  const { pathname } = useLocation();
-  const page = titrePage(module, pathname);
+  const annee = useAuthStore((state) => state.user?.annee_courante);
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-canvas text-foreground" style={styleModule(module)}>
@@ -119,7 +142,7 @@ export default function ModuleShell({ module, children }) {
       </Sheet>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-border/70 bg-background/80 px-4 backdrop-blur-md md:px-8">
+        <header className="sticky top-0 z-40 grid h-16 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-md md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:px-8">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -129,21 +152,15 @@ export default function ModuleShell({ module, children }) {
             >
               <Menu className="h-5 w-5" />
             </button>
-            <nav aria-label="Fil d’Ariane" className="flex min-w-0 items-center gap-1.5 text-sm">
-              <span className="hidden items-center gap-2 text-muted-foreground sm:flex">
-                <span aria-hidden className="size-2 rounded-full bg-module" />
-                {module.libelle}
-              </span>
-              {page !== module.libelle && (
-                <>
-                  <ChevronRight className="hidden size-4 text-muted-foreground/60 sm:block" />
-                  <span aria-current="page" className="truncate font-semibold tracking-tight text-foreground">{page}</span>
-                </>
-              )}
-              {page === module.libelle && <span aria-current="page" className="truncate font-semibold tracking-tight text-foreground sm:hidden">{page}</span>}
-            </nav>
+            <Emplacement module={module} />
           </div>
-          <MenuUtilisateur />
+          {/* Centre : l'année académique en cours, commune à tous les écrans. */}
+          <p className="hidden text-sm text-muted-foreground md:block">
+            {annee && <>Année <span className="chiffres font-medium text-foreground">{annee}</span></>}
+          </p>
+          <div className="flex justify-end">
+            <MenuUtilisateur />
+          </div>
         </header>
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1440px] p-4 md:p-8">

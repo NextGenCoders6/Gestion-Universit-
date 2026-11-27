@@ -23,3 +23,11 @@ def niveaux_edt(user):
     """Un chef de département ou un référent gère l'EDT de son périmètre."""
     ens = enseignant_de(user)
     return {'edt': ['perimetre']} if (est_chef(ens) or est_referent(ens)) else {}
+
+
+def profil_referent(user):
+    """Libellé de profil (barre du haut) d'un référent de classes qui n'est pas chef de département."""
+    from core.profil import accorde, personne_de
+    if not est_referent(enseignant_de(user)):
+        return None
+    return accorde(personne_de(user), 'Référent de classes', 'Référente de classes')

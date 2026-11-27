@@ -10,9 +10,9 @@ const MODULE = {
   menu: [{ chemin: 'alpha', libelle: 'Alpha' }, { chemin: 'beta', libelle: 'Bêta' }],
 };
 
-function rendre() {
+function rendre(chemin = '/test/alpha') {
   return render(
-    <MemoryRouter initialEntries={['/test/alpha']}>
+    <MemoryRouter initialEntries={[chemin]}>
       <Routes>
         <Route path="/test/*" element={<ModuleShell module={MODULE}><p>Contenu</p></ModuleShell>} />
       </Routes>
@@ -24,16 +24,43 @@ describe('Cadre des modules', () => {
   beforeEach(() => {
     useAuthStore.getState().setAuth({
       accessToken: 'a', refreshToken: 'r',
-      user: { id: 1, username: 'divine', nom_complet: 'Divine Mboko', roles: [], modules: [] },
+      user: {
+        id: 1, username: 'divine', nom_complet: 'Divine Mboko', roles: [], modules: [],
+        profil: 'Chef de département · Informatique', annee_courante: '2026-2027',
+      },
     });
   });
 
-  it('aucun titre dans la barre du haut ; le fil d’Ariane marque la page courante', () => {
+  it('premier niveau : le nom du module, sans fil d’Ariane ni titre', () => {
     rendre();
     const barre = screen.getByRole('banner');
     expect(within(barre).queryByRole('heading')).toBeNull();
-    const fil = within(barre).getByRole('navigation', { name: 'Fil d’Ariane' });
-    expect(within(fil).getByText('Alpha')).toHaveAttribute('aria-current', 'page');
+    expect(within(barre).queryByRole('navigation', { name: 'Fil d’Ariane' })).toBeNull();
+    expect(within(barre).getByText('Module test')).toBeInTheDocument();
+    expect(within(barre).queryByText('Alpha')).toBeNull();
+  });
+
+  it('sous une entrée du menu : fil d’Ariane « Module › Entrée », l’entrée ramène à sa liste', () => {
+    rendre('/test/alpha/12');
+    const fil = within(screen.getByRole('banner')).getByRole('navigation', { name: 'Fil d’Ariane' });
+    expect(within(fil).getByText('Module test')).toBeInTheDocument();
+    expect(within(fil).getByRole('link', { name: 'Alpha' })).toHaveAttribute('href', '/test/alpha');
+  });
+
+  it('année en cours au centre ; nom et profil dans le menu du compte', () => {
+    rendre();
+    const barre = screen.getByRole('banner');
+    expect(within(barre).getByText('2026-2027')).toBeInTheDocument();
+    const compte = within(barre).getByRole('button', { name: 'Menu du compte' });
+    expect(within(compte).getByText('Divine Mboko')).toBeInTheDocument();
+    expect(within(compte).getByText('Chef de département · Informatique')).toBeInTheDocument();
+  });
+
+  it('carte du module dans la barre latérale sans l’étiquette « Module » en majuscules', () => {
+    rendre();
+    const aside = document.querySelector('aside');
+    expect(within(aside).getByText('Module test')).toBeInTheDocument();
+    expect(within(aside).queryByText('Module')).toBeNull();
   });
 
   it('une seule déconnexion, dans le menu du compte', async () => {

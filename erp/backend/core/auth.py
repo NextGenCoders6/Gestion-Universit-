@@ -16,6 +16,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 
 from core.droits import faculte_rattachee, modules_accessibles, roles_contextuels
+from core.models import AnneeAcademique
+from core.profil import libelle_profil
 from core.permissions import message_suspension, personne_suspendue
 from core.throttles import LoginCompteRateThrottle, LoginIPRateThrottle
 
@@ -33,15 +35,20 @@ def construire_moi(user, request=None):
     if personne is not None and personne.photo:
         photo = request.build_absolute_uri(personne.photo.url) if request else personne.photo.url
     fac = faculte_rattachee(user)
+    annee = AnneeAcademique.courante()
     return {
         'id': user.pk,
         'username': user.username,
         'nom_complet': nom_complet(user),
+        'prenom': personne.prenom if personne is not None else None,
+        # Libellé sous le nom dans la barre du haut (« Étudiante · L1 MIP »…), None sans profil connu.
+        'profil': libelle_profil(user),
         'photo': photo,
         'personne_id': personne.pk if personne is not None else None,
         'modules': modules_accessibles(user),
         'roles': roles_contextuels(user),
         'faculte_rattachee': {'id': fac.pk, 'code': fac.code, 'nom': fac.nom} if fac else None,
+        'annee_courante': annee.libelle if annee else None,
     }
 
 

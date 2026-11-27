@@ -10,3 +10,7 @@ class ScolariteConfig(AppConfig):
         from core.lanceur import enregistrer
         from scolarite.lanceur import resume
         enregistrer('scolarite', resume)
+
+        from core import profil
+        from scolarite.profil import profil_etudiant
+        profil.enregistrer(profil.PRIORITE_ETUDIANT, profil_etudiant)

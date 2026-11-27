@@ -23,7 +23,11 @@ export default function MenuUtilisateur() {
           aria-label="Menu du compte"
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-right transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <span className="hidden text-sm font-semibold leading-tight text-foreground sm:block">{user?.nom_complet}</span>
+          {/* Qui est connecté : le nom, et dessous le profil (« Étudiante · L1 MIP », « Chef de département · … »). */}
+          <span className="hidden min-w-0 flex-col items-end leading-tight sm:flex">
+            <span className="max-w-[16rem] truncate text-sm font-semibold text-foreground">{user?.nom_complet}</span>
+            {user?.profil && <span className="max-w-[16rem] truncate text-xs text-muted-foreground">{user.profil}</span>}
+          </span>
           <Avatar className="h-9 w-9">
             {user?.photo && <AvatarImage src={user.photo} alt="" className="object-cover" />}
             <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
@@ -33,7 +37,11 @@ export default function MenuUtilisateur() {
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="truncate">{user?.username}</DropdownMenuLabel>
+        <DropdownMenuLabel className="space-y-0.5">
+          <span className="block truncate">{user?.username}</span>
+          {/* Le profil reste lisible sur mobile, où la barre n'affiche que l'avatar. */}
+          {user?.profil && <span className="block truncate text-xs font-normal text-muted-foreground">{user.profil}</span>}
+        </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => logout()} className="text-destructive focus:text-destructive">
           <LogOut className="h-4 w-4" /> Déconnexion
