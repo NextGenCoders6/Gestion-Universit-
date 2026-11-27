@@ -10,8 +10,8 @@ une ; le rapport `rapport.json` de chaque profil donne les relevés axe, console
 débordement, cibles et textes tronqués.
 
 Captures de référence (avant) : `erp/frontend/audit-ui/resultats/2026-11-27T14-04-54/`
-(abrégé `AVANT/` ci-dessous). Re-audit (après) : `AVANT/../<horodatage après>/`, voir
-la section « Re-audit ».
+(abrégé `AVANT/` ci-dessous). Re-audit (après) : `erp/frontend/audit-ui/resultats/apres-2026-11-27/`
+(abrégé `APRES/`), voir la section « Re-audit ».
 
 Cinq profils (scolarite_secretariat, scolarite_faculte_fse, rh_responsable, rh_utilisateur,
 employe) ont échoué au premier passage : connexion bloquée sur « Connexion… » au-delà de
@@ -64,7 +64,7 @@ gêne ; P3 = finition.
 | P2-2 | rh, scolarite, logistique | Vacations, Affectations | Onglets-filtres sans panneau : `aria-controls` vers un id absent (axe `aria-valid-attr-value`) | `AVANT/admin/rh-vacations__bureau.png` | Contenu dans `TabsContent value={onglet}` | corrigé |
 | P2-3 | finance, logistique, tous | tableaux de bord, alertes ambre, pastilles « ambre » | `--warning` sur fond teinté posé sur la toile : 4,30:1 (4,01:1 au survol) | `AVANT/admin/finance__bureau.png` | `--warning` à 29 % de clarté (4,98:1 / 4,64:1) | corrigé |
 | P2-4 | tous | listes de personnes (Étudiants, Frais, Enseignants…) | Avatar à initiales, teinte 173 : 4,49:1 | `AVANT/admin/scolarite__bureau.png` | Texte des initiales à 27 % de clarté | corrigé |
-| P2-5 | edt, chef, referent, enseignant*, etudiant | Planning, Mon planning | Avertissement React `flushSync was called from inside a lifecycle method` (datesSet de FullCalendar met l'état à jour pendant son rendu) | console de `AVANT/*/rapport.json` | Mise à jour de la période reportée en micro-tâche | corrigé |
+| P2-5 | edt, chef, referent, enseignant*, etudiant | Planning, Mon planning | Avertissement React `flushSync was called from inside a lifecycle method` (15 par affichage du planning, en développement) | console de `AVANT/*/rapport.json` | Tenté : datesSet reporté en micro-tâche, options et rappels de FullCalendar rendus stables (moins de rendus). L'avertissement reste : il vient de l'adaptateur `@fullcalendar/react` 6.1.22 (`flushSync` dans son abonnement au rendu personnalisé). Suivre une version corrigée de FullCalendar | restant |
 | P2-6 | edt, chef, referent, enseignant*, etudiant | Planning : pastille « 30h de cours » | `primary` sur `primary/10` posé sur la toile : 4,44:1 ; « 30h » sans espace | `AVANT/admin/edt__bureau.png` | `bg-accent text-accent-foreground`, « 30 h » avec espace insécable | corrigé |
 | P2-7 | tous | Lanceur et Mon espace en sombre | `--canvas` sauge posé en style sur le conteneur : il masque la toile sombre, les titres clairs deviennent invisibles (« Modules », « Mon planning ») | `AVANT/admin/lanceur__sombre.png`, `AVANT/etudiant/moi-planning__sombre.png` | Jeton `--canvas-sauge` redéfini dans `.dark` | corrigé |
 | P2-8 | tous | tableaux faits main (Paie, Journal, Transports, Tarifs, Affectations, Vacations, Promotion, Séances) | En-tête de colonne vide (actions, sélection) : axe `empty-table-header` | `AVANT/admin/finance-journal__bureau.png` | Libellé `sr-only` (« Actions », « Sélection ») ; `DataTable` : `libelleMasque` | corrigé |
@@ -72,7 +72,7 @@ gêne ; P3 = finition.
 | P2-10 | admin, finance, rh, scolarite, logistique | Fiche étudiant, dossier de frais, fiche RH, Coûts, Vacations | « Chargement… » écrit à la main ; Coûts reste sur « Chargement… » pour toujours en cas d'erreur ; pas de « Réessayer » | — (état d'erreur non capturé) | `EtatRequete` | corrigé |
 | P2-11 | admin, parametres | Référentiel : Années, Périodes | Dates ISO brutes (« 2027-10-01 »), statut en texte nu, « Oui » isolé dans « En cours » | `AVANT/admin/parametres__bureau.png` | `dateCourte` (jj/mm/aaaa), `Pastille` vert/gris/bleu | corrigé |
 | P2-12 | finance, etudiant, logistique | Dossier de frais, Mes frais, Paie, Coûts, Tarifs | Mois en ISO (« 2026-10 », « Salaire 2026-11 ») | `AVANT/finance_responsable/finance-frais-detail__bureau.png`, `AVANT/etudiant/moi-frais__mobile.png` | `moisFr` (« octobre 2026 ») | corrigé |
-| P2-13 | finance, rh, scolarite, logistique, parametres | tableaux faits main en mobile 375 px | Colonnes écrasées : un mot par ligne, montants coupés, Statut et actions hors champ | `AVANT/finance_responsable/finance-paie-enseignants__mobile.png` | `min-w-[40rem]` dans le conteneur `overflow-x-auto` (défilement franc) | corrigé |
+| P2-13 | finance, rh, scolarite, logistique, parametres | tableaux faits main en mobile 375 px | Colonnes écrasées : un mot par ligne, montants coupés, Statut et actions hors champ | `AVANT/finance_responsable/finance-paie-enseignants__mobile.png` | `min-w-[40rem]` dans le conteneur `overflow-x-auto` (défilement franc). Le re-audit a montré un débordement de page : le `sr-only` des en-têtes (position absolue) sortait du conteneur ; en-têtes passés en `relative` | corrigé |
 | P2-14 | finance, etudiant | Échéancier (dossier de frais, Mes frais) | Montants centrés, en-têtes non alignés sur les valeurs ; montants coupés en mobile | `AVANT/etudiant/moi-frais__mobile.png` | Dates à gauche, montants à droite `nowrap`, défilement horizontal | corrigé |
 | P2-15 | tous les formulaires et filtres | champs `Input` | Hauteur 32 px à côté des listes déroulantes et champs de recherche en 40 px (filtres Paie, Journal, dialogues de report) | `AVANT/finance_responsable/finance-paie-enseignants__bureau.png` | `Input` à 40 px par défaut (la grille de saisie des notes garde 32 px) | corrigé |
 | P2-16 | etudiant_suspendu | /login, refus | « Motif : Dossier administratif incomplet (baccalauréat).. » : point doublé | `AVANT/etudiant_suspendu/login__refus.png` | `message_suspension` retire le point final du motif | corrigé |
@@ -107,6 +107,37 @@ gêne ; P3 = finition.
 6. **En-têtes de tableau** (P3-5) : majuscules espacées ou casse de phrase.
 7. **Employé sans module** (P3-13) : lui ouvrir un espace personnel ou garder l'écran vide.
 
+## Commits
+
+| Commit | Lot |
+|---|---|
+| `defca9b` | docs(audit) : ce rapport |
+| `acabf57` | fix(a11y) : noms accessibles, repère main, onglets, en-têtes de tableau, tableaux en mobile |
+| `1cb99f2` | fix(theme) : contrastes AA (séances, avertissements, avatars), toile sauge en sombre |
+| `529193d` | fix(ui) : échelle des titres, `EtatRequete`, dates et mois en français, champs à 40 px |
+| `0845a64` | fix(auth) : point doublé du motif de suspension |
+| `69a845d` | fix(ui) : `sr-only` des en-têtes contenu, options FullCalendar stables |
+
 ## Re-audit
 
-À compléter après le passage sur la branche corrigée.
+Passage du 2026-11-27 au soir sur la branche corrigée, profils `public`, `admin`, `etudiant`,
+`enseignant`, `chef`, `finance_responsable` (couvrent tous les modules et Mon espace) :
+`APRES/`. La machine étant très chargée (graine en 5 min 24 s, au-delà du délai de 300 s
+de `playwright.audit.config.js`), les serveurs ont été lancés à part sur une base remplie
+par `seed_complet`, avec une copie de la configuration sans `webServer` ; `parcours.spec.js`
+est inchangé.
+
+| Mesure (6 profils) | Avant | Après |
+|---|---|---|
+| Nœuds axe en clair | 204 | 0 |
+| Nœuds axe en sombre (`color-contrast`) | 171 | 3 |
+| Dialogues avec violation axe | 9 | 0 |
+| Écrans en débordement mobile | 0 | 0 (6 au premier re-passage, corrigés : P2-13) |
+| Cibles < 24 px relevées en mobile | 44 | 25 (cases à cocher des séances, P3-6) |
+| Erreurs ou avertissements console | 45 | 45 (P2-5, FullCalendar) |
+
+Vérification ciblée après le dernier correctif (admin, 375 px) : débordement 0 px sur
+Paie, Journal, Affectations, Vacations (Scolarité, RH).
+
+Restent en sombre : 1 pastille rouge sur carte (fiche étudiant), 1 libellé de Mes notes ;
+le mode sombre n'est pas activé dans l'application (P2-20).
