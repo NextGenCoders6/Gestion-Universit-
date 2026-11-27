@@ -33,7 +33,7 @@ describe('Finance — dossier de frais', () => {
 
   it('échéancier : mensualité en retard signalée', async () => {
     rendre(['utilisateur']);
-    const ligne = await screen.findByRole('row', { name: /2026-10/ });
+    const ligne = await screen.findByRole('row', { name: /octobre 2026/ });
     expect(within(ligne).getByText('En retard')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Ajuster/ })).not.toBeInTheDocument();
   });

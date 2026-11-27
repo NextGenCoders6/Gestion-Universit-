@@ -93,7 +93,7 @@ export default function Enseignements() {
             <article key={`${l.ec}-${l.classe}`} className="space-y-3 carte p-4">
               <header className="flex items-start justify-between gap-2">
                 <div>
-                  <h3 className="font-semibold text-foreground">{l.ec_code} — {l.ec_libelle}</h3>
+                  <h2 className="titre-carte">{l.ec_code} — {l.ec_libelle}</h2>
                   <p className="text-xs text-muted-foreground">{l.classe_libelle} · {l.semestre} · {l.departement_libelle}</p>
                 </div>
                 <Badge variant="secondary">{l.heures_max} h</Badge>

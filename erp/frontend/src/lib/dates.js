@@ -9,6 +9,22 @@ export function dateLongue(date) {
   return texte.charAt(0).toUpperCase() + texte.slice(1);
 }
 
+/** 'YYYY-MM-DD' (date seule de l'API) → « 01/10/2026 » ; vide → tiret. */
+export function dateCourte(iso) {
+  if (!iso) return '—';
+  const [a, m, j] = String(iso).slice(0, 10).split('-');
+  return j && m && a ? `${j}/${m}/${a}` : String(iso);
+}
+
+const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+
+/** 'YYYY-MM' → « octobre 2026 » ; une valeur inattendue est rendue telle quelle. */
+export function moisFr(aaaamm) {
+  const [a, m] = String(aaaamm ?? '').split('-');
+  const nom = MOIS[Number(m) - 1];
+  return nom && a ? `${nom} ${a}` : String(aaaamm ?? '');
+}
+
 const deuxChiffres = (n) => String(n).padStart(2, '0');
 
 /** 'YYYY-MM-DD' en heure locale (toISOString passerait en UTC et pourrait changer de jour). */

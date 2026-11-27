@@ -2,8 +2,8 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft } from '@/components/ui/icons';
+import EtatRequete from '@/components/shared/EtatRequete';
 import PageHeader from '@/components/shared/PageHeader';
-import { erreursServeur } from '@/lib/erreurs';
 import { dateFr, libelleContrat } from '../lib/format';
 import SectionContrats from './SectionContrats';
 
@@ -13,13 +13,12 @@ function Info({ label, children }) {
 
 export default function FicheRH({ id, cle, charger, retour, enseignant, infosRole, children }) {
   const fiche = useQuery({ queryKey: ['rh', cle, id], queryFn: () => charger(id) });
-  if (fiche.isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  if (fiche.isError) return <p className="text-sm text-destructive">{erreursServeur(fiche.error).global}</p>;
+  if (fiche.isLoading || fiche.isError) return <EtatRequete requete={fiche} lignes={4}>{() => null}</EtatRequete>;
   const f = fiche.data;
   const p = f.personne;
   return (
     <div className="space-y-4">
-      <Link to=".." relative="path" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to=".." relative="path" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {retour}
       </Link>
       <PageHeader titre={f.nom_complet} description={`Matricule ${f.matricule} · ${libelleContrat(f.contrat_en_cours)}`} />

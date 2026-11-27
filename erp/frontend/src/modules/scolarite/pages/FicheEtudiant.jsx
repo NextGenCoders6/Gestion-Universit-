@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, FileText, Printer } from '@/components/ui/icons';
+import EtatRequete from '@/components/shared/EtatRequete';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
 import { confirmer } from '@/lib/confirmer';
@@ -22,7 +23,7 @@ function Semestre({ s, onReleve, secretariat }) {
   return (
     <section className="space-y-2 carte p-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{s.semestre}</h3>
+        <h3 className="titre-carte">{s.semestre}</h3>
         <div className="flex items-center gap-2 text-sm">
           {resultat ? (
             <>
@@ -30,7 +31,7 @@ function Semestre({ s, onReleve, secretariat }) {
               <span>{note(resultat.moyenne)} / 20 · {resultat.credits_obtenus}/{resultat.credits_totaux} crédits · rang {resultat.rang}</span>
               {secretariat && <Button size="sm" variant="outline" onClick={onReleve}><Printer /> Relevé PDF</Button>}
             </>
-          ) : <span className="text-muted-foreground">Pas encore délibéré</span>}
+          ) : <span className="text-muted-foreground">En attente de délibération</span>}
         </div>
       </header>
       <table className="w-full text-sm">
@@ -82,15 +83,15 @@ export default function FicheEtudiant() {
     }
   };
 
-  if (fiche.isLoading) return <p className="text-sm text-muted-foreground">Chargement…</p>;
-  if (fiche.isError) return <p className="text-sm text-destructive">{erreursServeur(fiche.error).global}</p>;
+  // Chargement et erreur communs (blocs animés, « Réessayer »).
+  if (fiche.isLoading || fiche.isError) return <EtatRequete requete={fiche} lignes={4}>{() => null}</EtatRequete>;
   const e = fiche.data;
   const p = e.personne;
   const params = annee ? { annee } : {};
 
   return (
     <div className="space-y-4">
-      <Link to=".." relative="path" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link to=".." relative="path" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Tous les étudiants
       </Link>
       <PageHeader titre={p.nom_complet} description={`Matricule ${e.matricule} · ${e.a_un_compte ? 'compte activé' : 'compte non activé'}`}>
@@ -119,9 +120,9 @@ export default function FicheEtudiant() {
                   description: v === 'actif' ? undefined : 'Son inscription en cours sera clôturée.', libelleConfirmer: 'Confirmer' });
                 if (ok) statut.mutate(v);
               }} />
-          ) : <Info label="Statut">{STATUTS_ETUDIANT.find((s) => s.valeur === e.statut)?.libelle}</Info>}
+          ) : <dl><Info label="Statut">{STATUTS_ETUDIANT.find((s) => s.valeur === e.statut)?.libelle}</Info></dl>}
           <div>
-            <h3 className="mb-1 text-xs text-muted-foreground">Inscriptions</h3>
+            <h2 className="mb-1 text-xs font-medium text-muted-foreground">Inscriptions</h2>
             <ul className="space-y-1 text-sm">
               {e.inscriptions.map((i) => (
                 <li key={i.id}>
@@ -135,7 +136,7 @@ export default function FicheEtudiant() {
           </div>
         </div>
       </div>
-      <h2 className="text-lg font-semibold">Notes {notes.data?.classe ? `— ${notes.data.classe}` : ''}</h2>
+      <h2 className="titre-section">Notes {notes.data?.classe ? `— ${notes.data.classe}` : ''}</h2>
       {notes.isLoading && <p className="text-sm text-muted-foreground">Chargement…</p>}
       {notes.data?.semestres?.length === 0 && <p className="text-sm text-muted-foreground">Aucune inscription.</p>}
       <div className="grid gap-3 xl:grid-cols-2">

@@ -1,5 +1,7 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/components/shared/PageHeader';
+import Pastille from '@/components/shared/Pastille';
+import { dateCourte } from '@/lib/dates';
 import RessourceCrud from '../components/RessourceCrud';
 
 const GENRES = [{ valeur: 'M', libelle: 'Masculin' }, { valeur: 'F', libelle: 'Féminin' }];
@@ -11,10 +13,11 @@ const ONGLETS_REFERENTIEL = [
       ressource: 'annees', libelleNouveau: 'Nouvelle année', libelleLigne: (a) => a.libelle ?? 'l’année',
       colonnes: [
         { key: 'libelle', label: 'Année' },
-        { key: 'date_debut', label: 'Début' },
-        { key: 'date_fin', label: 'Fin' },
-        { key: 'statut', label: 'Statut', render: (a) => (a.statut === 'archivee' ? 'Archivée' : 'Active') },
-        { key: 'en_cours', label: 'En cours', render: (a) => (a.en_cours ? 'Oui' : '') },
+        { key: 'date_debut', label: 'Début', render: (o) => dateCourte(o.date_debut) },
+        { key: 'date_fin', label: 'Fin', render: (o) => dateCourte(o.date_fin) },
+        { key: 'statut', label: 'Statut', render: (a) => (a.statut === 'archivee'
+          ? <Pastille ton="gris">Archivée</Pastille> : <Pastille ton="vert">Active</Pastille>) },
+        { key: 'en_cours', label: 'En cours', render: (a) => (a.en_cours ? <Pastille ton="bleu">Année en cours</Pastille> : '') },
       ],
       champs: [
         { nom: 'libelle', label: 'Libellé (AAAA-AAAA)', requis: true },
@@ -32,8 +35,8 @@ const ONGLETS_REFERENTIEL = [
       ressource: 'periodes', libelleNouveau: 'Nouvelle période', libelleLigne: () => 'la période',
       colonnes: [
         { key: 'numero', label: 'Semestre', render: (p) => `Semestre ${p.numero}` },
-        { key: 'date_debut', label: 'Début' },
-        { key: 'date_fin', label: 'Fin' },
+        { key: 'date_debut', label: 'Début', render: (o) => dateCourte(o.date_debut) },
+        { key: 'date_fin', label: 'Fin', render: (o) => dateCourte(o.date_fin) },
       ],
       champs: [
         { nom: 'annee', label: 'Année', requis: true, source: { ressource: 'annees', libelle: (a) => a.libelle } },

@@ -6,10 +6,10 @@ export const MODES = [
   { valeur: 'virement', libelle: 'Virement bancaire' }, { valeur: 'cheque', libelle: 'Chèque' },
 ];
 export const ETATS_ECHEANCE = {
-  payee: { libelle: 'Payée', classe: 'bg-primary/10 text-primary' },
+  payee: { libelle: 'Payée', classe: classeTon('vert') },
   partielle: { libelle: 'Partielle', classe: classeTon('ambre') },
-  en_retard: { libelle: 'En retard', classe: 'bg-destructive/10 text-destructive' },
-  a_venir: { libelle: 'À venir', classe: 'bg-muted text-muted-foreground' },
+  en_retard: { libelle: 'En retard', classe: classeTon('rouge') },
+  a_venir: { libelle: 'À venir', classe: classeTon('gris') },
 };
 export const STATUTS_FRAIS = { paye: 'Soldé', partiel: 'Partiel', non_paye: 'Non payé' };
 export const STATUTS_PAIE = { paye: 'Payée', partiel: 'Partielle', en_attente: 'En attente' };

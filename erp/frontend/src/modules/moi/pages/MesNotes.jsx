@@ -11,7 +11,7 @@ function Semestre({ s }) {
   return (
     <section className="space-y-2 carte p-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-semibold">{s.semestre}</h3>
+        <h3 className="titre-carte">{s.semestre}</h3>
         {r ? (
           <p className="text-sm">
             <span className={`mr-2 rounded px-2 py-0.5 text-xs font-semibold ${r.decision === 'ADMIS' ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
@@ -57,7 +57,7 @@ export default function MesNotes() {
       {notes.data?.inscriptions?.length === 0 && <p className="text-sm text-muted-foreground">Aucune inscription pour l’instant.</p>}
       {(notes.data?.inscriptions ?? []).map((i) => (
         <div key={i.inscription} className="space-y-3">
-          <h2 className="text-lg font-semibold">{i.classe}</h2>
+          <h2 className="titre-section">{i.classe}</h2>
           {i.resultats_masques && (
             <p role="status" className={`rounded-md px-3 py-2 text-sm ${classeTon('ambre')}`}>
               {i.message_resultats}

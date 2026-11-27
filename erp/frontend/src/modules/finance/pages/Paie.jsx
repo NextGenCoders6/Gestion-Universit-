@@ -1,5 +1,6 @@
 /** Paie des enseignants ou du personnel : génération du mois, paiements, reçus, ajustements. */
 import { useState } from 'react';
+import { moisFr } from '@/lib/dates';
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -56,7 +57,7 @@ export default function Paie({ role, titre }) {
     try {
       const r = await api.genererPaie(mois);
       rafraichir();
-      toast({ title: `Paie de ${r.mois}`, description: `${pluriel(r.creees, 'ligne créée', 'lignes créées')}, ${pluriel(r.existantes, 'déjà présente', 'déjà présentes')}.` });
+      toast({ title: `Paie de ${moisFr(r.mois)}`, description: `${pluriel(r.creees, 'ligne créée', 'lignes créées')}, ${pluriel(r.existantes, 'déjà présente', 'déjà présentes')}.` });
     } catch (e) { toast({ title: 'Génération impossible', description: messageErreur(e), variant: 'destructive' }); }
   };
   const lignes = liste.data?.results ?? [];
@@ -66,7 +67,7 @@ export default function Paie({ role, titre }) {
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex items-end gap-2">
           <div className="space-y-1.5"><Label htmlFor="mois">Mois</Label><Input id="mois" type="month" value={mois} onChange={(e) => setMois(e.target.value)} className="w-44" /></div>
-          {responsable && <Button onClick={generer} disabled={!/^\d{4}-\d{2}$/.test(mois)}>Générer la paie</Button>}
+          {responsable && <Button className="h-10" onClick={generer} disabled={!/^\d{4}-\d{2}$/.test(mois)}>Générer la paie</Button>}
         </div>
         <Selecteur id="origine" label="Origine" vide="Toutes" valeur={filtre.origine} className="w-44"
           options={[{ valeur: 'salaire', libelle: 'Salaires' }, { valeur: 'vacation', libelle: 'Vacations' }]} onChange={(v) => setFiltre((f) => ({ ...f, origine: v }))} />
@@ -74,16 +75,16 @@ export default function Paie({ role, titre }) {
           options={Object.entries(STATUTS_PAIE).map(([valeur, libelle]) => ({ valeur, libelle }))} onChange={(v) => setFiltre((f) => ({ ...f, statut: v }))} />
       </div>
       <div className="carte overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Bénéficiaire</th><th className="px-3 py-2 text-left">Objet</th><th className="px-2 py-2">Payé / dû</th><th className="px-2 py-2">Statut</th><th className="px-2 py-2" />
+            <th className="px-3 py-2 text-left">Bénéficiaire</th><th className="px-3 py-2 text-left">Objet</th><th className="px-2 py-2">Payé / dû</th><th className="px-2 py-2">Statut</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune ligne de paie.</td></tr>}
             {lignes.map((l) => [
               <tr key={l.id} className="border-t border-border">
                 <td className="px-3 py-2"><CellulePersonne nom={l.nom_complet} /></td>
-                <td className="px-3 py-1.5">{l.origine === 'salaire' ? `Salaire ${l.mois}` : l.libelle.replace(/^Vacation — [^,]+, /, 'Vacation — ')}</td>
+                <td className="px-3 py-1.5">{l.origine === 'salaire' ? `Salaire ${moisFr(l.mois)}` : l.libelle.replace(/^Vacation — [^,]+, /, 'Vacation — ')}</td>
                 <td className="px-2 py-1.5 text-center">{fcfa(l.montant_paye)} / {fcfa(l.montant_du)}</td>
                 <td className="px-2 py-1.5 text-center"><BadgeStatut libelle={STATUTS_PAIE[l.statut]} ok={l.statut === 'paye'} /></td>
                 <td className="px-2 py-1.5 text-right whitespace-nowrap">

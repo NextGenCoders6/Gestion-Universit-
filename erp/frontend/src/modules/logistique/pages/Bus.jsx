@@ -44,7 +44,7 @@ export default function Bus() {
         {(bus.data ?? []).map((b) => (
           <article key={b.id} className="space-y-2 carte p-4">
             <header className="flex items-start justify-between gap-2">
-              <div><h3 className="font-semibold">Bus {b.numero}</h3><p className="text-xs text-muted-foreground">{b.plaque} · {b.capacite} places</p></div>
+              <div><h2 className="titre-carte">Bus {b.numero}</h2><p className="text-xs text-muted-foreground">{b.plaque} · {b.capacite} places</p></div>
               <Pastille ton={{ actif: 'vert', maintenance: 'ambre', hors_service: 'rouge' }[b.statut] ?? 'gris'}>{libelle(b.statut)}</Pastille>
             </header>
             <p className="text-sm">{b.affectation_active ? <>{b.affectation_active.chauffeur} · {b.affectation_active.trajet}</> : <span className="text-muted-foreground">Aucune affectation en cours</span>}</p>

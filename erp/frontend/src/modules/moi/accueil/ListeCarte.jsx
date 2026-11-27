@@ -9,9 +9,9 @@ export default function ListeCarte({ titre, lien, libelleLien = 'Tout voir', cha
   return (
     <section className="carte flex flex-col gap-3 p-4 sm:p-5">
       <header className="flex items-center justify-between gap-3">
-        <h2 className="font-semibold text-foreground">{titre}</h2>
+        <h2 className="titre-carte">{titre}</h2>
         <Link to={lien} aria-label={`${libelleLien} — ${titre}`}
-          className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+          className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">
           {libelleLien}
         </Link>
       </header>

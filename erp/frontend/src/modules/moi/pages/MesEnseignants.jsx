@@ -20,7 +20,7 @@ export default function MesEnseignants() {
               <AvatarFallback>{initiales(e.nom_complet)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <h3 className="font-semibold">{e.nom_complet}</h3>
+              <h2 className="titre-carte">{e.nom_complet}</h2>
               {e.grade && <p className="text-xs text-muted-foreground">{e.grade}</p>}
               <ul className="mt-1 text-sm">{e.ecs.map((x) => <li key={x.id}>{x.code} — {x.libelle}</li>)}</ul>
             </div>

@@ -1,5 +1,6 @@
 /** Grille de tarifs par année et niveau, avec la modalité de paiement mensuelle et l'aperçu de l'échéancier. */
 import { useState } from 'react';
+import { moisFr } from '@/lib/dates';
 import { useForm, useWatch } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
@@ -53,7 +54,7 @@ function TarifDialog({ tarif, annees, parcours, onFermer }) {
           {apercu.length === 0 ? <span className="text-muted-foreground">Renseignez le montant et l’année pour voir l’échéancier.</span> : (
             <>
               <p className="font-medium">{apercu.length} mensualités de {fcfa(apercu[0].montant)}{apercu[apercu.length - 1].montant !== apercu[0].montant && ` (la dernière : ${fcfa(apercu[apercu.length - 1].montant)})`}</p>
-              <p className="text-xs text-muted-foreground">{apercu.map((l) => `${l.mois} → ${dateFr(l.date_limite)}`).join(' · ')}</p>
+              <p className="text-xs text-muted-foreground">{apercu.map((l) => `${moisFr(l.mois)} → ${dateFr(l.date_limite)}`).join(' · ')}</p>
             </>
           )}
         </div>
@@ -82,9 +83,9 @@ export default function Tarifs() {
         <Button onClick={() => setEdition('nouveau')}><Plus /> Nouveau tarif</Button>
       </PageHeader>
       <div className="carte overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Année</th><th className="px-3 py-2 text-left">Niveau</th><th className="px-3 py-2 text-right">Montant</th><th className="px-3 py-2 text-left">Modalité</th><th className="px-2 py-2" />
+            <th className="px-3 py-2 text-left">Année</th><th className="px-3 py-2 text-left">Niveau</th><th className="px-3 py-2 text-right">Montant</th><th className="px-3 py-2 text-left">Modalité</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {(tarifs.data ?? []).length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucun tarif.</td></tr>}

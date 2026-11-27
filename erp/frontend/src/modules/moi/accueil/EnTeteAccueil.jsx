@@ -10,7 +10,7 @@ export default function EnTeteAccueil() {
   return (
     <header className="space-y-1">
       <p className="text-sm font-medium text-muted-foreground">{dateLongue(maintenant)}</p>
-      <h1 className="text-[26px] font-semibold leading-tight tracking-tight text-foreground text-balance">
+      <h1 className="titre-page text-balance">
         {nom ? `${salutation(maintenant)}, ${nom}` : salutation(maintenant)}
       </h1>
     </header>

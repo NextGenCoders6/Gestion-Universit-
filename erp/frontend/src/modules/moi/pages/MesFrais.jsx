@@ -1,5 +1,6 @@
 /** Situation des frais de l'étudiant : échéancier, prochaine échéance, retards, paiements et reçus. */
 import { useState } from 'react';
+import { moisFr } from '@/lib/dates';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Printer } from '@/components/ui/icons';
@@ -18,7 +19,7 @@ function Dossier({ d }) {
   return (
     <section className="space-y-3 carte p-4">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{d.classe_libelle}</h2>
+        <h2 className="titre-carte">{d.classe_libelle}</h2>
         <p className="text-sm">{fcfa(d.montant_paye)} payés sur {fcfa(d.montant_du)} · reste {fcfa(d.reste)}</p>
       </header>
       {d.en_retard ? (
@@ -26,18 +27,18 @@ function Dossier({ d }) {
           <AlertTriangle className="size-4" /> Une mensualité en retard : {fcfa(d.montant_en_retard)} à régler au plus vite.
         </p>
       ) : p ? (
-        <p className="rounded-md bg-muted/40 px-3 py-2 text-sm">Prochaine échéance : <strong>{fcfa(p.montant - p.paye)}</strong> avant le <strong>{dateFr(p.date_limite)}</strong> (mois de {p.mois}).</p>
+        <p className="rounded-md bg-muted/40 px-3 py-2 text-sm">Prochaine échéance : <strong>{fcfa(p.montant - p.paye)}</strong> avant le <strong>{dateFr(p.date_limite)}</strong> (mois de {moisFr(p.mois)}).</p>
       ) : d.montant_du > 0 && <p className="rounded-md bg-primary/10 px-3 py-2 text-sm text-primary">Frais de l’année soldés.</p>}
       {d.echeances.length > 0 && (
-        <table className="w-full text-sm">
-          <thead className="text-xs text-muted-foreground"><tr><th className="py-1 text-left">Mois</th><th>Avant le</th><th>Mensualité</th><th>Payé</th><th>État</th></tr></thead>
+        <div className="overflow-x-auto"><table className="w-full min-w-[32rem] text-sm">
+          <thead className="text-xs text-muted-foreground"><tr><th className="py-1 pr-3 text-left">Mois</th><th className="pr-3 text-left">Avant le</th><th className="pr-3 text-right">Mensualité</th><th className="pr-3 text-right">Payé</th><th className="text-center">État</th></tr></thead>
           <tbody>{d.echeances.map((e) => (
             <tr key={e.numero} className="border-t border-border">
-              <td className="py-1.5">{e.mois}</td><td className="text-center">{dateFr(e.date_limite)}</td>
-              <td className="text-center">{fcfa(e.montant)}</td><td className="text-center">{fcfa(e.paye)}</td>
+              <td className="whitespace-nowrap py-1.5 pr-3">{moisFr(e.mois)}</td><td className="whitespace-nowrap pr-3">{dateFr(e.date_limite)}</td>
+              <td className="whitespace-nowrap pr-3 text-right">{fcfa(e.montant)}</td><td className="whitespace-nowrap pr-3 text-right">{fcfa(e.paye)}</td>
               <td className="text-center"><BadgeEcheance etat={e.etat} /></td>
             </tr>))}</tbody>
-        </table>
+        </table></div>
       )}
       <div>
         <h3 className="mb-1 text-sm font-medium">Paiements</h3>
