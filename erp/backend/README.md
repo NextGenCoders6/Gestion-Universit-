@@ -35,6 +35,16 @@ et une M1, ~10 enseignants permanents et vacataires, 10 employés dont 2 chauffe
 notes et une délibération, des séances, des tarifs à 1 500 000 FCFA en 10 mensualités, des paiements,
 la paie d'octobre, 3 bus, 3 trajets et des dépenses de transport.
 
+`seed_complet` (accepte aussi `--reset`) lance `seed_demo`, puis ajoute tous les cas que l'application
+sait afficher : programme et étudiants de la FSE, L3 et M1, année 2025-2026 archivée avec son historique,
+un étudiant suspendu, un abandon et un diplômé, des notes de S2 en cours et des rattrapages, des attestations
+et des relevés émis, la semaine en cours (confirmée puis en brouillon), une séance annulée et une reportée,
+des documents pédagogiques, des contrats à venir et terminés, une vacation retirée, une bourse, un
+échéancier adapté, des annulations (paiement, paie, opération, dépense), la paie de novembre, un bus hors
+service, une alerte chauffeur sans contrat et le journal d'audit. Il ajoute aussi cinq comptes :
+`scolarite_faculte_fse`, `enseignant_fse`, `multi_modules`, `etudiant_suspendu` et `ancien_agent`
+(désactivé).
+
 ## Docker
 
 Pile complète (MySQL, Django avec gunicorn, nginx) : voir [`../docker/README.md`](../docker/README.md).

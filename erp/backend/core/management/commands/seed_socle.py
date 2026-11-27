@@ -76,6 +76,12 @@ class Command(BaseCommand):
         # successives jusqu'à ce que tout soit vide.
         modeles = [m for app in reversed(list(apps.get_app_configs())) if app.name in MODULES_METIER
                    for m in reversed(list(app.get_models()))]
+        # Une clé PROTECT vers le même modèle (contre-écriture → opération annulée) bloquerait chaque passe :
+        # les lignes qui en référencent une autre partent d'abord.
+        for modele in modeles:
+            for champ in modele._meta.concrete_fields:
+                if champ.is_relation and champ.related_model is modele:
+                    modele.objects.filter(**{f'{champ.name}__isnull': False}).delete()
         for _ in range(len(modeles) + 1):
             restants = []
             for modele in modeles:
