@@ -85,7 +85,7 @@ export default function Tarifs() {
       <div className="carte overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Année</th><th className="px-3 py-2 text-left">Niveau</th><th className="px-3 py-2 text-right">Montant</th><th className="px-3 py-2 text-left">Modalité</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
+            <th className="px-3 py-2 text-left">Année</th><th className="px-3 py-2 text-left">Niveau</th><th className="px-3 py-2 text-right">Montant</th><th className="px-3 py-2 text-left">Modalité</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {(tarifs.data ?? []).length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucun tarif.</td></tr>}

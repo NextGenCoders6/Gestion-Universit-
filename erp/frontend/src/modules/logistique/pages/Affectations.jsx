@@ -73,7 +73,7 @@ export default function Affectations() {
       <TabsContent value={onglet} className="pt-2"><div className="carte overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
+            <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune affectation.</td></tr>}

@@ -77,7 +77,7 @@ export default function Paie({ role, titre }) {
       <div className="carte overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
           <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
-            <th className="px-3 py-2 text-left">Bénéficiaire</th><th className="px-3 py-2 text-left">Objet</th><th className="px-2 py-2">Payé / dû</th><th className="px-2 py-2">Statut</th><th className="px-2 py-2"><span className="sr-only">Actions</span></th>
+            <th className="px-3 py-2 text-left">Bénéficiaire</th><th className="px-3 py-2 text-left">Objet</th><th className="px-2 py-2">Payé / dû</th><th className="px-2 py-2">Statut</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune ligne de paie.</td></tr>}

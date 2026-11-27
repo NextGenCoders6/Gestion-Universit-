@@ -193,13 +193,13 @@ export default function DataTable({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
-                className="h-11 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="relative h-11 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
               >
                 {col.label || <span className="sr-only">{col.libelleMasque ?? 'Sélection'}</span>}
               </TableHead>
             ))}
             {hasRowActions && (
-              <TableHead className={cn('h-11 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground', actionsEnMenu ? 'w-12' : 'w-[100px]')}>
+              <TableHead className={cn('relative h-11 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground', actionsEnMenu ? 'w-12' : 'w-[100px]')}>
                 <span className="sr-only">Actions</span>
               </TableHead>
             )}

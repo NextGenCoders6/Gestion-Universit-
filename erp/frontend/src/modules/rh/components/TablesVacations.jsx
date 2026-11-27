@@ -10,7 +10,7 @@ export function TableVacations({ lignes, actions }) {
         <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
           <tr><th className="px-3 py-2 text-left">Enseignant</th><th className="px-3 py-2 text-left">EC · classe</th>
             <th className="px-2 py-2">Heures faites / prévues</th><th className="px-2 py-2">Heures dues</th><th className="px-2 py-2">Vacation</th>
-            {actions && <th className="px-2 py-2"><span className="sr-only">Actions</span></th>}</tr>
+            {actions && <th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>}</tr>
         </thead>
         <tbody>
           {lignes.map((l) => (

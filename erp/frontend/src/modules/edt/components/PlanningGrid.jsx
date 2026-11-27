@@ -13,6 +13,19 @@ import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import SeanceCard from './SeanceCard';
 import { vuePlanning } from '../lib/planning';
 
+// Options stables (hors du composant) : FullCalendar ne se re-rend pas à chaque rendu
+// de la grille. Sinon son adaptateur React appelle flushSync pendant notre rendu
+// (« flushSync was called from inside a lifecycle method »).
+const PLUGINS = [timeGridPlugin, interactionPlugin];
+const FORMAT_HEURE = { hour: '2-digit', minute: '2-digit', hour12: false };
+const HEURES_OUVREES = [
+  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '09:00', endTime: '11:00' },
+  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '11:15', endTime: '13:15' },
+  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '14:15', endTime: '16:15' },
+];
+const JOURS_MASQUES = [0];
+const rendreSeance = (eventInfo) => <SeanceCard eventInfo={eventInfo} />;
+
 /**
  * @param {{ events: Array, isLoading: boolean, isError: boolean, onEventClick: Function,
  *   onDateClick: Function, onEventDrop?: Function, onRangeChange?: Function }} props
@@ -23,8 +36,8 @@ export default function PlanningGrid({
   events = [],
   isLoading,
   isError,
-  onEventClick = () => {},
-  onDateClick = () => {},
+  onEventClick,
+  onDateClick,
   onEventDrop,
   onRangeChange,
 }) {
@@ -36,6 +49,14 @@ export default function PlanningGrid({
   const unite = ecranEtroit ? 'Jour' : 'Semaine';
 
   const getCalendarApi = () => calendarRef.current?.getApi();
+
+  // Rappels du parent (souvent des fonctions recréées à chaque rendu) lus dans une ref :
+  // FullCalendar reçoit des fonctions stables et ne se re-rend pas pour rien.
+  const rappels = useRef({});
+  useEffect(() => { rappels.current = { onEventClick, onDateClick, onEventDrop }; });
+  const surClicSeance = useCallback((info) => rappels.current.onEventClick?.(info), []);
+  const surClicCreneau = useCallback((info) => rappels.current.onDateClick?.(info), []);
+  const surDepot = useCallback((info) => rappels.current.onEventDrop?.(info), []);
 
   const handlePrev = () => { getCalendarApi()?.prev(); };
   const handleNext = () => { getCalendarApi()?.next(); };
@@ -179,7 +200,7 @@ export default function PlanningGrid({
 
       <FullCalendar
         ref={calendarRef}
-        plugins={[timeGridPlugin, interactionPlugin]}
+        plugins={PLUGINS}
         initialView={vuePlanning(typeof window === 'undefined' ? 1024 : window.innerWidth)}
         locale="fr"
         headerToolbar={false}
@@ -187,23 +208,19 @@ export default function PlanningGrid({
         slotMaxTime="16:30:00"
         slotDuration="00:15:00"
         slotLabelInterval="01:00:00"
-        slotLabelFormat={{ hour: '2-digit', minute: '2-digit', hour12: false }}
+        slotLabelFormat={FORMAT_HEURE}
         allDaySlot={false}
         weekends={true}
-        hiddenDays={[0]}
+        hiddenDays={JOURS_MASQUES}
         nowIndicator={true}
         height="auto"
-        businessHours={[
-          { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '09:00', endTime: '11:00' },
-          { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '11:15', endTime: '13:15' },
-          { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '14:15', endTime: '16:15' },
-        ]}
+        businessHours={HEURES_OUVREES}
         events={events}
-        eventContent={(eventInfo) => <SeanceCard eventInfo={eventInfo} />}
-        eventClick={onEventClick}
-        dateClick={onDateClick}
+        eventContent={rendreSeance}
+        eventClick={surClicSeance}
+        dateClick={surClicCreneau}
         editable={Boolean(onEventDrop)}
-        eventDrop={onEventDrop}
+        eventDrop={onEventDrop ? surDepot : undefined}
         eventDurationEditable={false}
         snapDuration="00:15:00"
         datesSet={handleDatesSet}
