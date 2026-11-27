@@ -45,7 +45,7 @@ export default function TableauDeBord() {
               <h2 className="font-semibold tracking-tight">Contrats arrivant à échéance</h2>
               <p className="text-sm text-muted-foreground">Dans les 30 prochains jours, hors contrats déjà renouvelés.</p>
             </div>
-            <Link to="../contrats" className="text-sm font-medium text-module hover:underline">Tous les contrats</Link>
+            <Link to="../contrats" className="inline-flex min-h-6 items-center text-sm font-medium text-primary underline-offset-4 hover:underline">Tous les contrats</Link>
           </div>
           {d?.contrats_a_echeance?.length === 0 && <p className="py-6 text-center text-sm text-muted-foreground">Aucune échéance proche.</p>}
           <ul className="divide-y divide-border/70">

@@ -13,7 +13,7 @@ export default function AvatarInitiales({ nom, photo, taille = 'md', className }
   if (photo) return <img src={photo} alt="" className={cn('shrink-0 rounded-full object-cover', dimension, className)} />;
   return (
     <span aria-hidden className={cn('flex shrink-0 items-center justify-center rounded-full font-semibold', dimension, className)}
-      style={{ backgroundColor: `hsl(${h} 70% 94%)`, color: `hsl(${h} 55% 32%)` }}>
+      style={{ backgroundColor: `hsl(${h} 70% 94%)`, color: `hsl(${h} 55% 27%)` }}>
       {initiales(nom)}
     </span>
   );

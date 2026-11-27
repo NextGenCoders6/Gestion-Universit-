@@ -36,21 +36,21 @@ export default function SeanceCard({ eventInfo }) {
     >
       {/* Ligne 1 : badge type + horaire */}
       <div className="flex items-center gap-1.5 text-[10px] leading-none font-semibold mb-1 shrink-0">
-        <span className={`px-1 py-0.5 rounded-sm uppercase tracking-wide ${typeStyle.bg} ${typeStyle.text}`}>
+        <span className={`px-1 py-0.5 rounded-sm ring-1 ring-inset ring-current/25 bg-card/80 ${typeStyle.text}`}>
           {type_seance}
         </span>
-        <span className="text-muted-foreground font-medium">
+        <span className="text-foreground/80 font-medium">
           {formatHeure(heure_debut)} → {formatHeure(heure_fin)}
         </span>
       </div>
 
       {/* Ligne 2 : module */}
-      <h4 className={`text-xs font-medium truncate leading-snug ${typeStyle.text}`}>
+      <p className={`text-xs font-semibold truncate leading-snug ${typeStyle.text}`}>
         {ec_libelle || 'Sans EC'}
-      </h4>
+      </p>
 
       {/* Ligne 3 : enseignant */}
-      <p className="text-[11px] text-muted-foreground truncate leading-normal">
+      <p className="text-[11px] text-foreground/75 truncate leading-normal">
         {enseignant_nom || 'Enseignant non assigné'} · {classe_libelle}
       </p>
 
@@ -67,7 +67,7 @@ export default function SeanceCard({ eventInfo }) {
             </span>
           )}
           {event.extendedProps.is_mutualise && (
-            <span className="inline-flex items-center px-1 py-0.5 rounded-sm text-[10px] font-medium border border-border text-foreground/80 bg-white/70">
+            <span className="inline-flex items-center px-1 py-0.5 rounded-sm text-[10px] font-medium border border-border text-foreground bg-card/80">
               Mutualisée
             </span>
           )}

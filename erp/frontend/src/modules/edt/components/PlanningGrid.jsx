@@ -47,7 +47,10 @@ export default function PlanningGrid({
     if (api && api.view.type !== vue) api.changeView(vue);
   }, [vue]);
 
-  const handleDatesSet = useCallback((arg) => {
+  // FullCalendar appelle datesSet pendant son propre rendu : mettre à jour l'état React tout de
+  // suite déclenche l'avertissement « flushSync was called from inside a lifecycle method ».
+  // On reporte donc la mise à jour après le rendu en cours.
+  const majPeriode = useCallback((arg) => {
     setCurrentViewRange(prev => {
       if (prev.start?.getTime() === arg.start.getTime() && prev.end?.getTime() === arg.end.getTime()) {
         return prev;
@@ -75,6 +78,9 @@ export default function PlanningGrid({
       : `${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(start)} – ${fmtFull.format(end)}`;
     setViewTitle(title.charAt(0).toUpperCase() + title.slice(1));
   }, [onRangeChange]);
+  const handleDatesSet = useCallback((arg) => {
+    queueMicrotask(() => majPeriode(arg));
+  }, [majPeriode]);
 
   // Séances de la période affichée.
   const seancesPeriode = useMemo(() => {
@@ -99,7 +105,7 @@ export default function PlanningGrid({
       <div className="w-full h-96 bg-muted/40 animate-pulse rounded-lg border border-border/60 flex items-center justify-center"
         role="status" aria-label="Chargement du planning">
         <span className="text-sm text-muted-foreground font-medium">
-          Chargement de l'emploi du temps...
+          Chargement de l’emploi du temps…
         </span>
       </div>
     );
@@ -109,7 +115,7 @@ export default function PlanningGrid({
     return (
       <div className="w-full h-96 flex flex-col items-center justify-center gap-3 border border-destructive/20 bg-destructive/5 rounded-lg p-6 text-center">
         <AlertCircle className="w-10 h-10 text-destructive" aria-hidden="true" />
-        <h3 className="font-semibold text-lg text-foreground">Impossible de charger le planning</h3>
+        <p className="font-semibold text-lg text-foreground">Impossible de charger le planning</p>
         <p className="text-sm text-muted-foreground max-w-sm">
           Une erreur est survenue. Veuillez rafraîchir la page ou réessayer plus tard.
         </p>
@@ -130,7 +136,7 @@ export default function PlanningGrid({
           </Button>
           <Button variant="outline" onClick={handleToday} className="h-9 px-4 text-sm font-medium gap-2">
             <CalendarDays className="h-4 w-4" />
-            Aujourd'hui
+            Aujourd’hui
           </Button>
           <Button variant="outline" size="icon" onClick={handleNext} aria-label={`${unite} suivant${unite === 'Semaine' ? 'e' : ''}`} className="h-9 w-9">
             <ChevronRight className="h-4 w-4" />
@@ -143,9 +149,9 @@ export default function PlanningGrid({
         </h2>
 
         {/* Badge Total heures */}
-        <div className="flex items-center gap-1.5 bg-primary/10 text-primary border border-primary/20 px-3 py-1.5 rounded-lg text-sm font-semibold">
+        <div className="flex items-center gap-1.5 bg-accent text-accent-foreground border border-primary/20 px-3 py-1.5 rounded-lg text-sm font-semibold chiffres">
           <Clock className="h-4 w-4 shrink-0" />
-          <span>{totalHours}h de cours</span>
+          <span>{totalHours}&nbsp;h de cours</span>
         </div>
       </div>
 
@@ -168,7 +174,7 @@ export default function PlanningGrid({
         /* Creneaux hors cours (pause & hors horaires) */
         .fc-theme-custom .fc-non-business { background-color: hsl(var(--muted) / 0.45); }
         /* Slot de pause : on cible la ligne 13h15-14h15 via CSS d'heure */
-        .fc-theme-custom .fc-timegrid-slot[data-time="13:15:00"] .fc-timegrid-slot-label { color: hsl(var(--amber-600, 217 91% 60%) / 0.8); }
+        .fc-theme-custom .fc-timegrid-slot[data-time="13:15:00"] .fc-timegrid-slot-label { color: hsl(var(--warning)); }
       `}</style>
 
       <FullCalendar

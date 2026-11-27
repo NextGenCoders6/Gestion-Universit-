@@ -21,7 +21,7 @@ describe('PlanningGrid', () => {
     const fin = new Date(debut.getTime() + 2 * 3600 * 1000);
     render(<PlanningGrid events={[{ id: '1', title: 'Algo', start: debut.toISOString(), end: fin.toISOString() }]}
       isLoading={false} isError={false} />);
-    expect(await screen.findByText(/2h de cours/)).toBeInTheDocument();
+    expect(await screen.findByText(/2\sh de cours/)).toBeInTheDocument();
     expect(screen.queryByText('Aucune séance sur cette période.')).toBeNull();
   });
 

@@ -44,6 +44,6 @@ describe('styleModule', () => {
   });
 
   it('toile sauge de Mon espace', () => {
-    expect(CANVAS_MON_ESPACE).toBe('105 12% 93%');
+    expect(CANVAS_MON_ESPACE).toBe('var(--canvas-sauge)');
   });
 });

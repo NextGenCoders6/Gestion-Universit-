@@ -36,7 +36,7 @@ export function teinte(hsl, part = 0.1) {
 }
 
 /** Variables du premier bloc `selecteur { … }` d'une feuille de style (`:root` par défaut,
- *  `.dark` pour le mode sombre) : { '--warning': '35 92% 32%', … }. */
+ *  `.dark` pour le mode sombre) : { '--warning': '35 92% 29%', … }. */
 export function variablesRacine(css, selecteur = ':root') {
   const echappe = selecteur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const bloc = css.match(new RegExp(`${echappe}\\s*{([^}]*)}`))?.[1] ?? '';

@@ -136,5 +136,7 @@ export function styleModule(module) {
 /** Couleur d'accent de « Mon espace » : le vert UCCB. */
 export const COULEUR_MON_ESPACE = '147.6 83.4% 30%';
 
-/** Toile vert sauge très clair de « Mon espace » ; les autres modules gardent la toile commune. */
-export const CANVAS_MON_ESPACE = '105 12% 93%';
+/** Toile vert sauge très clair de « Mon espace » ; les autres modules gardent la toile commune.
+ *  Passe par le jeton --canvas-sauge pour suivre le mode sombre (une valeur en dur, posée en
+ *  style sur le conteneur, masquait la toile sombre de .dark). */
+export const CANVAS_MON_ESPACE = 'var(--canvas-sauge)';
