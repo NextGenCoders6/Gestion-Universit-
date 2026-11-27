@@ -29,25 +29,26 @@ function ModuleSidebar({ module, onNavigate }) {
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-module/25 to-transparent" />
       <BandeTricolore surFonce className="absolute inset-x-0 top-0 z-10 h-1" />
 
-      <div className="relative flex h-16 items-center gap-3 px-5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
-          <img src={pictogrammeUccb} alt="" className="size-full" />
+      {/* Une seule ligne d'en-tête : le pictogramme UCCB porte la marque, l'icône du module
+          en pastille sur son coin dit où l'on est ; le nom du module passe devant « UCCB · ERP ». */}
+      <div className="relative flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+        <span className="relative shrink-0">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-white p-1 shadow-sm">
+            <img src={pictogrammeUccb} alt="" className="size-full" />
+          </span>
+          {IconeModule && (
+            <span aria-hidden className="absolute -bottom-1.5 -right-1.5 flex size-5 items-center justify-center rounded-md bg-module text-white ring-2 ring-sidebar">
+              <IconeModule className="size-3" />
+            </span>
+          )}
         </span>
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-[15px] font-bold tracking-tight">
-            UCCB <span className="font-normal text-sidebar-muted">· ERP</span>
+          <p className="truncate text-[15px] font-semibold tracking-tight">{module.libelle}</p>
+          <p className="truncate text-xs text-sidebar-muted">
+            <span className="font-semibold">UCCB</span> <span>· ERP</span>
           </p>
           <span className="sr-only">Université Catholique du Congo-Brazzaville</span>
         </div>
-      </div>
-
-      <div className="relative mx-4 mb-2 flex items-center gap-3 rounded-xl bg-white/[0.06] p-3 ring-1 ring-white/10">
-        {IconeModule && (
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-module text-white shadow-md shadow-black/20">
-            <IconeModule className="size-5" />
-          </span>
-        )}
-        <p className="min-w-0 truncate text-sm font-semibold">{module.libelle}</p>
       </div>
 
       <nav className="relative flex-1 space-y-0.5 overflow-y-auto px-3 py-3">

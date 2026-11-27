@@ -56,11 +56,14 @@ describe('Cadre des modules', () => {
     expect(within(compte).getByText('Chef de département · Informatique')).toBeInTheDocument();
   });
 
-  it('carte du module dans la barre latérale sans l’étiquette « Module » en majuscules', () => {
+  it('barre latérale : un seul en-tête, le module devant « UCCB · ERP », sans carte séparée', () => {
     rendre();
     const aside = document.querySelector('aside');
-    expect(within(aside).getByText('Module test')).toBeInTheDocument();
+    const nom = within(aside).getByText('Module test');
+    expect(nom).toHaveClass('font-semibold');
+    expect(nom.parentElement).toHaveTextContent(/^Module testUCCB · ERP/);
     expect(within(aside).queryByText('Module')).toBeNull();
+    expect(aside.querySelector('.ring-white\\/10')).toBeNull();
   });
 
   it('une seule déconnexion, dans le menu du compte', async () => {
