@@ -18,6 +18,18 @@ describe('Finance — tableau de bord', () => {
   beforeEach(() => {
     vi.resetAllMocks();
     api.tableauDeBord.mockResolvedValue(DONNEES);
+    api.listerFrais.mockResolvedValue({ count: 1, results: [
+      { id: 7, nom_complet: 'MABIALA Grâce', matricule: 'E-001', classe_libelle: 'L2 Droit', montant_en_retard: 185000 },
+    ] });
+  });
+
+  it('liste les dossiers en retard, chacun menant à son dossier', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={client}><MemoryRouter><TableauDeBord /></MemoryRouter></QueryClientProvider>);
+    const lien = await screen.findByRole('link', { name: /MABIALA Grâce/ });
+    expect(lien).toHaveAttribute('href', '/frais/7');
+    expect(api.listerFrais).toHaveBeenCalledWith({ retard: 'true', page: 1 });
+    expect(screen.getByRole('link', { name: /Voir les 2 dossiers en retard/ })).toHaveAttribute('href', '/frais?retard=true');
   });
 
   it('les alertes occupent toute la largeur, une par ligne', async () => {

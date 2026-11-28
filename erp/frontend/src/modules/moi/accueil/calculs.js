@@ -14,6 +14,21 @@ export function debutFin(seance) {
     : { debut: enDate(seance.date_seance, seance.heure_debut), fin: enDate(seance.date_seance, seance.heure_fin) };
 }
 
+const memeJour = (a, b) => a.toDateString() === b.toDateString();
+
+/** Échéance d'un cours par rapport à maintenant : « En cours », « Dans 25 min », « Aujourd’hui »,
+ *  « Demain », sinon le jour en toutes lettres (« Lundi 30 novembre »). */
+export function echeance(debut, fin, maintenant) {
+  if (debut <= maintenant && maintenant < fin) return 'En cours';
+  const minutes = Math.round((debut - maintenant) / 60000);
+  if (minutes < 60) return `Dans ${Math.max(1, minutes)} min`;
+  if (memeJour(debut, maintenant)) return 'Aujourd’hui';
+  const demain = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + 1);
+  if (memeJour(debut, demain)) return 'Demain';
+  const texte = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }).format(debut);
+  return texte.charAt(0).toUpperCase() + texte.slice(1);
+}
+
 /** Total des heures de cours, arrondi à la demi-heure. */
 export function heuresSeances(seances) {
   const minutes = (seances ?? []).reduce((total, s) => {

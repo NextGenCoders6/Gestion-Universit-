@@ -59,7 +59,8 @@ describe('Lanceur', () => {
     connecter(modulesFinanceRh);
     rendre();
     expect(await screen.findByText('26,9')).toHaveClass('text-warning');
-    expect(screen.getByText('24 dossiers en retard')).toHaveClass('text-warning');
+    const finance = screen.getByRole('link', { name: /^Finance/ });
+    expect(within(finance).getByText('24 dossiers en retard')).toHaveClass('text-warning');
     expect(screen.getByText('0')).not.toHaveClass('text-warning');
   });
 
@@ -124,7 +125,7 @@ describe('Lanceur', () => {
     connecter(modulesFinanceRh);
     rendre();
     const grille = screen.getByRole('link', { name: /Finance/ }).parentElement;
-    expect(grille.className).toContain('minmax(10rem,1fr)');
+    expect(grille.className).toContain('minmax(14rem,1fr)');
   });
 
   it('tuile Mon espace pour un enseignant chef de département', () => {
@@ -134,12 +135,29 @@ describe('Lanceur', () => {
     expect(screen.getByRole('link', { name: /Emploi du temps/ })).toHaveAttribute('href', '/edt');
   });
 
-  it('plus de bandeau ni de descriptions', () => {
+  it('salutation au nom, sans bandeau ni descriptions de modules', () => {
     connecter(modulesFinanceRh);
     rendre();
+    expect(screen.getByRole('heading', { level: 1, name: /(Bonjour|Bonsoir), NGOMA Paul/ })).toBeInTheDocument();
     expect(screen.queryByText(/Frais de scolarité, paie et journal/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: /Bonjour|Bonsoir/ })).not.toBeInTheDocument();
     expect(screen.queryByText(/Choisissez un module/)).not.toBeInTheDocument();
+  });
+
+  it('« À traiter » reprend les tuiles en alerte et mène au module', async () => {
+    connecter(modulesFinanceRh);
+    rendre();
+    const section = (await screen.findByRole('heading', { name: 'À traiter' })).closest('section');
+    const lien = within(section).getByRole('link', { name: /24 dossiers en retard/ });
+    expect(lien).toHaveAttribute('href', '/finance');
+    expect(within(section).queryByText('Aucune vacation à confirmer')).not.toBeInTheDocument();
+  });
+
+  it('sans alerte, pas de section « À traiter »', async () => {
+    lireLanceur.mockResolvedValue([RH]);
+    connecter(modulesFinanceRh);
+    rendre();
+    expect(await screen.findByText('Aucune vacation à confirmer')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'À traiter' })).not.toBeInTheDocument();
   });
 
   it('affiche un état vide sans module', () => {

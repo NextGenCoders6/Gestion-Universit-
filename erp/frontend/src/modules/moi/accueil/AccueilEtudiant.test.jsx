@@ -52,7 +52,7 @@ describe('Accueil étudiant', () => {
     expect(screen.getAllByText('FCFA')).toHaveLength(2);
     expect(screen.getByText('avant le 05/01/2027')).toBeInTheDocument();
     expect((await screen.findAllByText('ALGO1 — Algorithmique 1')).length).toBe(2);
-    expect(screen.getAllByText('MBEMBA Christelle').length).toBe(3);   // 2 cours + la carte enseignant
+    expect(screen.getAllByText('MBEMBA Christelle').length).toBe(4);   // carte « Prochain cours », 2 cours, la carte enseignant
     expect(screen.getByText('Docteur · ALGO1, ARCHI1')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Prochains cours/ })).toHaveAttribute('href', '/moi/planning');
     expect(screen.getByRole('link', { name: /Mes enseignants/ })).toHaveAttribute('href', '/moi/enseignants');
@@ -85,6 +85,20 @@ describe('Accueil étudiant', () => {
     expect(await screen.findByText('Pas encore de résultat délibéré.')).toBeInTheDocument();
     expect((await screen.findAllByText('Aucun dossier de frais.')).length).toBeGreaterThan(0);
     expect(screen.getByText('0 h')).toBeInTheDocument();
+  });
+
+  it('carte « Prochain cours » : le cours en cours, menant au planning', async () => {
+    rendre();
+    const carte = (await screen.findByText('En cours')).closest('a');
+    expect(carte).toHaveAttribute('href', '/moi/planning');
+    expect(carte).toHaveTextContent('Algorithmique 1');
+    expect(carte).toHaveTextContent('08:00 – 10:00');
+  });
+
+  it('frais : part payée en barre de progression', async () => {
+    api.mesFrais.mockResolvedValue([{ ...FRAIS[0], montant_du: 1600000, montant_paye: 400000 }]);
+    rendre();
+    expect(await screen.findByRole('img', { name: '25 % payés' })).toBeInTheDocument();
   });
 
   it('mensualité en retard', async () => {

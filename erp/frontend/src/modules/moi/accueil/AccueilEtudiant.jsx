@@ -1,11 +1,14 @@
-/** Accueil de l'étudiant : dernier résultat, cours de la semaine, frais, prochains cours et enseignants. */
+/** Accueil de l'étudiant : salutation et prochain cours, dernier résultat, cours de la semaine, frais,
+ *  prochains cours et enseignants. */
 import { useQuery } from '@tanstack/react-query';
 import { CalendarClock, CalendarDays, GraduationCap, Tag } from '@/components/ui/icons';
+import AvatarInitiales from '@/components/shared/AvatarInitiales';
 import Indicateur from '@/components/shared/Indicateur';
 import { bornesSemaine } from '@/lib/dates';
 import { dateFr } from '@/modules/finance/lib/format';
 import * as api from '../api';
 import { dernierResultat, dossierCourant, heuresSeances, prochainesSeances } from './calculs';
+import CarteProchainCours from './CarteProchainCours';
 import EnTeteAccueil from './EnTeteAccueil';
 import LigneSeance from './LigneSeance';
 import ListeCarte from './ListeCarte';
@@ -33,7 +36,16 @@ function indicateursFrais(frais) {
   if (frais.isError) return [{ valeur: '—', detail: INDISPONIBLE }, { valeur: '—', detail: INDISPONIBLE }];
   const d = dossierCourant(frais.data);
   if (!d) return [{ valeur: '—', detail: 'Aucun dossier de frais.' }, { valeur: '—', detail: 'Aucun dossier de frais.' }];
-  const reste = { valeur: montant(d.reste), detail: d.classe_libelle };
+  const part = d.montant_du > 0 ? Math.min(100, Math.round((d.montant_paye / d.montant_du) * 100)) : null;
+  const reste = {
+    valeur: montant(d.reste),
+    detail: part === null ? d.classe_libelle : `${part} % payés · ${d.classe_libelle}`,
+    enfants: part === null ? null : (
+      <div role="img" aria-label={`${part} % payés`} className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="h-1.5 rounded-full bg-primary" style={{ width: `${part}%` }} />
+      </div>
+    ),
+  };
   if (d.en_retard) return [reste, { valeur: montant(d.montant_en_retard), detail: 'Une mensualité en retard', ton: 'danger' }];
   const p = d.prochaine_echeance;
   return [reste, p
@@ -63,7 +75,10 @@ export default function AccueilEtudiant() {
 
   return (
     <div className="space-y-6">
-      <EnTeteAccueil />
+      <div className="grid items-center gap-4 lg:grid-cols-2">
+        <EnTeteAccueil />
+        <CarteProchainCours seance={prochains[0]} maintenant={maintenant} />
+      </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Indicateur libelle="Moyenne du dernier semestre" icone={GraduationCap} lien="/moi/notes" {...resultat} />
         <Indicateur libelle="Cours cette semaine" icone={CalendarDays} lien="/moi/planning" {...heures} />
@@ -81,11 +96,14 @@ export default function AccueilEtudiant() {
           erreur={enseignants.isError && INDISPONIBLE} vide={enseignants.data?.length === 0 && 'Aucun enseignant pour l’instant.'}>
           <ul className="divide-y divide-border">
             {(enseignants.data ?? []).map((e) => (
-              <li key={e.id} className="py-2.5">
-                <p className="font-medium text-foreground">{e.nom_complet}</p>
-                <p className="text-xs text-muted-foreground">
-                  {[e.grade, e.ecs.map((ec) => ec.code).join(', ')].filter(Boolean).join(' · ')}
-                </p>
+              <li key={e.id} className="flex items-center gap-3 py-2.5">
+                <AvatarInitiales nom={e.nom_complet} />
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-foreground">{e.nom_complet}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {[e.grade, e.ecs.map((ec) => ec.code).join(', ')].filter(Boolean).join(' · ')}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>

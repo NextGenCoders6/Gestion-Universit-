@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bilanEnseignements, debutFin, dernierResultat, dossierCourant, heuresSeances, prochainesSeances, regrouperMutualisees,
+  bilanEnseignements, debutFin, dernierResultat, dossierCourant, echeance, heuresSeances, prochainesSeances, regrouperMutualisees,
 } from './calculs';
 
 const s = (jour, debut, fin, extra = {}) => ({ id: `${jour}${debut}`, creneau_effectif: { jour, debut, fin }, ...extra });
@@ -98,5 +98,16 @@ describe('calculs de l’accueil', () => {
       { resultats_masques: false, semestres: [{ semestre: 'S2', deliberee: true, resultat: { moyenne: 11.5, decision: 'ADMIS' } }] },
     ] };
     expect(dernierResultat(notes)).toEqual({ masque: 'Réglez vos frais.' });
+  });
+});
+
+describe('echeance', () => {
+  const maintenant = new Date(2026, 10, 19, 9, 30);
+  it('dit si le cours est en cours, proche, aujourd’hui, demain ou plus tard', () => {
+    expect(echeance(new Date(2026, 10, 19, 8), new Date(2026, 10, 19, 10), maintenant)).toBe('En cours');
+    expect(echeance(new Date(2026, 10, 19, 9, 55), new Date(2026, 10, 19, 11), maintenant)).toBe('Dans 25 min');
+    expect(echeance(new Date(2026, 10, 19, 14), new Date(2026, 10, 19, 16), maintenant)).toBe('Aujourd’hui');
+    expect(echeance(new Date(2026, 10, 20, 8), new Date(2026, 10, 20, 10), maintenant)).toBe('Demain');
+    expect(echeance(new Date(2026, 10, 23, 8), new Date(2026, 10, 23, 10), maintenant)).toBe('Lundi 23 novembre');
   });
 });

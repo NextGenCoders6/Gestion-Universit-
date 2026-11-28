@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, BarChart3, CalendarClock, ChevronRight, GraduationCap, Users } from '@/components/ui/icons';
+import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import { Anneau } from '@/components/shared/Graphiques';
 import EtatRequete from '@/components/shared/EtatRequete';
 import Indicateur from '@/components/shared/Indicateur';
@@ -76,6 +77,40 @@ function Contenu({ d }) {
             ]} />
         </section>
       </div>
+      {d.dossiers_en_retard > 0 && <Retards total={d.dossiers_en_retard} />}
     </div>
+  );
+}
+
+/** Les cinq premiers dossiers en retard ; chaque ligne ouvre le dossier, « Tout voir » la liste filtrée. */
+function Retards({ total }) {
+  const liste = useQuery({ queryKey: ['finance', 'frais', { retard: 'true', page: 1 }], queryFn: () => api.listerFrais({ retard: 'true', page: 1 }) });
+  const dossiers = (liste.data?.results ?? []).slice(0, 5);
+  return (
+    <section className="carte overflow-hidden">
+      <header className="flex items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
+        <h2 className="font-semibold tracking-tight">Mensualités en retard</h2>
+        <Link to="../frais?retard=true" aria-label={`Voir les ${pluriel(total, 'dossier')} en retard`}
+          className="text-sm font-medium text-primary underline-offset-4 hover:underline">Tout voir</Link>
+      </header>
+      {liste.isPending && <p className="px-5 py-4 text-sm text-muted-foreground">Chargement…</p>}
+      {liste.isError && <p role="alert" className="px-5 py-4 text-sm text-destructive">Liste indisponible pour le moment.</p>}
+      {dossiers.length > 0 && (
+        <ul className="divide-y divide-border/70">
+          {dossiers.map((x) => (
+            <li key={x.id}>
+              <Link to={`../frais/${x.id}`}
+                className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
+                <span className="min-w-0 flex-1"><CellulePersonne nom={x.nom_complet} secondaire={`${x.matricule} · ${x.classe_libelle}`} /></span>
+                <span className={`chiffres shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${classeTon('rouge')}`}>
+                  {fcfa(x.montant_en_retard)}
+                </span>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
