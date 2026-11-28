@@ -28,6 +28,7 @@ dist-ssr
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/audit-ui/resultats/
 
 # Playwright
 playwright-report

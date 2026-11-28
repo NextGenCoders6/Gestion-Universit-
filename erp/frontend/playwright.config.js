@@ -14,7 +14,11 @@ import path from 'node:path';
 process.env.E2E_DOSSIER ??= mkdtempSync(path.join(tmpdir(), 'erp-e2e-'));
 
 const BACKEND = path.resolve(import.meta.dirname, '../backend');
-const PYTHON = path.join(BACKEND, '.venv', 'bin', 'python');
+// Windows range l'interpréteur du venv dans Scripts\, les autres systèmes dans bin/.
+// Guillemets : le chemin du dépôt peut contenir des espaces.
+const PYTHON = `"${process.platform === 'win32'
+  ? path.join(BACKEND, '.venv', 'Scripts', 'python.exe')
+  : path.join(BACKEND, '.venv', 'bin', 'python')}"`;
 const ENV_DJANGO = {
   DB_ENGINE: 'sqlite',
   DB_SQLITE_PATH: path.join(process.env.E2E_DOSSIER, 'e2e.sqlite3'),
