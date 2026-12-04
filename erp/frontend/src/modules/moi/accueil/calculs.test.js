@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  bilanEnseignements, debutFin, dernierResultat, dossierCourant, echeance, heuresSeances, prochainesSeances, regrouperMutualisees,
+  alertesEtudiant, bilanEnseignements, bilanSemaine, creditsAnnee, debutFin, dernierResultat, dossierCourant, echeance, heuresSeances, prochainesSeances, regrouperMutualisees, seancesDeLaSemaine, semaineAffichee,
 } from './calculs';
 
 const s = (jour, debut, fin, extra = {}) => ({ id: `${jour}${debut}`, creneau_effectif: { jour, debut, fin }, ...extra });
@@ -39,7 +39,7 @@ describe('calculs de l’accueil', () => {
     expect(dernierResultat({ inscriptions: [{ resultats_masques: false, semestres: [
       { semestre: 'S1', deliberee: true, resultat: { moyenne: 6.98, decision: 'AJOURNÉ' } },
       { semestre: 'S2', deliberee: false, resultat: null }] }] }))
-      .toEqual({ semestre: 'S1', moyenne: 6.98, decision: 'AJOURNÉ' });
+      .toEqual({ semestre: 'S1', moyenne: 6.98, decision: 'AJOURNÉ', ues: [] });
     expect(dernierResultat({ inscriptions: [{ resultats_masques: false, semestres: [{ semestre: 'S1', deliberee: false }] }] }))
       .toBeNull();
   });
@@ -88,7 +88,7 @@ describe('calculs de l’accueil', () => {
       { resultats_masques: false, semestres: [{ semestre: 'S1', deliberee: false, resultat: null }] },
       { resultats_masques: false, semestres: [{ semestre: 'S2', deliberee: true, resultat: { moyenne: 11.5, decision: 'ADMIS' } }] },
     ] };
-    expect(dernierResultat(notes)).toEqual({ semestre: 'S2', moyenne: 11.5, decision: 'ADMIS' });
+    expect(dernierResultat(notes)).toEqual({ semestre: 'S2', moyenne: 11.5, decision: 'ADMIS', ues: [] });
   });
 
   it('s’arrête sur une inscription masquée avant de remonter plus loin', () => {
@@ -109,5 +109,45 @@ describe('echeance', () => {
     expect(echeance(new Date(2026, 10, 19, 14), new Date(2026, 10, 19, 16), maintenant)).toBe('Aujourd’hui');
     expect(echeance(new Date(2026, 10, 20, 8), new Date(2026, 10, 20, 10), maintenant)).toBe('Demain');
     expect(echeance(new Date(2026, 10, 23, 8), new Date(2026, 10, 23, 10), maintenant)).toBe('Lundi 23 novembre');
+  });
+
+  it('crédits de l’année : semestres délibérés de l’inscription la plus récente', () => {
+    const notes = { inscriptions: [{ resultats_masques: false, semestres: [
+      { semestre: 'S1', deliberee: true, resultat: { credits_obtenus: 24, credits_totaux: 30 } },
+      { semestre: 'S2', deliberee: true, resultat: { credits_obtenus: 30, credits_totaux: 30 } },
+      { semestre: 'S3', deliberee: false, resultat: null }] }] };
+    expect(creditsAnnee(notes)).toEqual({ obtenus: 54, totaux: 60, semestres: 2 });
+    expect(creditsAnnee({ inscriptions: [{ resultats_masques: true, semestres: notes.inscriptions[0].semestres }] })).toBeNull();
+    expect(creditsAnnee({ inscriptions: [] })).toBeNull();
+  });
+
+  it('semaine affichée : la suivante le week-end une fois les cours finis', () => {
+    const vendredi = s('2026-11-20', '14:00', '16:00');
+    const samedi = s('2026-11-21', '09:00', '11:00');
+    expect(semaineAffichee(new Date(2026, 10, 19, 10), [vendredi])).toEqual({ lundi: new Date(2026, 10, 16), prochaine: false });
+    expect(semaineAffichee(new Date(2026, 10, 21, 8), [samedi])).toEqual({ lundi: new Date(2026, 10, 16), prochaine: false });
+    expect(semaineAffichee(new Date(2026, 10, 21, 12), [samedi])).toEqual({ lundi: new Date(2026, 10, 23), prochaine: true });
+    expect(semaineAffichee(new Date(2026, 10, 22, 12), [])).toEqual({ lundi: new Date(2026, 10, 23), prochaine: true });
+    expect(seancesDeLaSemaine([vendredi, s('2026-11-23', '09:00', '11:00')], new Date(2026, 10, 16))).toEqual([vendredi]);
+  });
+
+  it('heures faites sur prévues', () => {
+    const seances = [s('2026-11-16', '09:00', '11:00'), s('2026-11-19', '09:00', '11:15')];
+    expect(bilanSemaine(seances, new Date(2026, 10, 18, 12))).toEqual({ faites: 2, prevues: 4.5 });
+  });
+
+  it('points à traiter : retard, résultats masqués, échéance sous 15 jours', () => {
+    const maintenant = new Date(2026, 10, 28, 10);
+    const echeance = (date_limite) => ({ en_retard: false, prochaine_echeance: { date_limite, montant: 150000, paye: 0 } });
+    expect(alertesEtudiant({ dossier: echeance('2027-01-05'), notes: null, maintenant })).toEqual([]);
+    const [proche] = alertesEtudiant({ dossier: echeance('2026-12-05'), notes: null, maintenant });
+    expect(proche).toMatchObject({ id: 'echeance', ton: 'warning', lien: '/moi/frais' });
+    expect(proche.texte).toMatch(/^Échéance de 150\s000 FCFA avant le 05\/12\/2026\.$/);
+    const alertes = alertesEtudiant({
+      dossier: { en_retard: true, montant_en_retard: 150000, prochaine_echeance: echeance('2026-12-05').prochaine_echeance },
+      notes: { inscriptions: [{ resultats_masques: true, message_resultats: 'Réglez vos frais.' }] },
+      maintenant,
+    });
+    expect(alertes.map((a) => a.id)).toEqual(['retard', 'masques']);
   });
 });

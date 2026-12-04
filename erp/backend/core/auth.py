@@ -41,7 +41,7 @@ def construire_moi(user, request=None):
         'username': user.username,
         'nom_complet': nom_complet(user),
         'prenom': personne.prenom if personne is not None else None,
-        # Libellé sous le nom dans la barre du haut (« Étudiante · L1 MIP »…), None sans profil connu.
+        # Libellé sous le nom dans la barre du haut (« Étudiante, L1 MIP »…), None sans profil connu.
         'profil': libelle_profil(user),
         'photo': photo,
         'personne_id': personne.pk if personne is not None else None,

@@ -1,5 +1,5 @@
-"""Libellé du profil, affiché sous le nom dans la barre du haut : « Étudiante · L1 MIP »,
-« Chef de département · Informatique », « Chauffeur »…
+"""Libellé du profil, affiché sous le nom dans la barre du haut : « Étudiante, L1 MIP »,
+« Chef de département, Informatique », « Chauffeur »…
 
 Registre de fonctions `(user) -> str | None`, chacune avec une priorité : la plus petite
 priorité qui répond l'emporte. Le socle enregistre chef, enseignant, employé et
@@ -35,7 +35,7 @@ def accorde(personne, masculin, feminin):
 def _chef(user):
     enseignant = getattr(personne_de(user), 'enseignant', None)
     departement = enseignant.departements_diriges.order_by('libelle').first() if enseignant else None
-    return f'Chef de département · {departement.libelle}' if departement else None
+    return f'Chef de département, {departement.libelle}' if departement else None
 
 
 def _enseignant(user):

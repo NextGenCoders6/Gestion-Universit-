@@ -1,4 +1,7 @@
-/** Recettes et dépenses des 12 derniers mois : barres SVG avec grille et axe des montants. */
+/** Recettes et dépenses des 12 derniers mois : barres SVG avec grille et axe des montants.
+ *  Sur téléphone, les 6 derniers mois seulement, dessinés plus étroits : 12 barres doubles
+ *  réduisaient les libellés à quelques pixels. */
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import { fcfa } from '../lib/format';
 
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -11,9 +14,11 @@ function arrondiHaut(v) {
 
 const court = (v) => (v >= 1e6 ? `${(v / 1e6).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M` : v >= 1e3 ? `${Math.round(v / 1e3)} k` : String(Math.round(v)));
 
-export default function GraphiqueTresorerie({ donnees = [] }) {
+export default function GraphiqueTresorerie({ donnees: toutes = [] }) {
+  const etroit = useEcranEtroit();
+  const donnees = etroit ? toutes.slice(-6) : toutes;
   const max = arrondiHaut(Math.max(0, ...donnees.flatMap((d) => [d.recettes, d.depenses])));
-  const L = 680; const H = 220; const G = 52; const B = 24;
+  const L = etroit ? 340 : 680; const H = etroit ? 230 : 220; const G = etroit ? 44 : 52; const B = 24;
   const largeurUtile = L - G;
   const pas = largeurUtile / Math.max(1, donnees.length);
   const barre = Math.max(5, Math.min(14, pas / 3.2));
@@ -26,13 +31,14 @@ export default function GraphiqueTresorerie({ donnees = [] }) {
       <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-sm bg-primary" /> Recettes</span>
         <span className="flex items-center gap-1.5"><span className="inline-block size-2.5 rounded-sm bg-module" /> Dépenses</span>
+        {etroit && <span>6 derniers mois</span>}
       </figcaption>
       {clairseme && (
         <p className="text-xs text-muted-foreground">
           Seuls {moisActifs} mois sur {donnees.length} ont des écritures : les autres barres sont à zéro.
         </p>
       )}
-      <svg viewBox={`0 0 ${L} ${H}`} className="h-64 w-full" role="img" aria-label="Recettes et dépenses des douze derniers mois">
+      <svg viewBox={`0 0 ${L} ${H}`} className="h-auto w-full sm:h-64" role="img" aria-label={`Recettes et dépenses des ${etroit ? 'six' : 'douze'} derniers mois`}>
         <defs>
           <linearGradient id="grad-recettes" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="hsl(var(--primary))" stopOpacity="1" />

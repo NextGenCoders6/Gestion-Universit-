@@ -22,7 +22,7 @@ export default function MenuUtilisateur() {
           type="button"
           className="flex items-center gap-3 rounded-lg px-3 py-2 text-right transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {/* Qui est connecté : le nom, et dessous le profil (« Étudiante · L1 MIP », « Chef de département · … »). */}
+          {/* Qui est connecté : le nom, et dessous le profil (« Étudiante, L1 MIP », « Chef de département, … »). */}
           <span className="hidden min-w-0 flex-col items-end leading-tight sm:flex">
             <span className="max-w-[16rem] truncate text-sm font-semibold text-foreground">{user?.nom_complet}</span>
             {user?.profil && <span className="max-w-[16rem] truncate text-xs text-muted-foreground">{user.profil}</span>}

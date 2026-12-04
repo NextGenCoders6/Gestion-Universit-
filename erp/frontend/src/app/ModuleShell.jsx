@@ -3,79 +3,128 @@
  * translucide avec fil d'Ariane, zone de contenu sur la toile, toasts et confirmations.
  * La couleur du module (modules.js → couleur) est posée dans --module : tuiles, accents.
  */
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Toaster } from '@/components/ui/toaster';
 import { ConfirmDialogHost } from '@/components/shared/ConfirmDialog';
-import { ChevronRight, LayoutGrid, Menu } from '@/components/ui/icons';
+import { ChevronDown, ChevronRight, Menu } from '@/components/ui/icons';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import pictogrammeUccb from '@/assets/marque/pictogramme-uccb.svg';
-import BandeTricolore from '@/components/shared/BandeTricolore';
 import useAuthStore, { niveauxModule } from '@/store/authStore';
 import { cn } from '@/lib/utils';
 import MenuUtilisateur from './MenuUtilisateur';
-import { espacePersonnelSeul, menuVisible, styleModule } from './modules';
+import { espacesAccessibles, menuVisible, moduleVu, SEUIL_NAVIGATION_DIRECTE, styleModule } from './modules';
+
+/** Une entrée de menu de la barre latérale. */
+function LienMenu({ to, item, onNavigate }) {
+  const Icone = item.icone;
+  return (
+    <NavLink
+      to={to}
+      onClick={onNavigate}
+      className={({ isActive }) => cn(
+        'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150',
+        isActive
+          ? 'bg-primary text-primary-foreground shadow-sm shadow-black/20'
+          : 'text-sidebar-muted hover:bg-white/[0.06] hover:text-white',
+      )}
+    >
+      {Icone && <Icone className="h-[18px] w-[18px] shrink-0 opacity-90" />}
+      <span className="truncate">{item.libelle}</span>
+    </NavLink>
+  );
+}
+
+/**
+ * Section d'un espace dans la barre latérale : son nom (pastille de sa couleur), puis ses entrées.
+ * Repliable seulement quand la personne a beaucoup d'espaces ; sinon tout reste déplié.
+ */
+const sectionsOuvertes = new Set();
+const etatMenu = { defilement: 0 };
+
+function SectionEspace({ espace, courant, repliable, onNavigate }) {
+  const [ouvert, setOuvertEtat] = useState(() => {
+    const v = courant || !repliable || sectionsOuvertes.has(espace.code);
+    if (v) sectionsOuvertes.add(espace.code);
+    return v;
+  });
+  const setOuvert = (maj) => setOuvertEtat((o) => {
+    const v = typeof maj === 'function' ? maj(o) : maj;
+    if (v) sectionsOuvertes.add(espace.code); else sectionsOuvertes.delete(espace.code);
+    return v;
+  });
+  const titre = (
+    <>
+      <span className="flex-1 truncate">{espace.libelle}</span>
+    </>
+  );
+  return (
+    <section aria-label={espace.libelle} className="space-y-0.5">
+      {repliable ? (
+        <button type="button" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)}
+          className={cn('flex w-full items-center gap-2 rounded-md px-3 pb-1.5 pt-1 text-left text-xs font-semibold transition-colors hover:text-white',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring', courant ? 'text-white' : 'text-sidebar-muted')}>
+          {titre}
+          <ChevronDown aria-hidden className={cn('size-4 shrink-0 transition-transform', ouvert && 'rotate-180')} />
+        </button>
+      ) : (
+        <h2 className={cn('flex items-center gap-2 px-3 pb-1.5 pt-1 text-xs font-semibold', courant ? 'text-white' : 'text-sidebar-muted')}>
+          {titre}
+        </h2>
+      )}
+      {ouvert && espace.items.map((item) => (
+        <LienMenu key={item.chemin} to={`${espace.chemin}/${item.chemin}`} item={item} onNavigate={onNavigate} />
+      ))}
+    </section>
+  );
+}
 
 function ModuleSidebar({ module, onNavigate }) {
   const niveaux = useAuthStore((state) => niveauxModule(state, module.code));
-  // « Tous les modules » ramènerait aussitôt ici : inutile sans autre module.
-  const seulEspace = useAuthStore((state) => espacePersonnelSeul(state.user));
-  const items = menuVisible(module, niveaux);
+  const user = useAuthStore((state) => state.user);
+  // Tous les espaces de la personne, à la suite : on passe de l'un à l'autre sans repasser par
+  // l'écran des modules. L'espace affiché est toujours présent (même hors de la liste des droits).
+  // Ordre fixe (celui du registre, Mon espace en tête) : la section de l'espace affiché reste à sa
+  // place quand on change d'espace, au lieu de remonter en haut du menu.
+  const accessibles = espacesAccessibles(user);
+  const courant = { ...module, items: menuVisible(module, niveaux) };
+  const espaces = accessibles.some((e) => e.code === module.code)
+    ? accessibles.map((e) => (e.code === module.code ? courant : e))
+    : [...accessibles, courant];
+  const plusieurs = espaces.length > 1;
+  const navRef = useRef(null);
+  useLayoutEffect(() => { if (navRef.current) navRef.current.scrollTop = etatMenu.defilement; }, []);
+  // Peu d'espaces : tout est déplié et l'écran des modules n'a plus lieu d'être.
+  const direct = espaces.length <= SEUIL_NAVIGATION_DIRECTE;
 
   return (
     <aside className="relative flex h-full w-[264px] select-none flex-col overflow-hidden bg-sidebar text-sidebar-foreground">
-      {/* Halo discret aux couleurs du module, en haut de la barre. */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-module/25 to-transparent" />
-      <BandeTricolore surFonce className="absolute inset-x-0 top-0 z-10 h-1" />
-
-      {/* Une seule ligne d'en-tête : le pictogramme UCCB, nu sur le vert, porte la marque ;
-          le nom du module passe devant « UCCB · ERP ». */}
-      <div className="relative flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+      {/* En-tête : la marque de l'université (sigle en gras, nom complet dessous, sur deux lignes).
+          Le nom du module n'y figure plus : il est déjà dans la barre du haut et sur le lien actif du menu. */}
+      <div className="relative flex min-h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5 py-3">
         <img src={pictogrammeUccb} alt="" className="size-10 shrink-0" />
         <div className="min-w-0 leading-tight">
-          <p className="truncate text-[15px] font-semibold tracking-tight">{module.libelle}</p>
-          <p className="truncate text-xs text-sidebar-muted">
-            <span className="font-semibold">UCCB</span> <span>· ERP</span>
+          <p className="text-[15px] font-semibold">UCCB</p>
+          {/* Coupure choisie entre « Catholique » et « du », plutôt qu'au trait d'union de Congo-Brazzaville. */}
+          <p className="text-[11px] leading-snug text-sidebar-muted">
+            <span className="block truncate">Université Catholique</span>{' '}
+            <span className="block truncate">du Congo-Brazzaville</span>
           </p>
-          <span className="sr-only">Université Catholique du Congo-Brazzaville</span>
         </div>
       </div>
 
-      <nav className="relative flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
-        {items.map((item) => {
-          const Icone = item.icone;
-          return (
-            <NavLink
-              key={item.chemin}
-              to={`${module.chemin}/${item.chemin}`}
-              onClick={onNavigate}
-              className={({ isActive }) => cn(
-                'group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150',
-                isActive
-                  ? 'bg-primary text-primary-foreground shadow-sm shadow-black/20 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-r-full before:bg-module'
-                  : 'text-sidebar-muted hover:bg-white/[0.06] hover:text-white',
-              )}
-            >
-              {Icone && <Icone className="h-[18px] w-[18px] shrink-0 opacity-90" />}
-              <span className="truncate">{item.libelle}</span>
-            </NavLink>
-          );
-        })}
+      <nav aria-label="Navigation" ref={navRef} onScroll={(e) => { etatMenu.defilement = e.currentTarget.scrollTop; }}
+        className={cn('defilement-discret defilement-sombre relative flex-1 overflow-y-auto px-3 py-3', plusieurs ? 'space-y-5' : 'space-y-0.5')}>
+        {plusieurs
+          ? espaces.map((e) => (
+            <SectionEspace key={e.code} espace={e} courant={e.code === module.code} repliable={!direct} onNavigate={onNavigate} />
+          ))
+          : espaces[0].items.map((item) => (
+            <LienMenu key={item.chemin} to={`${module.chemin}/${item.chemin}`} item={item} onNavigate={onNavigate} />
+          ))}
       </nav>
 
       {/* La déconnexion est dans le menu du compte (barre du haut), pas ici. */}
-      {!seulEspace && (
-        <div className="relative border-t border-white/10 p-3">
-          <Link
-            to="/"
-            onClick={onNavigate}
-            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-sidebar-muted transition-colors hover:bg-white/[0.06] hover:text-white"
-          >
-            <LayoutGrid className="h-[18px] w-[18px] shrink-0" />
-            <span>Tous les modules</span>
-          </Link>
-        </div>
-      )}
     </aside>
   );
 }
@@ -96,7 +145,6 @@ function Emplacement({ module }) {
   const { item, base, profonde } = emplacement(module, pathname);
   const nomModule = (
     <span className="flex min-w-0 items-center gap-2">
-      <span aria-hidden className="size-2 shrink-0 rounded-full bg-module" />
       <span className="truncate">{module.libelle}</span>
     </span>
   );
@@ -112,8 +160,11 @@ function Emplacement({ module }) {
   );
 }
 
-export default function ModuleShell({ module, children }) {
+export default function ModuleShell({ module: moduleRegistre, children }) {
   const [menuMobile, setMenuMobile] = useState(false);
+  // Libellé adapté au profil (chef de département : « Emplois du temps des classes »).
+  const niveaux = useAuthStore((state) => niveauxModule(state, moduleRegistre.code));
+  const module = moduleVu(moduleRegistre, niveaux);
   const annee = useAuthStore((state) => state.user?.annee_courante);
 
   return (
@@ -152,7 +203,7 @@ export default function ModuleShell({ module, children }) {
             <MenuUtilisateur />
           </div>
         </header>
-        <main className="flex-1 overflow-y-auto">
+        <main className="defilement-discret flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1440px] p-4 md:p-8">
             {children ?? <Outlet />}
           </div>

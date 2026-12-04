@@ -31,6 +31,9 @@ export const listerAnnees = () => fetchAllPages('/core/annees/');
 export const listerParcours = () => fetchAllPages('/core/parcours/');
 
 /** Télécharge un reçu PDF (le jeton passe par l'en-tête). */
+/** PDF en mémoire (aperçu d'un reçu avant téléchargement). */
+export const pdf = (chemin) => apiClient.get(chemin, { responseType: 'blob', timeout: 120_000 }).then((r) => r.data);
+
 export async function telecharger(chemin, nomFichier) {
   const r = await apiClient.get(chemin, { responseType: 'blob', timeout: 120_000 });
   const url = URL.createObjectURL(r.data);

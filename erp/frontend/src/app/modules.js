@@ -11,8 +11,10 @@
  *        `rapide` = proposé dans les accès rapides du launchpad.
  */
 import {
-  ArrowRightCircle, BarChart3, BookOpen, CalendarDays, Clock, FileSpreadsheet, FileText, GraduationCap, Layers, List, MapPin,
-  Pencil, School, SlidersHorizontal, Tag, UserCheck, Users,
+  AccountBalance, AccountBalanceWallet, AccountTree, AdminPanelSettings, Archive, AssignmentInd, BookOpen, CalendarDays, CoPresent,
+  Commute, Contacts, Contract, Dashboard, DirectionsBus, Diversity3, EditNote, EventAvailable, FolderOpen, Gavel, GraduationCap,
+  Grading, Groups, HistoryLog, Home, IdBadge, LocalShipping, MoneyRange, Paid, Payments, PersonPinCircle, ReceiptLong, Route,
+  School, Settings, SupervisorAccount, Tag, Upgrade, UserCircle, WorkHistory,
 } from '@/components/ui/icons';
 
 export const REGISTRE = [
@@ -23,11 +25,12 @@ export const REGISTRE = [
     icone: GraduationCap,
     chemin: '/scolarite',
     menu: [
-      { chemin: 'etudiants', libelle: 'Étudiants', icone: Users },
-      { chemin: 'saisie', libelle: 'Saisie des notes', icone: Pencil, niveaux: ['faculte'], rapide: true },
-      { chemin: 'deliberation', libelle: 'Délibérations', icone: FileSpreadsheet, niveaux: ['faculte'] },
-      { chemin: 'promotion', libelle: 'Promotion et orientation', icone: ArrowRightCircle, niveaux: ['faculte'] },
-      { chemin: 'vacations', libelle: 'Vacations', icone: Clock, niveaux: ['faculte'] },
+      { chemin: 'etudiants', libelle: 'Étudiants', icone: Groups },
+      { chemin: 'saisie', libelle: 'Saisie des notes', icone: EditNote, niveaux: ['faculte'], rapide: true },
+      { chemin: 'deliberation', libelle: 'Délibérations', icone: Gavel, niveaux: ['faculte'] },
+      { chemin: 'promotion', libelle: 'Promotion et orientation', icone: Upgrade, niveaux: ['faculte'] },
+      { chemin: 'vacations', libelle: 'Vacations', icone: WorkHistory, niveaux: ['faculte'] },
+      { chemin: 'archives', libelle: 'Archives', icone: Archive, niveaux: ['faculte'] },
     ],
   },
   {
@@ -37,75 +40,88 @@ export const REGISTRE = [
     icone: CalendarDays,
     chemin: '/edt',
     menu: [
-      { chemin: 'planning', libelle: 'Planning', icone: CalendarDays },
-      { chemin: 'seances', libelle: 'Séances', icone: List, rapide: true },
-      { chemin: 'enseignements', libelle: 'Enseignements', icone: BookOpen },
-      { chemin: 'referents', libelle: 'Référents de classes', icone: UserCheck, niveaux: ['responsable', 'perimetre', 'utilisateur'] },
+      // Libellés = titres des pages, dits par leur contenu : la grille des classes, le suivi (publication,
+      // conflits), la répartition des heures entre enseignants.
+      { chemin: 'planning', libelle: 'Planning des classes', icone: CalendarDays },
+      { chemin: 'seances', libelle: 'Suivi des séances', icone: EventAvailable, rapide: true },
+      { chemin: 'enseignements', libelle: 'Répartition des cours', icone: AssignmentInd },
+      { chemin: 'referents', libelle: 'Référents de classes', icone: SupervisorAccount, niveaux: ['responsable', 'perimetre', 'utilisateur'] },
     ],
   },
   {
     code: 'rh',
     couleur: '262 55% 48%',
     libelle: 'Ressources humaines',
-    icone: Users,
+    icone: IdBadge,
     chemin: '/rh',
     menu: [
-      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: BarChart3 },
-      { chemin: 'enseignants', libelle: 'Enseignants', icone: GraduationCap },
-      { chemin: 'personnel', libelle: 'Personnel', icone: Users },
-      { chemin: 'contrats', libelle: 'Contrats', icone: FileText },
-      { chemin: 'vacations', libelle: 'Vacations', icone: Clock, rapide: true },
+      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: Dashboard },
+      { chemin: 'enseignants', libelle: 'Enseignants', icone: CoPresent },
+      { chemin: 'personnel', libelle: 'Personnel', icone: IdBadge },
+      { chemin: 'contrats', libelle: 'Contrats', icone: Contract },
+      { chemin: 'vacations', libelle: 'Vacations', icone: WorkHistory, rapide: true },
     ],
   },
   {
     code: 'finance',
     couleur: '36 70% 32%',
     libelle: 'Finance',
-    icone: BarChart3,
+    icone: AccountBalance,
     chemin: '/finance',
     menu: [
-      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: BarChart3 },
-      { chemin: 'frais', libelle: 'Frais étudiants', icone: GraduationCap, rapide: true },
-      { chemin: 'paie-enseignants', libelle: 'Paie des enseignants', icone: BookOpen },
-      { chemin: 'paie-personnel', libelle: 'Paie du personnel', icone: Users },
-      { chemin: 'journal', libelle: 'Journal', icone: List },
-      { chemin: 'transports', libelle: 'Transports', icone: MapPin },
+      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: Dashboard },
+      { chemin: 'frais', libelle: 'Frais étudiants', icone: MoneyRange, rapide: true },
+      { chemin: 'paie-enseignants', libelle: 'Paie des enseignants', icone: Payments },
+      { chemin: 'paie-personnel', libelle: 'Paie du personnel', icone: AccountBalanceWallet },
+      { chemin: 'journal', libelle: 'Journal', icone: ReceiptLong },
+      { chemin: 'transports', libelle: 'Transports', icone: Commute },
     ],
   },
   {
     code: 'logistique',
     couleur: '16 70% 40%',
     libelle: 'Logistique',
-    icone: MapPin,
+    icone: LocalShipping,
     chemin: '/logistique',
     menu: [
-      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: BarChart3 },
-      { chemin: 'bus', libelle: 'Bus', icone: MapPin },
-      { chemin: 'trajets', libelle: 'Trajets', icone: List },
-      { chemin: 'affectations', libelle: 'Affectations', icone: UserCheck, rapide: true },
-      { chemin: 'couts', libelle: 'Coûts', icone: FileSpreadsheet },
+      { chemin: 'tableau-de-bord', libelle: 'Tableau de bord', icone: Dashboard },
+      { chemin: 'bus', libelle: 'Bus', icone: DirectionsBus },
+      { chemin: 'trajets', libelle: 'Trajets', icone: Route },
+      { chemin: 'affectations', libelle: 'Affectations', icone: PersonPinCircle, rapide: true },
+      { chemin: 'couts', libelle: 'Coûts', icone: Paid },
     ],
   },
   {
     code: 'parametres',
     couleur: '215 16% 42%',
     libelle: 'Paramètres',
-    icone: SlidersHorizontal,
+    icone: Settings,
     chemin: '/parametres',
     menu: [
-      { chemin: 'referentiel', libelle: 'Référentiel', icone: Layers },
-      { chemin: 'classes', libelle: 'Classes', icone: School },
+      { chemin: 'referentiel', libelle: 'Référentiel', icone: AccountTree },
+      { chemin: 'classes', libelle: 'Classes', icone: Diversity3 },
       { chemin: 'enseignement', libelle: 'Enseignements', icone: BookOpen },
-      { chemin: 'personnes', libelle: 'Personnes', icone: Users },
-      { chemin: 'utilisateurs', libelle: 'Utilisateurs et droits', icone: UserCheck, rapide: true },
+      { chemin: 'personnes', libelle: 'Personnes', icone: Contacts },
+      { chemin: 'utilisateurs', libelle: 'Utilisateurs et droits', icone: AdminPanelSettings, rapide: true },
       { chemin: 'tarifs', libelle: 'Tarifs', icone: Tag },
-      { chemin: 'etablissement', libelle: 'Établissement', icone: SlidersHorizontal },
-      { chemin: 'audit', libelle: 'Journal d’audit', icone: FileText },
+      { chemin: 'etablissement', libelle: 'Établissement', icone: School },
+      { chemin: 'audit', libelle: 'Journal d’audit', icone: HistoryLog },
     ],
   },
 ];
 
 export const moduleParCode = (code) => REGISTRE.find((m) => m.code === code);
+
+/** Un chef de département (niveau « perimetre » sans « responsable ») conçoit les emplois du temps
+ *  des classes de son département : le module porte ce nom pour lui plutôt que « Emploi du temps ». */
+export const LIBELLE_EDT_CHEF = 'Emplois du temps des classes';
+
+export function moduleVu(module, niveaux = []) {
+  if (module?.code === 'edt' && niveaux.includes('perimetre') && !niveaux.includes('responsable')) {
+    return { ...module, libelle: LIBELLE_EDT_CHEF };
+  }
+  return module;
+}
 
 /** Modules du registre auxquels l'utilisateur a droit, dans l'ordre du registre. */
 export function modulesVisibles(moi) {
@@ -140,3 +156,52 @@ export const COULEUR_MON_ESPACE = '147.6 83.4% 30%';
  *  Passe par le jeton --canvas-sauge pour suivre le mode sombre (une valeur en dur, posée en
  *  style sur le conteneur, masquait la toile sombre de .dark). */
 export const CANVAS_MON_ESPACE = 'var(--canvas-sauge)';
+
+// ── Mon espace et navigation entre espaces ─────────────────────────────
+
+/** Menus de « Mon espace » (les pages sont rattachées dans MoiShell). Libellés = titres des pages. */
+// « Mon emploi du temps » : se distingue du module « Emploi du temps » qu'un chef ou un référent voit juste dessous.
+export const MENU_MOI_ENSEIGNANT = [
+  { chemin: 'accueil', libelle: 'Vue d’ensemble', icone: Home },
+  { chemin: 'planning', libelle: 'Mon emploi du temps', icone: CalendarDays },
+  { chemin: 'enseignements', libelle: 'Cours et avancement', icone: BookOpen },
+  { chemin: 'documents', libelle: 'Supports de cours', icone: FolderOpen },
+];
+export const MENU_MOI_ETUDIANT = [
+  { chemin: 'accueil', libelle: 'Vue d’ensemble', icone: Home },
+  { chemin: 'planning', libelle: 'Emploi du temps', icone: CalendarDays },
+  { chemin: 'notes', libelle: 'Notes et résultats', icone: Grading },
+  { chemin: 'frais', libelle: 'Frais de scolarité', icone: MoneyRange },
+  { chemin: 'enseignants', libelle: 'Enseignants', icone: CoPresent },
+];
+
+/** Menu de « Mon espace » selon les rôles : enseignant d'abord (un enseignant-étudiant voit son métier). */
+export function menuMonEspace(roles = []) {
+  if (roles.includes('enseignant')) return MENU_MOI_ENSEIGNANT;
+  if (roles.includes('etudiant')) return MENU_MOI_ETUDIANT;
+  return [];
+}
+
+/** « Mon espace » vu comme un module (même layout, même barre latérale). */
+export function moduleMonEspace(roles = []) {
+  return { code: 'moi', libelle: 'Mon espace', chemin: '/moi', menu: menuMonEspace(roles), icone: UserCircle,
+    couleur: COULEUR_MON_ESPACE, canvas: CANVAS_MON_ESPACE };
+}
+
+/** Espaces de la personne, dans l'ordre de la barre latérale : « Mon espace » puis ses modules,
+ *  chacun avec les seules entrées de menu que ses droits lui ouvrent. */
+export function espacesAccessibles(moi) {
+  const roles = moi?.roles ?? [];
+  const niveaux = (code) => moi?.modules?.find((m) => m.code === code)?.niveaux ?? [];
+  const moiEspace = moduleMonEspace(roles);
+  return [
+    ...(moiEspace.menu.length ? [{ ...moiEspace, items: moiEspace.menu }] : []),
+    ...modulesVisibles(moi).map((m) => ({ ...moduleVu(m, niveaux(m.code)), items: menuVisible(m, niveaux(m.code)) })),
+  ];
+}
+
+/** Jusqu'à ce nombre d'espaces, pas d'écran des modules : on entre dans le premier, et la barre
+ *  latérale montre tous les menus à la suite (chef de département : Mon espace + Emploi du temps). */
+export const SEUIL_NAVIGATION_DIRECTE = 3;
+
+export const navigationDirecte = (moi) => espacesAccessibles(moi).length <= SEUIL_NAVIGATION_DIRECTE;

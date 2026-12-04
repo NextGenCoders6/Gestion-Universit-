@@ -105,7 +105,7 @@ function CampusCarousel() {
       <div className="absolute top-7 left-10 right-10 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img src={logoUccb} alt="Logo de l’Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
-          <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-white">UCCB · ERP</span>
+          <span className="text-[15px] font-semibold text-white">ERP UCCB</span>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ function CampusCarousel() {
       <div className="absolute left-10 right-10 bottom-9 flex flex-col gap-6 text-white">
         <div className="flex items-end gap-5">
           <span
-            className="chiffres leading-[0.8] font-extrabold tracking-tight"
+            className="chiffres leading-[0.8] font-semibold tracking-tight"
             style={{ fontSize: 'clamp(96px, 12vw, 168px)' }}
           >
             {today.dayNumber}
@@ -134,7 +134,7 @@ function CampusCarousel() {
             return (
               <div
                 key={d.toISOString()}
-                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border h-14 text-[13px] font-bold ${
+                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg border h-14 text-[13px] font-semibold ${
                   isToday
                     ? 'bg-uccb-vert border-uccb-vert text-white'
                     : 'border-white/35 bg-white/10 text-white/85'
@@ -162,7 +162,7 @@ function CampusCarousel() {
                 className="flex h-11 w-7 items-center justify-center"
               >
                 <span
-                  className={`block h-1 rounded-full transition-all duration-300 ${
+                  className={`block h-1 rounded-full transition-colors duration-150 ${
                     i === slideIdx ? 'w-7 bg-uccb-or' : 'w-3 bg-white/50'
                   }`}
                 />
@@ -240,7 +240,7 @@ export default function LoginPage() {
           <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-border lg:hidden">
             <div className="flex items-center gap-3">
               <img src={logoUccb} alt="Logo de l’Université Catholique du Congo-Brazzaville" className="h-11 w-11" />
-              <span className="text-[13px] font-bold tracking-[0.08em] uppercase text-foreground">UCCB · ERP</span>
+              <span className="text-[15px] font-semibold text-foreground">ERP UCCB</span>
             </div>
           </div>
 
@@ -251,7 +251,7 @@ export default function LoginPage() {
                   className="text-4xl font-semibold tracking-tight text-foreground"
                  
                 >
-                  Bonjour.
+                  Connexion
                 </h1>
                 <p className="text-[16.5px] leading-relaxed text-muted-foreground">
                   Identifiez-vous avec le compte fourni par l’université.
@@ -302,7 +302,7 @@ export default function LoginPage() {
                     <button
                       type="button"
                       onClick={() => setShowPassword((v) => !v)}
-                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-3 flex items-center gap-1.5 text-sm font-bold text-foreground underline underline-offset-4 hover:text-primary transition-colors"
+                      className="absolute right-1 top-1/2 -translate-y-1/2 h-10 px-3 flex items-center gap-1.5 text-sm font-medium text-foreground underline underline-offset-4 hover:text-primary transition-colors"
                       aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -323,7 +323,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full h-[52px] mt-1.5 rounded-lg bg-primary text-primary-foreground font-bold text-[17px] flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-60 disabled:pointer-events-none transition"
+                  className="w-full h-[52px] mt-1.5 rounded-lg bg-primary text-primary-foreground font-semibold text-base flex items-center justify-center gap-2 hover:brightness-95 disabled:opacity-60 disabled:pointer-events-none transition-[filter,opacity]"
                 >
                   {isPending ? (
                     <>

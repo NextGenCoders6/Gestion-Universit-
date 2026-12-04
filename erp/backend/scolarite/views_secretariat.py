@@ -152,7 +152,7 @@ class ClassesView(APIView):
 
     def get(self, request):
         classes = restreindre_par_faculte(
-            Classe.objects.select_related('annee', 'parcours', 'portail', 'filiere'), request.user)
+            Classe.objects.select_related('annee', 'parcours', 'portail__faculte', 'filiere__departement__faculte'), request.user)
         annee = entier(request, 'annee')
         if annee is not None:
             classes = classes.filter(annee_id=annee)
@@ -164,10 +164,12 @@ class ClassesView(APIView):
         resultat = []
         for c in classes:
             cle = ('p', c.portail_id) if c.portail_id else ('f', c.filiere_id)
+            faculte = c.faculte if (c.portail_id or c.filiere_id) else None
             resultat.append({
                 'id': c.pk, 'libelle': c.libelle, 'annee': c.annee_id, 'annee_libelle': c.annee.libelle,
                 'niveau': c.parcours.code, 'semestres': list(c.semestres), 'portail': c.portail_id,
                 'filiere': c.filiere_id, 'archivee': c.annee.statut == 'archivee',
+                'faculte_code': faculte.code if faculte else None, 'faculte_nom': faculte.nom if faculte else None,
                 'ecs': [{'id': ec.pk, 'code': ec.code, 'libelle': ec.libelle, 'semestre': ec.ue.semestre,
                          'credits': ec.credits} for ec in programme.get(cle, []) if ec.ue.semestre in c.semestres],
             })

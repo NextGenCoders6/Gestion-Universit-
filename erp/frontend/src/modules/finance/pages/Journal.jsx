@@ -6,7 +6,10 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Printer } from '@/components/ui/icons';
+import { Plus } from '@/components/ui/icons';
+import BoutonRecu from '@/components/shared/BoutonRecu';
+import { LigneMobile, ListeMobile } from '@/components/shared/ListeMobile';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import Champ from '@/components/shared/Champ';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
@@ -51,6 +54,7 @@ export default function Journal() {
   const client = useQueryClient();
   const { toast } = useToast();
   const responsable = useEstResponsableFinance();
+  const etroit = useEcranEtroit();
   const [filtre, setFiltre] = useState({ debut: '', fin: '', categorie: '', page: 1 });
   const [dialogue, setDialogue] = useState(null);
   // Recherche différée de 300 ms : une requête par pause dans la frappe, pas par touche.
@@ -59,11 +63,6 @@ export default function Journal() {
   const requete = Object.fromEntries(Object.entries({ ...filtre, q: rechercheDifferee }).filter(([, v]) => v));
   const liste = useQuery({ queryKey: ['finance', 'journal', requete], queryFn: () => api.listerOperations(requete), placeholderData: keepPreviousData });
   const changer = (c, v) => setFiltre((f) => ({ ...f, [c]: v, page: 1 }));
-  const recu = async (o) => {
-    try { await api.telecharger(`/finance/operations/${o.id}/recu.pdf`, `recu-${o.numero}.pdf`); } catch (e) {
-      toast({ title: 'Reçu indisponible', description: erreursServeur(e).global, variant: 'destructive' });
-    }
-  };
   const operations = liste.data?.results ?? [];
   const pages = Math.max(1, Math.ceil((liste.data?.count ?? 0) / 20));
   return (
@@ -71,28 +70,42 @@ export default function Journal() {
       <PageHeader titre="Journal des opérations" description="Chaque paiement y écrit sa ligne ; une erreur se corrige par une annulation, jamais par une suppression.">
         {responsable && <Button onClick={() => setDialogue('nouvelle')}><Plus /> Nouvelle opération</Button>}
       </PageHeader>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="col-span-2 space-y-1.5 lg:order-last lg:col-span-1"><Label htmlFor="q">Rechercher</Label><Input id="q" value={recherche} onChange={(e) => { setRecherche(e.target.value); setFiltre((x) => (x.page === 1 ? x : { ...x, page: 1 })); }} placeholder="Libellé ou numéro" /></div>
         <div className="space-y-1.5"><Label htmlFor="debut">Du</Label><Input id="debut" type="date" value={filtre.debut} onChange={(e) => changer('debut', e.target.value)} /></div>
         <div className="space-y-1.5"><Label htmlFor="fin">Au</Label><Input id="fin" type="date" value={filtre.fin} onChange={(e) => changer('fin', e.target.value)} /></div>
         <Selecteur id="categorie" label="Catégorie" vide="Toutes" valeur={filtre.categorie} onChange={(v) => changer('categorie', v)}
-          options={CATEGORIES.map(([valeur, libelle]) => ({ valeur, libelle }))} />
-        <div className="space-y-1.5"><Label htmlFor="q">Rechercher</Label><Input id="q" value={recherche} onChange={(e) => { setRecherche(e.target.value); setFiltre((x) => (x.page === 1 ? x : { ...x, page: 1 })); }} placeholder="Libellé ou numéro" /></div>
+          className="col-span-2 lg:col-span-1" options={CATEGORIES.map(([valeur, libelle]) => ({ valeur, libelle }))} />
       </div>
+      {etroit ? (
+        <ListeMobile vide="Aucune opération.">
+          {operations.map((o) => (
+            <LigneMobile key={o.id} annule={o.est_annulee} titre={o.libelle}
+              sousTitre={<><span className="font-mono">{o.numero}</span>, {dateFr(o.date)}</>}
+              montant={<span className={o.est_annulee ? '' : o.montant >= 0 ? 'text-primary' : 'text-destructive'}>{o.montant >= 0 ? '+' : '−'}{fcfa(Math.abs(o.montant))}</span>}
+              details={o.categorie_libelle}
+              actions={<>
+                {responsable && o.categorie === 'manuelle' && !o.est_annulee && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDialogue({ annuler: o })}>Annuler</Button>}
+                <BoutonRecu numero={o.numero} charger={() => api.pdf(`/finance/operations/${o.id}/recu.pdf`)} />
+              </>} />
+          ))}
+        </ListeMobile>
+      ) : (
       <div className="carte overflow-x-auto">
-        <table className="w-full min-w-[40rem] text-sm">
-          <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
+        <table className="w-full min-w-[48rem] text-sm">
+          <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground"><tr>
             <th className="px-3 py-2 text-left">N°</th><th className="px-3 py-2 text-left">Date</th><th className="px-3 py-2 text-left">Libellé</th><th className="px-3 py-2 text-right">Montant</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
             {operations.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune opération.</td></tr>}
             {operations.map((o) => (
               <tr key={o.id} className={`border-t border-border ${o.est_annulee ? 'text-muted-foreground line-through' : ''}`}>
-                <td className="px-3 py-1.5 font-mono text-xs">{o.numero}</td>
-                <td className="px-3 py-1.5">{dateFr(o.date)}</td>
+                <td className="whitespace-nowrap px-3 py-1.5 font-mono text-xs">{o.numero}</td>
+                <td className="chiffres whitespace-nowrap px-3 py-1.5">{dateFr(o.date)}</td>
                 <td className="px-3 py-1.5">{o.libelle}<div className="text-xs text-muted-foreground">{o.categorie_libelle}</div></td>
-                <td className={`px-3 py-1.5 text-right font-semibold ${o.montant >= 0 ? 'text-primary' : 'text-destructive'}`}>{o.montant >= 0 ? '+' : '−'}{fcfa(Math.abs(o.montant))}</td>
+                <td className={`chiffres whitespace-nowrap px-3 py-1.5 text-right font-semibold ${o.montant >= 0 ? 'text-primary' : 'text-destructive'}`}>{o.montant >= 0 ? '+' : '−'}{fcfa(Math.abs(o.montant))}</td>
                 <td className="px-2 py-1.5 text-right whitespace-nowrap">
-                  <Button size="sm" variant="ghost" onClick={() => recu(o)}><Printer /> Reçu</Button>
+                  <BoutonRecu numero={o.numero} charger={() => api.pdf(`/finance/operations/${o.id}/recu.pdf`)} />
                   {responsable && o.categorie === 'manuelle' && !o.est_annulee && <Button size="sm" variant="ghost" className="text-destructive" onClick={() => setDialogue({ annuler: o })}>Annuler</Button>}
                 </td>
               </tr>
@@ -100,8 +113,9 @@ export default function Journal() {
           </tbody>
         </table>
       </div>
+      )}
       {pages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm">
+        <div className="flex items-center justify-between gap-2 text-sm sm:justify-end">
           <Button variant="outline" size="sm" disabled={filtre.page <= 1} onClick={() => setFiltre((f) => ({ ...f, page: f.page - 1 }))}>Précédente</Button>
           <span>Page {filtre.page} / {pages}</span>
           <Button variant="outline" size="sm" disabled={filtre.page >= pages} onClick={() => setFiltre((f) => ({ ...f, page: f.page + 1 }))}>Suivante</Button>

@@ -22,7 +22,7 @@ export default function TableauDeBord() {
       <PageHeader titre="Tableau de bord" description="Effectifs sous contrat, échéances et vacations." />
       <EtatRequete requete={tableau} lignes={4}>{(d) => (
       <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Indicateur libelle="Enseignants actifs" valeur={d?.enseignants_actifs} icone={GraduationCap} lien="../enseignants?actif=true"
           detail={d && `${pluriel(d.enseignants_permanents, 'permanent')}, ${pluriel(d.enseignants_vacataires, 'vacataire')}, ${pluriel(d.chefs_departement, 'chef de département', 'chefs de département')}`} />
         <Indicateur libelle="Personnel actif" valeur={d?.personnel_actif} icone={Users} ton="info" lien="../personnel?actif=true"
@@ -53,7 +53,7 @@ export default function TableauDeBord() {
               const jours = joursRestants(c.date_fin);
               return (
                 <li key={c.id} className="flex items-center justify-between gap-3 py-3">
-                  <CellulePersonne nom={c.personne_nom} secondaire={`${c.type === 'permanent' ? 'Permanent' : 'Vacataire'} · fin le ${dateFr(c.date_fin)}`} />
+                  <CellulePersonne nom={c.personne_nom} secondaire={`${c.type === 'permanent' ? 'Permanent' : 'Vacataire'}, fin le ${dateFr(c.date_fin)}`} />
                   <Pastille ton={jours <= 7 ? 'rouge' : 'ambre'}>{jours <= 0 ? 'Aujourd’hui' : `J-${jours}`}</Pastille>
                 </li>
               );

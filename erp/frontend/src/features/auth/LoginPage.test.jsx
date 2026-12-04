@@ -22,7 +22,7 @@ describe('Connexion', () => {
 
   it('en-tête mobile séparé par un filet fin, mention de pied centrée', () => {
     rendre();
-    const marque = screen.getAllByText('UCCB · ERP').find((e) => e.closest('section[aria-label="Connexion"]'));
+    const marque = screen.getAllByText('ERP UCCB').find((e) => e.closest('section[aria-label="Connexion"]'));
     const entete = marque.closest('div[class*="lg:hidden"]');
     expect(entete).toHaveClass('border-b', 'border-border');
     expect(entete).not.toHaveClass('border-b-2');

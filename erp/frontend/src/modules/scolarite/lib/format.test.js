@@ -19,8 +19,10 @@ describe('optionsClasses', () => {
       { id: 2, libelle: 'L2 INFO — 2026-2027', annee_libelle: '2026-2027', archivee: false },
       { id: 1, libelle: 'L1 MIP — 2026-2027', annee_libelle: '2026-2027', archivee: false },
     ];
-    expect(optionsClasses(classes).map((o) => o.libelle)).toEqual([
-      'L1 MIP — 2026-2027', 'L2 INFO — 2026-2027', 'L1 BCG — 2027-2028', 'L1 MIP — 2025-2026',
+    const options = optionsClasses(classes, '2026-2027');
+    expect(options.map((o) => o.libelle)).toEqual(['L1 MIP', 'L2 INFO', 'L1 BCG', 'L1 MIP']);
+    expect(options.map((o) => o.groupe)).toEqual([
+      'Année 2026-2027 (en cours)', 'Année 2026-2027 (en cours)', 'Année 2027-2028', 'Année 2025-2026 (archivée)',
     ]);
   });
 });

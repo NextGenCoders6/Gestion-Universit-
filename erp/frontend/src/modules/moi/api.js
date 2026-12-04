@@ -27,12 +27,6 @@ export const monPlanningEtudiant = (params = {}) => apiClient.get('/scolarite/mo
 export const mesEnseignants = () => apiClient.get('/scolarite/moi/enseignants/').then(donnees);
 export const mesFrais = () => apiClient.get('/scolarite/moi/frais/').then(donnees);
 
-export async function telechargerRecu(paiement) {
-  const r = await apiClient.get(`/scolarite/moi/frais/paiements/${paiement.id}/recu.pdf`, { responseType: 'blob', timeout: 120_000 });
-  const url = URL.createObjectURL(r.data);
-  const lien = document.createElement('a');
-  lien.href = url;
-  lien.download = `recu-${paiement.numero}.pdf`;
-  lien.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+/** Reçu d'un paiement (PDF en mémoire), montré en aperçu avant téléchargement. */
+export const recuPdf = (paiement) => apiClient.get(`/scolarite/moi/frais/paiements/${paiement.id}/recu.pdf`, { responseType: 'blob', timeout: 120_000 })
+  .then((r) => r.data);

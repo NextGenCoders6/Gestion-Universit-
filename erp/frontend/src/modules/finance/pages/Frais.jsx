@@ -13,6 +13,7 @@ import { CellulePersonne } from '@/components/shared/AvatarInitiales';
 import { pluriel } from '@/lib/texte';
 import { useValeurDifferee } from '@/hooks/useValeurDifferee';
 import ChampRecherche from '@/components/shared/ChampRecherche';
+import { classeCourte } from '@/lib/classe';
 
 export default function Frais() {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ export default function Frais() {
   const numero = Number(v('page') || 1);
   const pages = Math.max(1, Math.ceil((liste.data?.count ?? 0) / 20));
   const colonnes = [
-    { key: 'nom_complet', label: 'Étudiant', render: (d) => <CellulePersonne nom={d.nom_complet} secondaire={`${d.matricule} · ${d.classe_libelle}`} /> },
+    { key: 'nom_complet', label: 'Étudiant', render: (d) => <CellulePersonne nom={d.nom_complet} secondaire={`${d.matricule}, ${classeCourte(d.classe_libelle)}`} /> },
     { key: 'montant', label: 'Payé / dû', render: (d) => <>{fcfa(d.montant_paye)}<div className="text-xs text-muted-foreground">sur {fcfa(d.montant_du)}</div></> },
     { key: 'statut', label: 'Statut', render: (d) => (d.sans_tarif ? <BadgeStatut libelle="Sans tarif" alerte /> : <BadgeStatut libelle={STATUTS_FRAIS[d.statut]} ok={d.statut === 'paye'} />) },
     { key: 'echeance', label: 'Mensualités', render: (d) => (d.en_retard
@@ -47,7 +48,7 @@ export default function Frais() {
   return (
     <div className="space-y-4">
       <PageHeader titre="Frais étudiants" description={`${pluriel(liste.data?.count ?? 0, 'dossier')}.`} />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 max-sm:[&>[role=search]]:col-span-2">
         <ChampRecherche id="recherche" className="sm:col-span-2" placeholder="Nom, prénom ou matricule" valeur={recherche}
           onChange={setRecherche} onValider={() => choisir({ q: recherche.trim(), page: '' })} />
         <Selecteur id="statut" label="Statut" vide="Tous" valeur={v('statut')} onChange={(x) => choisir({ statut: x, page: '' })}

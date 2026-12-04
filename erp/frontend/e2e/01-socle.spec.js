@@ -11,10 +11,8 @@ async function connecter(page, identifiant) {
 
 test('le responsable Paramètres crée une faculté', async ({ page }) => {
   await connecter(page, 'parametres');
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
-  const tuiles = page.getByRole('main').getByRole('link');
-  await expect(tuiles).toHaveCount(1);
-  await tuiles.filter({ hasText: 'Paramètres' }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
+  await expect(page).toHaveURL(/\/parametres/);   // un seul module : on y entre directement
 
   await page.getByRole('link', { name: 'Référentiel' }).click();
   await page.getByRole('tab', { name: 'Facultés' }).click();
@@ -29,15 +27,15 @@ test('le responsable Paramètres crée une faculté', async ({ page }) => {
 
 test('un responsable RH ne peut pas ouvrir Paramètres', async ({ page }) => {
   await connecter(page, 'rh_responsable');
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
   await page.goto('/parametres/referentiel');
   await expect(page.getByText('Accès non autorisé')).toBeVisible();
   await expect(page).toHaveURL(/\/parametres\/referentiel$/);
 });
 
-test('un employé sans droit voit un lanceur vide', async ({ page }) => {
+test('un employé sans droit voit « Aucun module attribué »', async ({ page }) => {
   await connecter(page, 'employe');
-  await expect(page.getByText(/Aucun module ne vous est attribué/)).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Aucun module attribué' })).toBeVisible();
 });
 
 test('un compte suspendu en cours de session est renvoyé au login avec le motif', async ({ browser }) => {
@@ -45,11 +43,11 @@ test('un compte suspendu en cours de session est renvoyé au login avec le motif
   const victime = await (await browser.newContext()).newPage();
 
   await connecter(victime, 'edt_utilisateur');
-  await expect(victime.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await victime.waitForURL((u) => !u.pathname.startsWith('/login'));
 
   // Le compte edt_utilisateur (inutilisé par les autres parcours) n'a pas de fiche personne : on en lie une, puis on la suspend.
   await connecter(admin, 'parametres');
-  await expect(admin.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await admin.waitForURL((u) => !u.pathname.startsWith('/login'));
   await admin.goto('/parametres/personnes');
   await admin.getByRole('button', { name: /Nouvelle personne/ }).click();
   let dialog = admin.getByRole('dialog');

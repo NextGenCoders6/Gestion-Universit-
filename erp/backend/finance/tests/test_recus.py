@@ -39,3 +39,20 @@ class RecusTests(TestCase):
         self.assertTrue(recus.recu_paiement_paie(pp).startswith(b'%PDF'))
         op = paiements.operation_manuelle('Don', '50000', date(2026, 11, 3))
         self.assertTrue(recus.recu_operation(op).startswith(b'%PDF'))
+
+
+class MontantEnLettresTests(TestCase):
+    def test_orthographe(self):
+        cas = {0: 'zéro', 21: 'vingt et un', 71: 'soixante et onze', 80: 'quatre-vingts', 81: 'quatre-vingt-un',
+               200: 'deux cents', 250: 'deux cent cinquante', 3000: 'trois mille', 80000: 'quatre-vingt mille',
+               200000: 'deux cent mille', 1500000: 'un million cinq cent mille', 2000000: 'deux millions'}
+        for n, texte in cas.items():
+            self.assertEqual(recus.en_lettres(n), texte, n)
+
+    def test_contexte(self):
+        m = Monde()
+        tarif(m.annee, m.l1.parcours)
+        p = paiements.encaisser(inscrit(m.l1, 'Beta').frais, '150000', 'especes', date=date(2026, 11, 2))
+        contexte = recus.contexte_paiement_etudiant(p)
+        self.assertEqual(contexte['montant_lettres'], 'Cent cinquante mille francs CFA')
+        self.assertEqual(contexte['partie'][0], 'Reçu de')

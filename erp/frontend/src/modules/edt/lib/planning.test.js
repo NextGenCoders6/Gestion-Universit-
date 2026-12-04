@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { deplacerSeance, enIso, evenementsDepuisSeances } from './planning';
+import { calerSurHeures, deplacerSeance, enIso, evenementsDepuisSeances } from './planning';
 
 const seance = (extra = {}) => ({
   id: 7, ec_code: 'BDD', ec_libelle: 'Bases de données', classe_libelle: 'L2 INFO', enseignant_nom: 'MBEMBA C.',
@@ -57,5 +57,22 @@ describe('deplacerSeance', () => {
 describe('enIso', () => {
   it('date locale sans décalage de fuseau', () => {
     expect(enIso(new Date(2026, 0, 31, 23, 30))).toBe('2026-01-31');
+  });
+});
+
+describe('calerSurHeures', () => {
+  const ev = (start, end, extra = {}) => ({ id: '1', start, end, ...extra });
+  const hm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  it('9 h – 11 h 15 occupe 9 h – 11 h ; 11 h 15 – 13 h 15 occupe 11 h – 13 h', () => {
+    const a = calerSurHeures(ev('2026-11-23T09:00:00', '2026-11-23T11:15:00'));
+    expect([hm(a.start), hm(a.end)]).toEqual(['09:00', '11:00']);
+    const b = calerSurHeures(ev('2026-11-25T11:15:00', '2026-11-25T13:15:00'));
+    expect([hm(b.start), hm(b.end)]).toEqual(['11:00', '13:00']);
+  });
+  it('une heure au moins ; séance déplaçable laissée telle quelle', () => {
+    const c = calerSurHeures(ev('2026-11-23T14:15:00', '2026-11-23T14:45:00'));
+    expect([hm(c.start), hm(c.end)]).toEqual(['14:00', '15:00']);
+    const d = ev('2026-11-23T09:15:00', '2026-11-23T11:15:00', { startEditable: true });
+    expect(calerSurHeures(d)).toBe(d);
   });
 });

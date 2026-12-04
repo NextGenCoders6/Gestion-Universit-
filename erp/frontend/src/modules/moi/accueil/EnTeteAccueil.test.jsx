@@ -8,15 +8,15 @@ const connecter = (user) => useAuthStore.getState().setAuth({ accessToken: 'a', 
 describe('EnTeteAccueil', () => {
   beforeEach(() => useAuthStore.getState().clearAuth());
 
-  it('salue au prénom : le nom complet est déjà dans la barre du haut', () => {
+  it('la semaine en cours comme titre, sans salutation', () => {
     connecter({ id: 1, username: 'etudiant', nom_complet: 'MABIALA Grâce', prenom: 'Grâce' });
     render(<EnTeteAccueil />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^(Bonjour|Bonsoir), Grâce$/);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Semaine du \d{1,2} \S+$/);
   });
 
-  it('nom complet faute de prénom connu', () => {
+  it('date du jour sous le titre', () => {
     connecter({ id: 1, username: 'admin', nom_complet: 'admin', prenom: null });
     render(<EnTeteAccueil />);
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/, admin$/);
+    expect(screen.getByRole('heading', { level: 1 }).nextElementSibling).toHaveTextContent(/\d{4}$/);
   });
 });

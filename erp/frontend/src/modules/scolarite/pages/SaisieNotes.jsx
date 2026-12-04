@@ -3,8 +3,9 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AlertTriangle, CheckCircle2 } from '@/components/ui/icons';
+import { AlertTriangle, CheckCircle2, Pencil } from '@/components/ui/icons';
 import EtatRequete from '@/components/shared/EtatRequete';
+import InviteSelection from '@/components/shared/InviteSelection';
 import PageHeader from '@/components/shared/PageHeader';
 import Pastille from '@/components/shared/Pastille';
 import { useGardeModifications } from '@/hooks/useGardeModifications';
@@ -13,8 +14,10 @@ import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
-import { erreurNote, note, optionsClasses } from '../lib/format';
+import { erreurNote, note } from '../lib/format';
 import { pluriel } from '@/lib/texte';
+import useAuthStore from '@/store/authStore';
+import SelecteurClasse from '@/components/shared/SelecteurClasse';
 
 const CHAMPS = [['devoir', 'Devoir'], ['session', 'Session'], ['sr', 'Rattrapage']];
 
@@ -31,6 +34,7 @@ function allerEnBas(e) {
 }
 
 export default function SaisieNotes() {
+  const anneeCourante = useAuthStore((state) => state.user?.annee_courante);
   const { toast } = useToast();
   const client = useQueryClient();
   const classes = useClasses();
@@ -93,15 +97,20 @@ export default function SaisieNotes() {
   return (
     <div className="space-y-4">
       <PageHeader titre="Saisie des notes" description="Devoir et session sur 20 ; le rattrapage remplace la session s'il est meilleur.">
-        {boutonEnregistrer}
+        {grille.data && boutonEnregistrer}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-        <Selecteur id="classe" label="Classe" valeur={classe} options={optionsClasses(classes.data)}
+        <SelecteurClasse id="classe" valeur={classe} classes={classes.data} anneeCourante={anneeCourante}
           onChange={(v) => changerSelection({ classe: v, ec: '' })} />
         <Selecteur id="ec" label="Élément constitutif" valeur={ec}
-          options={(classeChoisie?.ecs ?? []).map((e) => ({ valeur: String(e.id), libelle: `${e.semestre} · ${e.code} — ${e.libelle}` }))}
+          options={(classeChoisie?.ecs ?? []).map((e) => ({ valeur: String(e.id), libelle: `${e.semestre}, ${e.code} — ${e.libelle}` }))}
           onChange={(v) => changerSelection({ ec: v })} />
       </div>
+      {!(classe && ec) && (
+        <InviteSelection icone={Pencil} titre={classe ? 'Choisissez l’élément constitutif' : 'Choisissez une classe, puis l’élément constitutif'}>
+          La grille des étudiants s’affiche ici : saisissez au clavier, Entrée passe à la ligne suivante, puis enregistrez.
+        </InviteSelection>
+      )}
       {grille.data?.archivee && <p className="text-sm text-muted-foreground">Année archivée : les notes ne peuvent plus changer.</p>}
       {grille.data?.deliberee && !grille.data?.archivee && (
         <p className="text-sm text-muted-foreground">Ce semestre est déjà délibéré : rouvrez la délibération pour modifier les notes.</p>
@@ -109,9 +118,9 @@ export default function SaisieNotes() {
       <EtatRequete requete={grille} lignes={3}>{() => (
         <div className="carte max-h-[70vh] overflow-auto">
           <table className="w-full min-w-[40rem] text-sm">
-            <thead className="sticky top-0 z-10 bg-muted text-xs uppercase tracking-wider text-muted-foreground">
+            <thead className="sticky top-0 z-10 bg-muted text-xs font-semibold text-muted-foreground">
               <tr>
-                <th className="px-3 py-2 text-left">Étudiant</th>
+                <th className="sticky left-0 z-20 bg-muted px-3 py-2 text-left shadow-[1px_0_0_hsl(var(--border))]">Étudiant</th>
                 {CHAMPS.map(([, libelle]) => <th key={libelle} className="w-28 px-2 py-2">{libelle}</th>)}
                 <th className="w-20 px-2 py-2">Absent</th>
                 <th className="w-24 px-2 py-2">Moyenne</th>
@@ -126,7 +135,7 @@ export default function SaisieNotes() {
                 const messages = [...new Set(Object.values(err))];
                 return (
                   <tr key={l.note_id} aria-label={l.nom_complet} className={`border-t border-border ${messages.length ? 'bg-destructive/5' : ''}`}>
-                    <td className="px-3 py-1.5">
+                    <td className="sticky left-0 z-[5] w-36 min-w-36 bg-card px-3 py-1.5 shadow-[1px_0_0_hsl(var(--border))] sm:w-auto">
                       <div className="font-medium">{l.nom_complet}</div>
                       <div className="text-xs text-muted-foreground">{l.matricule}</div>
                       {messages.map((m) => (

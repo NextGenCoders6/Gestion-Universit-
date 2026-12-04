@@ -45,6 +45,15 @@ service, une alerte chauffeur sans contrat et le journal d'audit. Il ajoute auss
 `scolarite_faculte_fse`, `enseignant_fse`, `multi_modules`, `etudiant_suspendu` et `ancien_agent`
 (désactivé).
 
+`simuler_annee --reset [--effectif 1500] [--graine 2026] [--jusqu-au 2027-07-31]` joue l'année 2026-2027
+entière, jour par jour, **par l'API** et avec le compte de chaque profil : programme, recrutements, rentrée,
+séances publiées chaque semaine, encaissements selon le profil du payeur, paie mensuelle, notes, délibérations,
+rattrapage, vacations, promotion, archivage. Une horloge virtuelle déplace la date du jour pendant l'exécution :
+la base contient ensuite des données datées après aujourd'hui. Elle vide la base (DEBUG seulement) et écrit un
+rapport des anomalies rencontrées (erreurs serveur, refus injustifiés, refus manquants, incohérences, lenteurs)
+dans `rapports/simulation-<graine>.md`, dossier ignoré par git. Compter environ une demi-heure pour
+1500 étudiants sur SQLite.
+
 ## Docker
 
 Pile complète (MySQL, Django avec gunicorn, nginx) : voir [`../docker/README.md`](../docker/README.md).

@@ -12,11 +12,8 @@ export const STATUTS_ETUDIANT = [
 ];
 
 /** Options du filtre Classe : années ouvertes d'abord, de la plus ancienne (l'année en cours) à la suivante, archives à la fin. */
-export const optionsClasses = (classes = []) => [...classes]
-  .sort((a, b) => Number(Boolean(a.archivee)) - Number(Boolean(b.archivee))
-    || (a.annee_libelle ?? '').localeCompare(b.annee_libelle ?? '')
-    || a.libelle.localeCompare(b.libelle, 'fr'))
-  .map((c) => ({ valeur: String(c.id), libelle: c.libelle }));
+/** Classes regroupées par année, noms courts : voir lib/classe.js (partagé par tous les modules). */
+export { optionsClasses } from '@/lib/classe';
 
 /** Contrôle d'une cellule de note avant l'envoi : vide accepté, virgule décimale, 0 à 20. */
 export function erreurNote(texte) {

@@ -1,9 +1,8 @@
 /** Situation des frais de l'étudiant : reste à payer, prochaine échéance, échéancier en tuiles, paiements et reçus. */
-import { useState } from 'react';
 import { moisFr } from '@/lib/dates';
 import { useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
-import { AlertTriangle, CheckCircle2, Clock, Download } from '@/components/ui/icons';
+import BoutonRecu from '@/components/shared/BoutonRecu';
+import { AlertTriangle, CheckCircle2, Clock } from '@/components/ui/icons';
 import EtatRequete from '@/components/shared/EtatRequete';
 import PageHeader from '@/components/shared/PageHeader';
 import Pastille from '@/components/shared/Pastille';
@@ -42,7 +41,7 @@ function Echeance({ d }) {
     const n = joursRestants(p.date_limite);
     return (
       <div className="flex flex-col gap-2 rounded-xl border border-warning/30 bg-warning/10 p-5">
-        <p className="flex items-center gap-2 text-sm font-semibold text-warning"><Clock className="size-4" /> Prochaine échéance · {delai(n)}</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-warning"><Clock className="size-4" /> Prochaine échéance {delai(n)}</p>
         <p className="chiffres text-2xl font-semibold text-foreground">{fcfa(p.montant - p.paye)}</p>
         <p className="text-sm text-foreground">Mensualité de {moisFr(p.mois)}, avant le {dateFr(p.date_limite)}.</p>
       </div>
@@ -89,11 +88,6 @@ function Tuile({ e, prochaine }) {
 
 function Dossier({ d }) {
   const p = d.prochaine_echeance;
-  const [erreurRecu, setErreurRecu] = useState(null);
-  const recu = async (x) => {
-    setErreurRecu(null);
-    try { await api.telechargerRecu(x); } catch { setErreurRecu(`Le reçu ${x.numero} n’a pas pu être téléchargé. Réessayez plus tard.`); }
-  };
   const part = d.montant_du > 0 ? Math.min(1, d.montant_paye / d.montant_du) : 0;
   const payees = d.echeances.filter((e) => e.etat === 'payee').length;
 
@@ -141,14 +135,13 @@ function Dossier({ d }) {
         {d.paiements.length === 0 && <p className="text-sm text-muted-foreground">Aucun paiement enregistré.</p>}
         <ul className="divide-y divide-border">{d.paiements.map((x) => (
           <li key={x.id} className="flex flex-wrap items-center gap-3 py-3">
-            <span className="rounded-lg bg-primary/10 p-2"><CheckCircle2 className="size-4 text-primary" aria-hidden="true" /></span>
+            <span className="hidden rounded-lg bg-primary/10 p-2 sm:block"><CheckCircle2 className="size-4 text-primary" aria-hidden="true" /></span>
             <div className="min-w-0 flex-1">
-              <p className="chiffres text-sm font-semibold text-foreground">{fcfa(x.montant)} · {x.mode_libelle}</p>
-              <p className="text-xs text-muted-foreground">{dateFr(x.date)} · reçu {x.numero}</p>
+              <p className="chiffres text-sm font-semibold text-foreground">{fcfa(x.montant)} en {x.mode_libelle.toLowerCase()}</p>
+              <p className="text-xs text-muted-foreground">Le {dateFr(x.date)}, <span className="whitespace-nowrap">reçu {x.numero}</span></p>
             </div>
-            <Button size="sm" variant="outline" aria-label={`Reçu ${x.numero}`} onClick={() => recu(x)}><Download /> Télécharger le reçu</Button>
+            <BoutonRecu size="default" numero={x.numero} charger={() => api.recuPdf(x)} />
           </li>))}</ul>
-        {erreurRecu && <p role="alert" className="mt-2 text-sm text-destructive">{erreurRecu}</p>}
       </div>
     </section>
   );
@@ -158,7 +151,7 @@ export default function MesFrais() {
   const frais = useQuery({ queryKey: ['moi', 'frais'], queryFn: api.mesFrais });
   return (
     <div className="space-y-4">
-      <PageHeader titre="Mes frais" description="Frais de scolarité payables par mensualités : chaque mois écoulé se règle avant sa date limite." />
+      <PageHeader titre="Frais de scolarité" description="Payables par mensualités : chaque mois écoulé se règle avant sa date limite." />
       <EtatRequete requete={frais}>
         {(dossiers) => (dossiers.length === 0
           ? <p className="text-sm text-muted-foreground">Aucun dossier de frais.</p>

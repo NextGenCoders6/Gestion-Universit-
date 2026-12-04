@@ -37,7 +37,7 @@ describe('Finance — paie', () => {
     await screen.findByText('BOUANGA Marc');
     const mois = screen.getByLabelText('Mois');
     await user.clear(mois);
-    await user.type(mois, '2026-10');
+    await user.type(mois, '10/2026');
     await user.click(screen.getByRole('button', { name: /Générer la paie/ }));
     await waitFor(() => expect(api.genererPaie).toHaveBeenCalledWith('2026-10'));
   });

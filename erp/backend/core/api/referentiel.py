@@ -100,13 +100,22 @@ class ClasseSerializer(serializers.ModelSerializer):
     parcours_code = serializers.CharField(source='parcours.code', read_only=True)
     annee_libelle = serializers.CharField(source='annee.libelle', read_only=True)
     semestres = serializers.ListField(read_only=True)
+    # Faculté portée par le portail (L1) ou la filière : regroupement des sélecteurs de classe.
+    faculte_code = serializers.SerializerMethodField()
+    faculte_nom = serializers.SerializerMethodField()
 
     class Meta:
         model = models.Classe
         fields = ['id', 'libelle', 'annee', 'annee_libelle', 'parcours', 'parcours_code', 'portail',
-                  'filiere', 'semestres']
+                  'filiere', 'semestres', 'faculte_code', 'faculte_nom']
         read_only_fields = ['libelle']
         validators = []  # unicité contrôlée par Classe.clean (message français)
+
+    def get_faculte_code(self, obj):
+        return obj.faculte.code if (obj.portail_id or obj.filiere_id) else None
+
+    def get_faculte_nom(self, obj):
+        return obj.faculte.nom if (obj.portail_id or obj.filiere_id) else None
 
 
 class UESerializer(serializers.ModelSerializer):
@@ -183,7 +192,7 @@ class ParcoursViewSet(ReferentielViewSet):
 
 
 class ClasseViewSet(ReferentielViewSet):
-    queryset = models.Classe.objects.select_related('annee', 'parcours', 'portail__faculte', 'filiere__departement')
+    queryset = models.Classe.objects.select_related('annee', 'parcours', 'portail__faculte', 'filiere__departement__faculte')
     serializer_class = ClasseSerializer
     filtres = {'annee': 'annee_id', 'parcours': 'parcours_id'}
 

@@ -26,7 +26,7 @@ describe('Cadre des modules', () => {
       accessToken: 'a', refreshToken: 'r',
       user: {
         id: 1, username: 'divine', nom_complet: 'Divine Mboko', roles: [], modules: [],
-        profil: 'Chef de département · Informatique', annee_courante: '2026-2027',
+        profil: 'Chef de département, Informatique', annee_courante: '2026-2027',
       },
     });
   });
@@ -53,16 +53,17 @@ describe('Cadre des modules', () => {
     expect(within(barre).getByText('2026-2027')).toBeInTheDocument();
     const compte = within(barre).getByRole('button', { name: /menu du compte/i });
     expect(within(compte).getByText('Divine Mboko')).toBeInTheDocument();
-    expect(within(compte).getByText('Chef de département · Informatique')).toBeInTheDocument();
+    expect(within(compte).getByText('Chef de département, Informatique')).toBeInTheDocument();
   });
 
-  it('barre latérale : un seul en-tête, le module devant « UCCB · ERP », sans carte séparée', () => {
+  it('barre latérale : en-tête à la marque de l’université, sans nom de module ni « ERP », sans carte séparée', () => {
     rendre();
     const aside = document.querySelector('aside');
-    const nom = within(aside).getByText('Module test');
-    expect(nom).toHaveClass('font-semibold');
-    expect(nom.parentElement).toHaveTextContent(/^Module testUCCB · ERP/);
-    expect(within(aside).queryByText('Module')).toBeNull();
+    const sigle = within(aside).getByText('UCCB');
+    expect(sigle).toHaveClass('font-semibold');
+    expect(sigle.parentElement).toHaveTextContent(/^UCCBUniversité Catholique du Congo-Brazzaville$/);
+    expect(within(aside).queryByText(/ERP/)).toBeNull();
+    expect(within(aside).queryByText('Module test')).toBeNull();
     expect(aside.querySelector('.ring-white\\/10')).toBeNull();
   });
 
@@ -92,10 +93,11 @@ describe('Cadre des modules', () => {
     expect(screen.getByRole('link', { name: 'Bêta' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('élément actif du menu en vert plein (marque), liseré à la couleur du module', () => {
+  it('élément actif du menu en vert plein (marque), sans barre de couleur', () => {
     rendre();
     const nav = screen.getAllByRole('link', { name: 'Alpha' }).find((l) => l.getAttribute('aria-current') === 'page' && l.closest('aside'));
-    expect(nav).toHaveClass('bg-primary', 'text-primary-foreground', 'before:bg-module');
+    expect(nav).toHaveClass('bg-primary', 'text-primary-foreground');
+    expect(nav).not.toHaveClass('before:bg-module');
     expect(screen.getAllByRole('link', { name: 'Bêta' }).find((l) => l.closest('aside'))).not.toHaveClass('bg-primary');
   });
 
@@ -105,16 +107,44 @@ describe('Cadre des modules', () => {
     expect(screen.getByRole('button', { name: 'Ouvrir le menu de navigation' })).toHaveClass('focus-visible:ring-2');
   });
 
-  it('en-tête de la barre latérale sur une ligne : « UCCB · ERP », nom complet pour les lecteurs d’écran', () => {
+  it('nom complet de l’université visible sous le sigle, coupé en deux lignes avant « du »', () => {
     rendre();
-    expect(screen.getByText('· ERP')).toBeInTheDocument();
-    expect(screen.getByText('Université Catholique du Congo-Brazzaville')).toHaveClass('sr-only');
+    const nom = within(document.querySelector('aside')).getByText('UCCB').nextElementSibling;
+    expect(nom).toHaveTextContent('Université Catholique du Congo-Brazzaville');
+    expect([...nom.children].map((x) => x.textContent)).toEqual(['Université Catholique', 'du Congo-Brazzaville']);
+    expect(nom).not.toHaveClass('sr-only');
   });
 
-  it('bande tricolore lisible sur le vert foncé de la barre latérale', () => {
+  it('pas de bande tricolore dans l’application (réservée à la page de connexion)', () => {
     const { container } = rendre();
-    const bande = container.querySelector('aside [aria-hidden="true"].flex');
-    expect(bande.firstChild).toHaveClass('bg-uccb-vert-clair');
-    expect(bande).toHaveClass('h-1');
+    expect(container.querySelector('.bg-uccb-rouge')).toBeNull();
+  });
+});
+
+describe('Cadre des modules — ordre des sections', () => {
+  it('les sections gardent l’ordre du registre, quel que soit l’espace affiché', async () => {
+    const { moduleParCode } = await import('./modules');
+    useAuthStore.getState().setAuth({
+      accessToken: 'a', refreshToken: 'r',
+      user: {
+        id: 1, username: 'admin', nom_complet: 'admin', roles: [], annee_courante: '2026-2027',
+        modules: ['edt', 'rh', 'finance', 'logistique'].map((code) => ({ code, niveaux: ['responsable'] })),
+      },
+    });
+    const ordre = (code) => {
+      const m = moduleParCode(code);
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[`${m.chemin}/${m.menu[0].chemin}`]}>
+          <Routes><Route path={`${m.chemin}/*`} element={<ModuleShell module={m}><p>Contenu</p></ModuleShell>} /></Routes>
+        </MemoryRouter>,
+      );
+      const aside = screen.getAllByRole('navigation', { name: 'Navigation' })[0];
+      const libelles = within(aside).getAllByRole('region').map((s) => s.getAttribute('aria-label'));
+      unmount();
+      return libelles;
+    };
+    const depuisEdt = ordre('edt');
+    expect(depuisEdt.length).toBeGreaterThan(1);
+    expect(ordre('finance')).toEqual(depuisEdt);
   });
 });

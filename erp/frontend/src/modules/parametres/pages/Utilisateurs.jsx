@@ -12,6 +12,11 @@ import DataTable from '@/components/shared/DataTable';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
 import PageHeader from '@/components/shared/PageHeader';
+import BarreFiltres from '@/components/shared/BarreFiltres';
+import ChampRecherche from '@/components/shared/ChampRecherche';
+import Selecteur from '@/components/shared/Selecteur';
+import { useFiltres } from '@/hooks/useFiltres';
+import { contient } from '@/lib/filtrer';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
@@ -30,6 +35,8 @@ function niveauxDepuisGroupes(modules, groupes = []) {
   }));
 }
 
+const FILTRES_UTILISATEURS = { q: '', module: '', statut: '' };
+
 export default function Utilisateurs() {
   const client = useQueryClient();
   const { toast } = useToast();
@@ -42,6 +49,7 @@ export default function Utilisateurs() {
   const [erreurs, setErreurs] = useState({ champs: {}, global: null });
   const form = useForm();
   const listeModules = modules.data ?? [];
+  const filtres = useFiltres(FILTRES_UTILISATEURS);
   const niveauScolarite = useWatch({ control: form.control, name: 'niveau_scolarite' });
 
   const ouvrir = (ligne) => {
@@ -95,7 +103,7 @@ export default function Utilisateurs() {
             {u.groupes.map((g) => {
               const [code, niveau] = g.split('_');
               const m = listeModules.find((x) => x.code === code);
-              return <Badge key={g} variant="secondary">{m?.libelle ?? code} · {LIBELLES_NIVEAUX[niveau] ?? niveau}</Badge>;
+              return <Badge key={g} variant="secondary">{m?.libelle ?? code} : {LIBELLES_NIVEAUX[niveau] ?? niveau}</Badge>;
             })}
           </div>
         )),
@@ -105,6 +113,13 @@ export default function Utilisateurs() {
 
   const erreurChamp = (nom) => erreurs.champs[nom] ?? form.formState.errors[nom]?.message;
 
+  // Un superutilisateur accède à tous les modules : il passe le filtre « Module » quel qu'il soit.
+  const { q, module, statut } = filtres.valeurs;
+  const tous = utilisateurs.data ?? [];
+  const lignes = tous.filter((u) => contient(q, u.username, u.nom_complet)
+    && (!module || u.is_superuser || u.groupes.some((g) => g.split('_')[0] === module))
+    && (!statut || (statut === 'actifs') === Boolean(u.is_active)));
+
   return (
     <div className="space-y-4">
       <PageHeader titre="Utilisateurs et droits" description="Un niveau d’accès par module : lecture, saisie ou responsable.">
@@ -113,14 +128,22 @@ export default function Utilisateurs() {
         </Button>
       </PageHeader>
 
+      <BarreFiltres actifs={filtres.actifs} nombre={lignes.length} total={tous.length} onEffacer={filtres.effacer} mot="utilisateur">
+        <ChampRecherche id="recherche-utilisateur" className="sm:col-span-2" placeholder="Identifiant ou nom"
+          valeur={q} onChange={filtres.changer('q')} />
+        <Selecteur id="filtre-module" label="Accès au module" vide="Tous" valeur={module} onChange={filtres.changer('module')}
+          options={listeModules.map((m) => ({ valeur: m.code, libelle: m.libelle }))} />
+        <Selecteur id="filtre-compte" label="Compte" vide="Tous" valeur={statut} onChange={filtres.changer('statut')}
+          options={[{ valeur: 'actifs', libelle: 'Actifs' }, { valeur: 'inactifs', libelle: 'Inactifs' }]} />
+      </BarreFiltres>
       <DataTable
         columns={colonnes}
-        data={utilisateurs.data ?? []}
+        data={lignes}
         isLoading={utilisateurs.isLoading}
         isError={utilisateurs.isError}
         onEdit={ouvrir}
         libelleLigne={(u) => u.username}
-        emptyMessage="Aucun utilisateur."
+        emptyMessage={filtres.actifs ? 'Aucun utilisateur ne correspond aux filtres.' : 'Aucun utilisateur.'}
       />
 
       <FormModal

@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
 import ListeDeroulante from '@/components/shared/ListeDeroulante';
+import OptionsGroupees from '@/components/shared/OptionsGroupees';
 
 const CLASSE_TEXTAREA =
   'flex w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none transition-colors ' +
@@ -31,7 +31,7 @@ export default function Champ({ nom, label, type = 'text', options = [], registe
     controle = (
       <ListeDeroulante id={id} {...enregistrement}>
         <option value="">{vide}</option>
-        {options.map((o) => <option key={o.valeur} value={o.valeur}>{o.libelle}</option>)}
+        <OptionsGroupees options={options} />
       </ListeDeroulante>
     );
   } else if (type === 'textarea') {
@@ -42,8 +42,22 @@ export default function Champ({ nom, label, type = 'text', options = [], registe
     controle = <Input id={id} type={type} className="h-10" {...enregistrement} />;
   }
 
+  // Case à cocher : la case d'abord, le libellé à droite, l'aide dessous (alignée sur le libellé).
+  if (type === 'checkbox') {
+    return (
+      <div data-champ={nom} className="flex items-start gap-3">
+        <span className="flex h-5 items-center">{controle}</span>
+        <div className="min-w-0 space-y-0.5">
+          <Label htmlFor={id} className="leading-5">{label}</Label>
+          {aide && !erreur && <p id={idMessage} className="text-xs text-muted-foreground">{aide}</p>}
+          {erreur && <p id={idMessage} className="text-xs font-medium text-destructive">{erreur}</p>}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div data-champ={nom} className={cn('space-y-1.5', type === 'checkbox' && 'flex items-center gap-2 space-y-0')}>
+    <div data-champ={nom} className="space-y-1.5">
       <div className="flex items-center gap-1">
         <Label htmlFor={id}>{label}</Label>
         {requis && <span aria-hidden="true" className="text-sm text-destructive">*</span>}

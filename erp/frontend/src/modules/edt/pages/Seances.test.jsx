@@ -49,13 +49,13 @@ describe('EDT — Séances', () => {
     expect(screen.queryByRole('button', { name: /Publier/ })).not.toBeInTheDocument();
   });
 
-  it('type et statut en pastilles communes', async () => {
+  it('statut en pastille, type en texte simple', async () => {
     connecter(['utilisateur']);
     rendre();
     await screen.findAllByText('Bases de données');
     const cellule = (texte) => screen.getAllByText(texte).find((e) => e.tagName !== 'OPTION');
-    expect(cellule('CM')).toHaveClass('text-info');
-    expect(cellule('TD')).toHaveClass('text-success');
+    expect(cellule('CM')).toHaveAttribute('title', 'Cours magistral (CM)');
+    expect(cellule('CM')).not.toHaveClass('text-info');
     expect(cellule('Brouillon')).toHaveClass('text-muted-foreground');
     expect(cellule('Confirmée')).toHaveClass('text-success');
   });
@@ -87,6 +87,20 @@ describe('EDT — Séances', () => {
     expect(screen.getByRole('button', { name: /Nouvelle séance/ })).toBeInTheDocument();
     await user.click(screen.getByRole('checkbox', { name: /Sélectionner la séance du 05\/10\/2026/ }));
     await user.click(screen.getByRole('button', { name: /Publier la sélection/ }));
+    await waitFor(() => expect(api.publierEnMasse).toHaveBeenCalledWith([1]));
+  });
+
+  it('onglets de statut comptés, et sélection de tous les brouillons affichés', async () => {
+    connecter(['perimetre']);
+    api.publierEnMasse.mockResolvedValue({ detail: '1 séance(s) publiée(s).' });
+    const user = userEvent.setup();
+    rendre();
+    await screen.findAllByText('Bases de données');
+    expect(screen.getByRole('radio', { name: /Toutes\s*2/ })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: /Brouillons\s*1/ }));
+    expect(screen.getAllByText('Bases de données')).toHaveLength(1);
+    await user.click(screen.getByRole('checkbox', { name: 'Sélectionner le brouillon affiché' }));
+    await user.click(screen.getByRole('button', { name: /Publier la sélection \(1\)/ }));
     await waitFor(() => expect(api.publierEnMasse).toHaveBeenCalledWith([1]));
   });
 

@@ -3,9 +3,10 @@ import { Badge } from '@/components/ui/badge';
 import * as api from '../api';
 import FicheRH from '../components/FicheRH';
 import { heures, montant } from '../lib/format';
+import { classeCourte } from '@/lib/classe';
 
 function etatVacation(a) {
-  if (a.vacation) return <Badge variant="secondary">Confirmée · {montant(a.vacation.montant)}</Badge>;
+  if (a.vacation) return <Badge variant="secondary">Confirmée : {montant(a.vacation.montant)}</Badge>;
   if (a.motif_blocage) return <span className="text-xs text-muted-foreground">{a.motif_blocage}</span>;
   return a.terminee ? <Badge>À confirmer par la faculté</Badge> : <span className="text-xs text-muted-foreground">En cours</span>;
 }
@@ -24,7 +25,7 @@ export default function FicheEnseignant() {
             <tbody>
               {f.affectations.map((a) => (
                 <tr key={a.affectation} className="border-t border-border">
-                  <td className="py-1.5">{a.ec_code} — {a.ec_libelle}<div className="text-xs text-muted-foreground">{a.classe_libelle}</div></td>
+                  <td className="py-1.5">{a.ec_code} — {a.ec_libelle}<div className="text-xs text-muted-foreground">{classeCourte(a.classe_libelle)}</div></td>
                   <td className="text-center">{heures(a.heures_effectuees)} / {heures(a.heures_prevues)}</td>
                   <td className="text-right">{etatVacation(a)}</td>
                 </tr>

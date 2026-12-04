@@ -73,4 +73,28 @@ describe('Paramètres — Utilisateurs', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Enregistrer' }));
     expect(await within(dialog).findByText('Ce mot de passe est trop court.')).toBeInTheDocument();
   });
+
+  it('filtre par recherche, module et état du compte', async () => {
+    const user = userEvent.setup();
+    api.listerUtilisateurs.mockResolvedValue([
+      { id: 1, username: 'scol', nom_complet: 'NGOMA Paul', groupes: ['scolarite_faculte'], is_active: true, is_superuser: false },
+      { id: 2, username: 'rh', nom_complet: 'MABIALA Anne', groupes: ['rh_responsable'], is_active: false, is_superuser: false },
+      { id: 3, username: 'admin', nom_complet: '', groupes: [], is_active: true, is_superuser: true },
+    ]);
+    rendre();
+    expect(await screen.findByText('scol')).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText('Accès au module'), 'rh');
+    expect(screen.queryByText('scol')).not.toBeInTheDocument();
+    expect(screen.getByText('rh')).toBeInTheDocument();
+    expect(screen.getByText('admin')).toBeInTheDocument();   // superutilisateur : tous les modules
+    await user.selectOptions(screen.getByLabelText('Compte'), 'inactifs');
+    expect(screen.queryByText('admin')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 utilisateur sur 3');
+    await user.click(screen.getByRole('button', { name: /Effacer les filtres/ }));
+    expect(screen.getByText('scol')).toBeInTheDocument();
+    await user.type(screen.getByLabelText('Rechercher'), 'mabiala');
+    expect(screen.queryByText('scol')).not.toBeInTheDocument();
+    expect(screen.getByText('rh')).toBeInTheDocument();
+  });
 });
+

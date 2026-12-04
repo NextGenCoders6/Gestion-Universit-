@@ -115,24 +115,29 @@ export default function DataTable({
     </DropdownMenu>
   );
 
-  /** Boutons Modifier / Supprimer visibles ; `hauteur` : classe de hauteur (cible tactile). */
-  const boutonsActions = (row, hauteur) => (
+  /** Boutons Modifier / Supprimer ; `hauteur` : classe de hauteur (cible tactile).
+   *  `compact` (tableau sur grand écran) : icônes seules, nom complet lu et affiché au survol,
+   *  pour ne pas répéter « Modifier Supprimer » sur chaque ligne. */
+  const boutonsActions = (row, hauteur, compact = false) => (
     <>
       {onEdit && (
-        <Button variant="ghost" size="sm" className={hauteur} onClick={() => onEdit(row)}>
-          <Pencil className="h-4 w-4 mr-1.5" />
-          Modifier
+        <Button variant="ghost" size={compact ? 'icon' : 'sm'} className={cn(compact && 'size-8 text-muted-foreground hover:text-foreground', hauteur)}
+          onClick={() => onEdit(row)} aria-label={compact ? `Modifier ${libelleLigne(row)}` : undefined} title={compact ? 'Modifier' : undefined}>
+          <Pencil className={cn('h-4 w-4', !compact && 'mr-1.5')} />
+          {!compact && 'Modifier'}
         </Button>
       )}
       {onDelete && (
         <Button
           variant="ghost"
-          size="sm"
-          className={cn('text-destructive hover:text-destructive hover:bg-destructive/10', hauteur)}
+          size={compact ? 'icon' : 'sm'}
+          className={cn('text-destructive hover:text-destructive hover:bg-destructive/10', compact && 'size-8 text-muted-foreground', hauteur)}
           onClick={() => handleDeleteClick(row)}
+          aria-label={compact ? `Supprimer ${libelleLigne(row)}` : undefined}
+          title={compact ? 'Supprimer' : undefined}
         >
-          <Trash2 className="h-4 w-4 mr-1.5" />
-          Supprimer
+          <Trash2 className={cn('h-4 w-4', !compact && 'mr-1.5')} />
+          {!compact && 'Supprimer'}
         </Button>
       )}
     </>
@@ -193,13 +198,13 @@ export default function DataTable({
             {columns.map((col) => (
               <TableHead
                 key={col.key}
-                className="relative h-11 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                className="relative h-11 text-xs font-semibold text-muted-foreground"
               >
                 {col.label || <span className="sr-only">{col.libelleMasque ?? 'Sélection'}</span>}
               </TableHead>
             ))}
             {hasRowActions && (
-              <TableHead className={cn('relative h-11 text-right text-xs font-semibold uppercase tracking-wider text-muted-foreground', actionsEnMenu ? 'w-12' : 'w-[100px]')}>
+              <TableHead className={cn('relative h-11 text-right text-xs font-semibold text-muted-foreground', actionsEnMenu ? 'w-12' : 'w-[100px]')}>
                 <span className="sr-only">Actions</span>
               </TableHead>
             )}
@@ -261,7 +266,7 @@ export default function DataTable({
 
                 {hasRowActions && !actionsEnMenu && (
                   <TableCell className="py-2 text-right whitespace-nowrap space-x-1">
-                    {boutonsActions(row)}
+                    {boutonsActions(row, undefined, true)}
                   </TableCell>
                 )}
               </TableRow>

@@ -34,16 +34,19 @@ export const SEANCE_COLORS = Object.freeze({
     bg: 'bg-info/10 dark:bg-info/15',
     text: 'text-info',
     border: 'border-info/30',
+    barre: 'border-l-info',
   },
   [TYPE_SEANCE.TD]: {
     bg: 'bg-success/10 dark:bg-success/15',
     text: 'text-success',
     border: 'border-success/30',
+    barre: 'border-l-success',
   },
   [TYPE_SEANCE.TP]: {
     bg: 'bg-pastille-violet/10 dark:bg-pastille-violet/15',
     text: 'text-pastille-violet',
     border: 'border-pastille-violet/30',
+    barre: 'border-l-pastille-violet',
   },
 });
 

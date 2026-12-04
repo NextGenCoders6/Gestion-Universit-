@@ -8,7 +8,7 @@ async function connecter(page, identifiant) {
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe', { exact: true }).fill(MDP);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 
 const jeton = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('erp-auth')).state.accessToken);
@@ -61,7 +61,7 @@ test('la faculté saisit des notes (cellule invalide signalée) puis délibère'
 test("l'étudiant voit la décision de son semestre", async ({ page }) => {
   await connecter(page, 'etudiant');
   await page.getByRole('main').getByRole('link', { name: /Mon espace/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes notes' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Notes et résultats' })).toBeVisible();
   await expect(page.getByText(/(ADMIS|AJOURNÉ)/).first()).toBeVisible();
   await expect(page.getByText(/crédits/).first()).toBeVisible();
 });

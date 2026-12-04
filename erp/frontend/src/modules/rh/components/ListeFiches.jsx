@@ -55,7 +55,7 @@ export default function ListeFiches({ role, titre, lister, colonnes, filtres = [
           <Button onClick={() => setCreation(true)}><Plus /> {role === 'enseignant' ? 'Nouvel enseignant' : 'Nouveau membre'}</Button>
         )}
       </PageHeader>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 max-sm:[&>[role=search]]:col-span-2">
         <ChampRecherche id="recherche" className="sm:col-span-2" placeholder="Nom, prénom ou matricule" valeur={recherche}
           onChange={setRecherche} onValider={() => choisir({ q: recherche.trim(), page: '' })} />
         {filtres.map((f) => (

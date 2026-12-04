@@ -1,7 +1,12 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render as rendu, screen } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
 import { vuePlanning } from '../lib/planning';
 import PlanningGrid from './PlanningGrid';
+
+vi.mock('@/api/client', () => ({ fetchAllPages: vi.fn(() => Promise.resolve([])) }));
+// Les cartes lisent le référentiel des filières (noms complets des classes).
+const render = (ui) => rendu(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 describe('vuePlanning', () => {
   it('jour sous 768 px', () => expect(vuePlanning(375)).toBe('timeGridDay'));

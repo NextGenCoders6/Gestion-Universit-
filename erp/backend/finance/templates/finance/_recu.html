@@ -1,27 +1,74 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>{{ titre }} — {{ operation.numero }}</title>
+<html lang="fr"><head><meta charset="utf-8"><title>{{ nature }} — {{ titre }} — {{ operation.numero }}</title>
 <style>
-@page { size: a5 landscape; margin: 1cm; }
-body { font-family: Helvetica, sans-serif; font-size: 10pt; }
-.entete td { vertical-align: top; }
-h1 { font-size: 14pt; margin: 6px 0 2px 0; }
-table.infos { width: 100%; border-collapse: collapse; margin-top: 8px; }
-table.infos td { padding: 3px 4px; border-bottom: 0.5px solid #cccccc; }
-table.infos td.l { color: #555555; width: 38%; }
-.montant { font-size: 16pt; font-weight: bold; color: #0b7a3e; }
-.annule { color: #b42318; font-size: 18pt; font-weight: bold; border: 2px solid #b42318; padding: 4px; text-align: center; margin-top: 6px; }
-.pied { font-size: 7pt; color: #666666; margin-top: 10px; text-align: center; }
+@page { size: a5 landscape; margin: 0.9cm 1cm 0.8cm 1cm; }
+body { font-family: Helvetica, sans-serif; font-size: 9pt; color: #1d2939; }
+table { width: 100%; }
+td { vertical-align: top; }
+.marque { font-size: 9.5pt; font-weight: bold; color: #1d2939; }
+.service { font-size: 8pt; color: #667085; }
+.nature { font-size: 7.5pt; color: #667085; text-align: right; }
+.titre { font-size: 15pt; font-weight: bold; color: #0b7a3e; text-align: right; }
+.numero { font-size: 8.5pt; text-align: right; color: #1d2939; }
+.filet { border-bottom: 1.5pt solid #0b7a3e; margin: 6px 0 10px 0; }
+.annule { color: #b42318; font-size: 13pt; font-weight: bold; border: 1.5pt solid #b42318; padding: 4px 6px 2px 6px;
+          text-align: center; margin-bottom: 8px; }
+.annule span { font-size: 9pt; font-weight: normal; }
+.etiquette { font-size: 7pt; color: #667085; padding-bottom: 1px; }
+.partie { font-size: 12pt; font-weight: bold; padding-bottom: 6px; }
+.infos td { padding: 3px 0 2px 0; border-bottom: 0.5pt solid #e4e7ec; }
+.infos td.l { color: #667085; width: 38%; }
+.montant { background-color: #edf7f1; border: 0.75pt solid #b7dcc6; padding: 8px 10px 6px 10px; }
+.montant .etiquette { color: #0b7a3e; }
+.chiffre { font-size: 19pt; font-weight: bold; color: #0b7a3e; }
+.lettres { font-size: 7.5pt; color: #344054; padding-top: 2px; }
+.situation { margin-top: 8px; }
+.situation td { border: 0.5pt solid #e4e7ec; padding: 4px 6px 2px 6px; width: 33%; }
+.situation .valeur { font-size: 9.5pt; font-weight: bold; }
+.solde { color: #0b7a3e; font-size: 7.5pt; font-weight: bold; padding-top: 4px; }
+.signature { margin-top: 18px; }
+.signature td.cadre { border-top: 0.5pt solid #98a2b3; padding-top: 3px; font-size: 7.5pt; color: #667085; }
+.pied { font-size: 6.5pt; color: #98a2b3; text-align: center; margin-top: 10px; }
 </style></head>
 <body>
-<table class="entete"><tr>
-  <td style="width:70px;">{% if logo %}<img src="{{ logo }}" width="60">{% endif %}</td>
-  <td><b>UNIVERSITÉ CATHOLIQUE DU CONGO – BRAZZAVILLE</b><br>Service financier<br>
-    <h1>{{ titre }}</h1>N° {{ operation.numero }} — {{ operation.date|date:"d/m/Y" }}</td>
+<table><tr>
+  <td style="width:70px;">{% if logo %}<img src="{{ logo }}" width="62">{% endif %}</td>
+  <td><div class="marque">UNIVERSITÉ CATHOLIQUE DU CONGO – BRAZZAVILLE</div><div class="service">Service financier</div></td>
+  <td style="width:34%;"><div class="nature">{{ nature|upper }}</div><div class="titre">{{ titre }}</div>
+    <div class="numero">N° <b>{{ operation.numero }}</b> du {{ operation.date|date:"d/m/Y" }}</div></td>
 </tr></table>
-{% if annule %}<div class="annule">ANNULÉ{% if motif_annulation %} — {{ motif_annulation }}{% endif %}</div>{% endif %}
-<table class="infos">
-  {% for libelle, valeur in lignes %}<tr><td class="l">{{ libelle }}</td><td>{{ valeur }}</td></tr>{% endfor %}
-  <tr><td class="l">Montant</td><td class="montant">{{ montant }} FCFA</td></tr>
-</table>
-<div class="pied">Reçu émis le {{ emis_le|date:"d/m/Y H:i" }}{% if par %} par {{ par }}{% endif %} — UCCB, {{ parametres.ville_signature }}, République du Congo</div>
+<div class="filet"></div>
+
+{% if annule %}<div class="annule">ANNULÉ{% if motif_annulation %} <span>— {{ motif_annulation }}</span>{% endif %}</div>{% endif %}
+
+<table><tr>
+  <td style="width:56%; padding-right:14px;">
+    <div class="etiquette">{{ partie.0 }}</div>
+    <div class="partie">{{ partie.1 }}</div>
+    <table class="infos">
+      {% for libelle, valeur in lignes %}<tr><td class="l">{{ libelle }}</td><td>{{ valeur }}</td></tr>{% endfor %}
+    </table>
+  </td>
+  <td>
+    <div class="montant">
+      <div class="etiquette">{{ libelle_montant|upper }}</div>
+      <div class="chiffre">{{ montant }} FCFA</div>
+      <div class="lettres">{{ montant_lettres }}</div>
+    </div>
+    {% if situation %}
+    <table class="situation"><tr>
+      {% for libelle, valeur in situation %}<td><div class="etiquette">{{ libelle }}</div><div class="valeur">{{ valeur }}</div></td>{% endfor %}
+    </tr></table>
+    {% if solde and not annule %}<div class="solde">Soldé : plus rien à payer.</div>{% endif %}
+    {% endif %}
+  </td>
+</tr></table>
+
+<table class="signature"><tr>
+  <td style="width:56%;"></td>
+  <td class="cadre">Pour le service financier{% if par %} : {{ par }}{% endif %}<br>Signature et cachet<br><br><br></td>
+</tr></table>
+
+<div class="pied">Reçu émis le {{ emis_le|date:"d/m/Y à H:i" }} — UCCB, {{ parametres.ville_signature }}, République du Congo.
+  Montants en francs CFA. Conservez ce reçu : il fait foi du paiement.</div>
 </body></html>

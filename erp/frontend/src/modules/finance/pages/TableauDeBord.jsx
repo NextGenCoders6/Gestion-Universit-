@@ -11,13 +11,14 @@ import GraphiqueTresorerie from '../components/GraphiqueTresorerie';
 import { fcfa } from '../lib/format';
 import { pluriel, pourcentage } from '@/lib/texte';
 import { classeTon } from '@/lib/tons';
+import { classeCourte } from '@/lib/classe';
 
 export default function TableauDeBord() {
   const tableau = useQuery({ queryKey: ['finance', 'tableau'], queryFn: () => api.tableauDeBord() });
   const annee = tableau.data?.annee_libelle;
   return (
     <div className="space-y-6">
-      <PageHeader titre="Tableau de bord" description={annee ? `Année académique ${annee} · trésorerie, frais et paie.` : 'Trésorerie, frais et paie.'} />
+      <PageHeader titre="Tableau de bord" description={annee ? `Trésorerie, frais et paie de l’année ${annee}.` : 'Trésorerie, frais et paie.'} />
       <EtatRequete requete={tableau} lignes={4}>{(d) => <Contenu d={d} />}</EtatRequete>
     </div>
   );
@@ -31,9 +32,9 @@ function Contenu({ d }) {
   const reste = Math.max(0, d.frais_attendus - d.frais_encaisses - d.montant_en_retard);
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Indicateur libelle="Solde de l’année" valeur={fcfa(d.solde)} icone={BarChart3} ton="primary"
-          detail={`${fcfa(d.recettes)} de recettes · ${fcfa(d.depenses)} de dépenses`} />
+          detail={`${fcfa(d.recettes)} de recettes, ${fcfa(d.depenses)} de dépenses`} />
         <Indicateur libelle="Frais encaissés" valeur={fcfa(d.frais_encaisses)} icone={GraduationCap} ton="success" lien="../frais"
           detail={`sur ${fcfa(d.frais_attendus)} attendus`}
           enfants={(
@@ -101,7 +102,7 @@ function Retards({ total }) {
             <li key={x.id}>
               <Link to={`../frais/${x.id}`}
                 className="flex items-center gap-4 px-5 py-3 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none">
-                <span className="min-w-0 flex-1"><CellulePersonne nom={x.nom_complet} secondaire={`${x.matricule} · ${x.classe_libelle}`} /></span>
+                <span className="min-w-0 flex-1"><CellulePersonne nom={x.nom_complet} secondaire={`${x.matricule}, ${classeCourte(x.classe_libelle)}`} /></span>
                 <span className={`chiffres shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${classeTon('rouge')}`}>
                   {fcfa(x.montant_en_retard)}
                 </span>

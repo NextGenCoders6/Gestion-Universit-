@@ -11,6 +11,11 @@ import * as api from '../api';
 import RessourceCrud from '../components/RessourceCrud';
 
 const ROLES = { etudiant: 'Étudiant', enseignant: 'Enseignant', employe: 'Employé' };
+const FILTRES_PERSONNES = [
+  { cle: 'roles', label: 'Rôle', options: Object.entries(ROLES).map(([valeur, libelle]) => ({ valeur, libelle })) },
+  { cle: 'statut', label: 'Statut', valeurDe: (p) => (p.statut === 'suspendu' ? 'suspendu' : 'actif'),
+    options: [{ valeur: 'actif', libelle: 'Actif' }, { valeur: 'suspendu', libelle: 'Suspendu' }] },
+];
 
 export default function Personnes() {
   const client = useQueryClient();
@@ -41,6 +46,7 @@ export default function Personnes() {
     titre: 'Personnes',
     description: 'Une seule fiche par personne, partagée par tous les modules.',
     libelleNouveau: 'Nouvelle personne',
+    filtres: FILTRES_PERSONNES,
     libelleLigne: (p) => p.nom_complet ?? 'la personne',
     colonnes: [
       { key: 'nom_complet', label: 'Nom' },

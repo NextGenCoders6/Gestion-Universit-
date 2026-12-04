@@ -3,6 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Plus } from '@/components/ui/icons';
 import DataTable from '@/components/shared/DataTable';
+import BarreFiltres from '@/components/shared/BarreFiltres';
+import ChampRecherche from '@/components/shared/ChampRecherche';
+import { useFiltres } from '@/hooks/useFiltres';
+import { contient } from '@/lib/filtrer';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur } from '@/lib/erreurs';
@@ -17,12 +21,17 @@ const CHAMPS = [
   { nom: 'heure_arrivee', label: 'Heure d’arrivée', type: 'time', requis: true },
 ];
 
+const FILTRES = { q: '' };
+
 export default function Trajets() {
   const client = useQueryClient();
   const { toast } = useToast();
   const responsable = useEstResponsableLogistique();
   const trajets = useQuery({ queryKey: ['logistique', 'trajets'], queryFn: api.listerTrajets });
   const [dialogue, setDialogue] = useState(null);
+  const filtres = useFiltres(FILTRES);
+  const tous = trajets.data ?? [];
+  const lignes = tous.filter((t) => contient(filtres.valeurs.q, t.nom, t.depart, t.destination));
   const rafraichir = () => client.invalidateQueries({ queryKey: ['logistique'] });
   const colonnes = [
     { key: 'nom', label: 'Trajet' },
@@ -34,7 +43,11 @@ export default function Trajets() {
       <PageHeader titre="Trajets" description="Lignes desservies par les bus.">
         {responsable && <Button onClick={() => setDialogue('nouveau')}><Plus /> Nouveau trajet</Button>}
       </PageHeader>
-      <DataTable columns={colonnes} data={trajets.data ?? []} isLoading={trajets.isLoading} emptyMessage="Aucun trajet." libelleLigne={(t) => t.nom}
+      <BarreFiltres actifs={filtres.actifs} nombre={lignes.length} total={tous.length} onEffacer={filtres.effacer} mot="trajet">
+        <ChampRecherche id="recherche-trajet" className="sm:col-span-2" placeholder="Nom, départ ou destination"
+          valeur={filtres.valeurs.q} onChange={filtres.changer('q')} />
+      </BarreFiltres>
+      <DataTable columns={colonnes} data={lignes} isLoading={trajets.isLoading} emptyMessage={filtres.actifs ? 'Aucun trajet ne correspond aux filtres.' : 'Aucun trajet.'} libelleLigne={(t) => t.nom}
         onEdit={responsable ? (t) => setDialogue({ modifier: t }) : undefined}
         onDelete={responsable ? async (t) => { try { await api.supprimerTrajet(t.id); rafraichir(); } catch (e) { toast({ title: 'Suppression impossible', description: erreursServeur(e).global, variant: 'destructive' }); } } : undefined} />
       {dialogue === 'nouveau' && <Formulaire titre="Nouveau trajet" champs={CHAMPS} onFermer={() => setDialogue(null)}

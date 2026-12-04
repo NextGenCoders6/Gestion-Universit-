@@ -29,7 +29,7 @@ function Contenu({ d, couts }) {
           <li key={a.affectation} className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset ${classeTon('ambre')}`}>
             <AlertTriangle className="size-4 shrink-0" />{a.message}</li>))}</ul>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Indicateur libelle="Bus actifs" valeur={s.actif} icone={MapPin} lien="../bus" detail={`${s.maintenance} en maintenance, ${s.hors_service} hors service`} />
         <Indicateur libelle="Affectations en cours" valeur={d.affectations_actives} icone={UserCheck} ton="info" lien="../affectations" />
         <Indicateur libelle="Chauffeurs disponibles" valeur={d.chauffeurs_disponibles} icone={Users} ton="success" lien="../affectations" detail="Sous contrat et sans bus" />

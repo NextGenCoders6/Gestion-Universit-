@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -40,7 +41,7 @@ describe('Mon espace', () => {
     connecter(['enseignant']);
     rendre('/moi/planning');
     expect(await screen.findByText('grille')).toBeInTheDocument();
-    for (const nom of ['Mon planning', 'Mes enseignements', 'Mes documents']) {
+    for (const nom of ['Mon emploi du temps', 'Cours et avancement', 'Supports de cours']) {
       expect(screen.getAllByRole('link', { name: nom }).length).toBeGreaterThan(0);
     }
   });
@@ -48,11 +49,11 @@ describe('Mon espace', () => {
   it('un étudiant voit ses notes, son planning et ses enseignants', async () => {
     connecter(['etudiant']);
     rendre('/moi/notes');
-    expect((await screen.findAllByRole('heading', { name: 'Mes notes' })).length).toBeGreaterThan(0);
-    for (const nom of ['Mes notes', 'Mon planning', 'Mes enseignants', 'Mes frais']) {
+    expect((await screen.findAllByRole('heading', { name: 'Notes et résultats' })).length).toBeGreaterThan(0);
+    for (const nom of ['Notes et résultats', 'Emploi du temps', 'Enseignants', 'Frais de scolarité']) {
       expect(screen.getAllByRole('link', { name: nom }).length).toBeGreaterThan(0);
     }
-    expect(screen.queryByRole('link', { name: 'Mes documents' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Supports de cours' })).not.toBeInTheDocument();
   });
 
   it('sans rôle : message d’attente', async () => {
@@ -64,29 +65,47 @@ describe('Mon espace', () => {
   it('masque « Tous les modules » sans autre module', async () => {
     connecter(['etudiant']);
     rendre('/moi/notes');
-    expect((await screen.findAllByRole('heading', { name: 'Mes notes' })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('heading', { name: 'Notes et résultats' })).length).toBeGreaterThan(0);
     expect(screen.queryByRole('link', { name: 'Tous les modules' })).not.toBeInTheDocument();
   });
 
-  it('montre « Tous les modules » avec un module', async () => {
+  it('enseignant avec un module (chef de département) : les deux menus à la suite, sans « Tous les modules »', async () => {
     connecter(['enseignant'], [{ code: 'edt', libelle: 'Emploi du temps', niveaux: ['utilisateur'] }]);
     rendre('/moi/planning');
     expect(await screen.findByText('grille')).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Tous les modules' }).length).toBeGreaterThan(0);
+    const nav = screen.getAllByRole('navigation', { name: 'Navigation' })[0];
+    const moi = within(nav).getByRole('region', { name: 'Mon espace' });
+    const edt = within(nav).getByRole('region', { name: 'Emploi du temps' });
+    expect(within(moi).getByRole('link', { name: 'Cours et avancement' })).toHaveAttribute('href', '/moi/enseignements');
+    expect(within(edt).getByRole('link', { name: 'Planning des classes' })).toHaveAttribute('href', '/edt/planning');
+    expect(screen.queryByRole('link', { name: 'Tous les modules' })).not.toBeInTheDocument();
+  });
+
+  it('beaucoup d’espaces : les autres sections repliées, sans lien vers un écran des modules', async () => {
+    const user = userEvent.setup();
+    connecter(['enseignant'], ['edt', 'rh', 'finance'].map((code) => ({ code, libelle: code, niveaux: ['utilisateur'] })));
+    rendre('/moi/planning');
+    expect(await screen.findByText('grille')).toBeInTheDocument();
+    const nav = screen.getAllByRole('navigation', { name: 'Navigation' })[0];
+    const bouton = within(nav).getByRole('button', { name: 'Finance' });
+    expect(bouton).toHaveAttribute('aria-expanded', 'false');
+    await user.click(bouton);
+    expect(within(nav).getByRole('link', { name: 'Frais étudiants' })).toHaveAttribute('href', '/finance/frais');
+    expect(screen.queryByRole('link', { name: 'Tous les modules' })).not.toBeInTheDocument();
   });
 
   it('ouvre l’accueil par défaut pour un étudiant', async () => {
     connecter(['etudiant']);
     rendre('/moi');
-    expect(await screen.findByRole('heading', { name: /^(Bonjour|Bonsoir), U$/ })).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Accueil' }).length).toBeGreaterThan(0);
-    expect(screen.getByText('Moyenne du dernier semestre')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Semaine du / })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Vue d’ensemble' }).length).toBeGreaterThan(0);
+    expect(screen.getByText('Dernière moyenne')).toBeInTheDocument();
   });
 
   it('ouvre l’accueil par défaut pour un enseignant', async () => {
     connecter(['enseignant']);
     rendre('/moi');
-    expect(await screen.findByRole('heading', { name: /^(Bonjour|Bonsoir), U$/ })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /^Semaine du / })).toBeInTheDocument();
     expect(screen.getByText('Documents déposés')).toBeInTheDocument();
   });
 });

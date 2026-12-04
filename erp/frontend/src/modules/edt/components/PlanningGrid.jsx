@@ -7,28 +7,47 @@ import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import FullCalendar from '@fullcalendar/react';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
-import { AlertCircle, ChevronLeft, ChevronRight, CalendarDays, Clock } from '@/components/ui/icons';
+import { AlertCircle, ChevronLeft, ChevronRight, CalendarDays, Clock, Plus } from '@/components/ui/icons';
 import { Button } from '@/components/ui/button';
 import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import SeanceCard from './SeanceCard';
-import { vuePlanning } from '../lib/planning';
+import { calerSurHeures, vuePlanning } from '../lib/planning';
 
 // Options stables (hors du composant) : FullCalendar ne se re-rend pas à chaque rendu
 // de la grille. Sinon son adaptateur React appelle flushSync pendant notre rendu
 // (« flushSync was called from inside a lifecycle method »).
 const PLUGINS = [timeGridPlugin, interactionPlugin];
 const FORMAT_HEURE = { hour: '2-digit', minute: '2-digit', hour12: false };
+// Grisé de la pause de midi calé sur la ligne 13 h – 14 h, comme les cartes (calées sur les heures pleines).
 const HEURES_OUVREES = [
-  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '09:00', endTime: '11:00' },
-  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '11:15', endTime: '13:15' },
-  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '14:15', endTime: '16:15' },
+  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '09:00', endTime: '13:00' },
+  { daysOfWeek: [1, 2, 3, 4, 5, 6], startTime: '14:00', endTime: '17:00' },
 ];
-const JOURS_MASQUES = [0];
+// Semaine du lundi au samedi (le samedi est un jour de cours) ; seul le dimanche est masqué.
+const DIMANCHE = [0];
 const rendreSeance = (eventInfo) => <SeanceCard eventInfo={eventInfo} />;
+const rendreSeanceSansClasse = (eventInfo) => <SeanceCard eventInfo={eventInfo} afficherClasse={false} />;
+const FMT_JOUR = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' });
+
+/** Lien des séances en surnombre sur un créneau : « +2 séances ». */
+const rendrePlus = ({ num }) => (
+  <span className="flex h-full items-center justify-center px-1 text-xs font-medium">+{num}<span className="sr-only"> séance{num > 1 ? 's' : ''}</span></span>
+);
+
+/** En-tête de colonne : jour abrégé au-dessus du quantième, aujourd'hui dans une pastille verte. */
+const rendreEnTeteJour = ({ date, isToday }) => (
+  <span className="flex flex-col items-center gap-1 py-1">
+    <span className="text-xs font-medium capitalize text-muted-foreground">{FMT_JOUR.format(date).replace('.', '')}</span>
+    <span className={`chiffres flex size-8 items-center justify-center rounded-full text-base font-semibold ${isToday ? 'bg-primary text-primary-foreground' : 'text-foreground'}`}>
+      {date.getDate()}
+    </span>
+  </span>
+);
 
 /**
  * @param {{ events: Array, isLoading: boolean, isError: boolean, onEventClick: Function,
- *   onDateClick: Function, onEventDrop?: Function, onRangeChange?: Function }} props
+ *   onDateClick: Function, onEventDrop?: Function, onRangeChange?: Function, ajoutRapide?: boolean }} props
+ * `ajoutRapide` : un petit « + » apparaît sur le créneau libre survolé ; le toucher appelle `onDateClick`.
  * Les événements déplaçables portent `startEditable` ; `onEventDrop(info)` reçoit
  * l'objet FullCalendar (avec `revert()`), `onRangeChange({start, end})` la semaine affichée.
  */
@@ -40,6 +59,8 @@ export default function PlanningGrid({
   onDateClick,
   onEventDrop,
   onRangeChange,
+  afficherClasse = true,
+  ajoutRapide = false,
 }) {
   const calendarRef = useRef(null);
   const [currentViewRange, setCurrentViewRange] = useState({ start: null, end: null });
@@ -57,6 +78,34 @@ export default function PlanningGrid({
   const surClicSeance = useCallback((info) => rappels.current.onEventClick?.(info), []);
   const surClicCreneau = useCallback((info) => rappels.current.onDateClick?.(info), []);
   const surDepot = useCallback((info) => rappels.current.onEventDrop?.(info), []);
+
+  // « + » du créneau libre sous le pointeur : sa case (colonne du jour × ligne de l'heure), relative au cadre.
+  const cadreRef = useRef(null);
+  const [survol, setSurvol] = useState(null);
+  const suivrePointeur = (e) => {
+    if (!ajoutRapide || !cadreRef.current) return;
+    const sous = document.elementsFromPoint(e.clientX, e.clientY);
+    const col = sous.find((n) => n.matches?.('td.fc-timegrid-col[data-date]'));
+    const ligne = sous.find((n) => n.matches?.('td.fc-timegrid-slot-lane[data-time]'));
+    const surSeance = sous.some((n) => n.closest?.('.fc-timegrid-event'));
+    if (!col || !ligne || surSeance) { if (survol) setSurvol(null); return; }
+    const date = col.dataset.date;
+    const heure = ligne.dataset.time;
+    if (survol?.date === date && survol?.heure === heure) return;
+    const base = cadreRef.current.getBoundingClientRect();
+    const c = col.getBoundingClientRect();
+    const l = ligne.getBoundingClientRect();
+    setSurvol({ date, heure, left: c.left - base.left, top: l.top - base.top, width: c.width, height: l.height });
+  };
+  const ajouterIci = () => {
+    if (!survol) return;
+    const [a, m, j] = survol.date.split('-').map(Number);
+    const [h, min] = survol.heure.split(':').map(Number);
+    rappels.current.onDateClick?.({ date: new Date(a, m - 1, j, h, min) });
+    setSurvol(null);
+  };
+  const libelleAjout = survol && `Ajouter une séance le ${new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
+    .format(new Date(`${survol.date}T00:00:00`))} à ${survol.heure.slice(0, 5)}`;
 
   const handlePrev = () => { getCalendarApi()?.prev(); };
   const handleNext = () => { getCalendarApi()?.next(); };
@@ -104,6 +153,9 @@ export default function PlanningGrid({
   }, [majPeriode]);
 
   // Séances de la période affichée.
+  // Cartes calées sur les lignes d'heure (heures réelles écrites sur la carte) ; les totaux restent exacts.
+  const evenementsAffiches = useMemo(() => events.map(calerSurHeures), [events]);
+
   const seancesPeriode = useMemo(() => {
     if (!currentViewRange.start || !currentViewRange.end) return [];
     return events.filter((e) => {
@@ -187,17 +239,44 @@ export default function PlanningGrid({
         .fc-theme-custom { --fc-border-color: hsl(var(--border)); --fc-today-bg-color: hsl(var(--primary) / 0.04); --fc-page-bg-color: transparent; }
         /* Fond opaque sous les cartes de séance (teinte translucide) : sinon le bleu par défaut de FullCalendar transparaît. */
         .fc-theme-custom { --fc-event-bg-color: hsl(var(--card)); --fc-event-border-color: transparent; }
-        .fc-theme-custom .fc-col-header-cell-cushion { color: hsl(var(--foreground)); font-size: 0.8rem; font-weight: 600; text-transform: capitalize; padding: 10px 4px; }
-        .fc-theme-custom .fc-timegrid-slot-label-cushion { color: hsl(var(--muted-foreground)); font-size: 0.75rem; }
+        .fc-theme-custom .fc-col-header-cell-cushion { padding: 6px 4px; }
+        .fc-theme-custom .fc-timegrid-slot-label-cushion { color: hsl(var(--muted-foreground)); font-size: 0.75rem; padding-right: 8px; }
+        /* Une ligne par heure, de 64 px (2 h = 128 px).
+           « .fc » en plus : passe devant la règle de FullCalendar (.fc .fc-timegrid-slot { height: 1.5em }) ;
+           line-height fixé, sinon la ligne de texte impose sa propre hauteur. */
+        .fc-theme-custom .fc .fc-timegrid-slot { height: 4rem; line-height: 1rem; }
+        /* Chaque heure est écrite SUR son trait, qui traverse toute la semaine : une carte 9 h – 11 h va du
+           trait « 09:00 » au trait « 11:00 ». La première heure, au bord haut, reste juste sous le trait. */
+        .fc-theme-custom .fc .fc-timegrid-slot-label { vertical-align: top; border-top-color: transparent; }
+        .fc-theme-custom .fc .fc-timegrid-slot-label-cushion { position: relative; top: -0.5rem; padding: 0 8px 0 4px; background: hsl(var(--card)); }
+        .fc-theme-custom .fc .fc-timegrid-slots tr:first-child .fc-timegrid-slot-label-cushion { top: 0; }
+        /* Cartes de séance détachées des bords de colonne, sans l'ombre par défaut de FullCalendar. */
+        .fc-theme-custom .fc-timegrid-col-events { margin: 0 6px; }
+        /* Fond opaque arrondi comme la carte : la teinte translucide du type ne laisse pas voir les zones grisées. */
+        .fc-theme-custom .fc-timegrid-event, .fc-theme-custom .fc-timegrid-event-harness-inset .fc-timegrid-event { box-shadow: none; background: hsl(var(--card)); border-radius: 0.5rem; }
+        .fc-theme-custom .fc-timegrid-event .fc-event-main { padding: 1px 0; }
         .fc-theme-custom .fc-timegrid-now-indicator-line { border-color: hsl(var(--destructive)); }
         .fc-theme-custom .fc-timegrid-now-indicator-arrow { border-left-color: hsl(var(--destructive)); }
         .fc-theme-custom .fc-scrollgrid { border-radius: 0.5rem; overflow: hidden; }
         /* Creneaux hors cours (pause & hors horaires) */
-        .fc-theme-custom .fc-non-business { background-color: hsl(var(--muted) / 0.45); }
-        /* Slot de pause : on cible la ligne 13h15-14h15 via CSS d'heure */
-        .fc-theme-custom .fc-timegrid-slot[data-time="13:15:00"] .fc-timegrid-slot-label { color: hsl(var(--warning)); }
+        .fc-theme-custom .fc-non-business { background-color: hsl(var(--muted) / 0.3); }
+        /* Séances simultanées : côte à côte, séparées d'un petit espace. */
+        .fc-theme-custom .fc-timegrid-event-harness + .fc-timegrid-event-harness > .fc-timegrid-event { margin-left: 4px; }
+        /* Carte étroite (deux séances au même créneau, vue jour sur mobile) : l'essentiel seulement. */
+        .fc-theme-custom .carte-seance { container-type: inline-size; }
+        @container (max-width: 120px) {
+          .carte-seance { padding-left: 6px; padding-right: 6px; }
+          .carte-seance .seance-fin, .carte-seance .seance-detail, .carte-seance .seance-badges { display: none; }
+          .carte-seance .seance-titre { font-size: 0.75rem; -webkit-line-clamp: 3; hyphens: auto; overflow-wrap: normal; }
+          .carte-seance .seance-classe { padding-left: 4px; padding-right: 4px; font-size: 10px; }
+        }
+        /* Au-delà de trois séances au même créneau : lien « +N » vers la liste du créneau. */
+        .fc-theme-custom .fc-timegrid-more-link { background: hsl(var(--muted)); color: hsl(var(--foreground)); border-radius: 0.5rem; box-shadow: none; }
+        .fc-theme-custom .fc-more-popover { border-radius: 0.75rem; overflow: hidden; }
+        .fc-theme-custom .fc-more-popover .fc-popover-body { min-width: 220px; }
       `}</style>
 
+      <div ref={cadreRef} className="relative" onMouseMove={suivrePointeur} onMouseLeave={() => setSurvol(null)}>
       <FullCalendar
         ref={calendarRef}
         plugins={PLUGINS}
@@ -205,18 +284,22 @@ export default function PlanningGrid({
         locale="fr"
         headerToolbar={false}
         slotMinTime="09:00:00"
-        slotMaxTime="16:30:00"
-        slotDuration="00:15:00"
+        slotMaxTime="17:00:00"
+        slotDuration="01:00:00"
         slotLabelInterval="01:00:00"
         slotLabelFormat={FORMAT_HEURE}
         allDaySlot={false}
+        slotEventOverlap={false}
+        eventMaxStack={3}
+        moreLinkContent={rendrePlus}
         weekends={true}
-        hiddenDays={JOURS_MASQUES}
+        hiddenDays={DIMANCHE}
+        dayHeaderContent={rendreEnTeteJour}
         nowIndicator={true}
         height="auto"
         businessHours={HEURES_OUVREES}
-        events={events}
-        eventContent={rendreSeance}
+        events={evenementsAffiches}
+        eventContent={afficherClasse ? rendreSeance : rendreSeanceSansClasse}
         eventClick={surClicSeance}
         dateClick={surClicCreneau}
         editable={Boolean(onEventDrop)}
@@ -225,6 +308,16 @@ export default function PlanningGrid({
         snapDuration="00:15:00"
         datesSet={handleDatesSet}
       />
+      {ajoutRapide && survol && (
+        <div aria-hidden={false} className="pointer-events-none absolute z-10 flex items-center justify-center rounded-md border border-dashed border-primary/40 bg-primary/5"
+          style={{ left: survol.left + 2, top: survol.top + 2, width: survol.width - 4, height: survol.height - 4 }}>
+          <button type="button" onClick={ajouterIci} aria-label={libelleAjout} title={libelleAjout}
+            className="pointer-events-auto flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <Plus className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      </div>
     </div>
   );
 }

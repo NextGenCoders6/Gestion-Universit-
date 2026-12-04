@@ -79,7 +79,12 @@ class Note(ModeleValide):
     def calculer(self):
         """Moyenne de l'EC (règles de l'ancienne scolarité) ; None tant qu'elle n'est pas saisie."""
         if self.est_absent:
-            return 0.0
+            # Absent en session : normale = 0. Le rattrapage reste possible (clean() l'admet) et se calcule
+            # avec la même formule, un devoir manquant comptant 0.
+            if self.note_sr is None:
+                return 0.0
+            d = float(self.note_devoir) if self.note_devoir is not None else 0.0
+            return round(max(0.0, (d + 2 * float(self.note_sr)) / 3), 2)
         if self.note_devoir is None or self.note_session is None:
             return None
         d, s = float(self.note_devoir), float(self.note_session)

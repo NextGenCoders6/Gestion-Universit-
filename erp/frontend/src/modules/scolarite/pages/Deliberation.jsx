@@ -2,6 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, CheckCircle2, FileSpreadsheet, Printer } from '@/components/ui/icons';
+import InviteSelection from '@/components/shared/InviteSelection';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
 import { confirmer } from '@/lib/confirmer';
@@ -9,11 +10,14 @@ import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
-import { couleurDecision, note, optionsClasses } from '../lib/format';
+import TableauDeliberation from '../components/TableauDeliberation';
 import { pluriel } from '@/lib/texte';
 import { classeTon } from '@/lib/tons';
+import useAuthStore from '@/store/authStore';
+import SelecteurClasse from '@/components/shared/SelecteurClasse';
 
 export default function Deliberation() {
+  const anneeCourante = useAuthStore((state) => state.user?.annee_courante);
   const { toast } = useToast();
   const client = useQueryClient();
   const classes = useClasses();
@@ -87,12 +91,17 @@ export default function Deliberation() {
         )}
       </PageHeader>
       <div className="grid gap-3 sm:grid-cols-2 lg:max-w-2xl">
-        <Selecteur id="classe" label="Classe" valeur={classe} options={optionsClasses(classes.data)}
+        <SelecteurClasse id="classe" valeur={classe} classes={classes.data} anneeCourante={anneeCourante}
           onChange={(v) => choisir({ classe: v, semestre: '' })} />
         <Selecteur id="semestre" label="Semestre" valeur={semestre}
           options={(classeChoisie?.semestres ?? []).map((s) => ({ valeur: s, libelle: s }))}
           onChange={(v) => choisir({ semestre: v })} />
       </div>
+      {!(classe && semestre) && (
+        <InviteSelection icone={FileSpreadsheet} titre={classe ? 'Choisissez le semestre' : 'Choisissez une classe, puis le semestre'}>
+          Les résultats se calculent en direct à partir des notes saisies ; vous pourrez ensuite les enregistrer, les exporter en Excel ou imprimer le procès-verbal.
+        </InviteSelection>
+      )}
       {resultat.isLoading && <p className="text-sm text-muted-foreground">Calcul en cours…</p>}
       {resultat.isError && <p className="text-sm text-destructive">{erreursServeur(resultat.error).global}</p>}
       {d && (
@@ -107,46 +116,7 @@ export default function Deliberation() {
               </span>
             )}
           </div>
-          <div className="carte overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
-                <tr>
-                  <th className="px-2 py-2">Rang</th>
-                  <th className="px-3 py-2 text-left">Étudiant</th>
-                  {d.ues.map((u) => <th key={u.id} className="px-2 py-2" title={u.libelle}>{u.code}</th>)}
-                  <th className="px-2 py-2">Moyenne</th>
-                  <th className="px-2 py-2">Crédits</th>
-                  <th className="px-2 py-2">Décision</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.lignes.length === 0 && (
-                  <tr><td colSpan={d.ues.length + 5} className="px-3 py-8 text-center text-muted-foreground">Aucun étudiant inscrit.</td></tr>
-                )}
-                {d.lignes.map((l) => (
-                  <tr key={l.inscription} className="border-t border-border">
-                    <td className="px-2 py-1.5 text-center">{l.rang}</td>
-                    <td className="px-3 py-1.5">
-                      <div className="font-medium">{l.nom_complet}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {l.matricule}{l.ecs_non_saisis.length > 0 && ` · non saisi : ${l.ecs_non_saisis.join(', ')}`}
-                      </div>
-                    </td>
-                    {l.ues.map((u) => (
-                      <td key={u.id} className={`px-2 py-1.5 text-center ${u.validee ? '' : 'text-destructive'}`}>{note(u.moyenne_ue)}</td>
-                    ))}
-                    <td className="px-2 py-1.5 text-center font-semibold">{note(l.moyenne)}</td>
-                    <td className="px-2 py-1.5 text-center">{l.credits_valides}/{l.credits_totaux}</td>
-                    <td className="px-2 py-1.5 text-center">
-                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${couleurDecision(l.decision)}`}>{l.decision}</span>
-                      {l.mention !== 'NÉANT' && <div className="text-xs text-muted-foreground">{l.mention}</div>}
-                      {l.eliminatoire && <div className="text-xs text-destructive">note éliminatoire</div>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <TableauDeliberation d={d} />
         </>
       )}
     </div>

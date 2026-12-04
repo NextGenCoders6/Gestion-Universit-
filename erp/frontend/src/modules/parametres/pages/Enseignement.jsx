@@ -5,6 +5,7 @@ import RessourceCrud from '../components/RessourceCrud';
 const SEMESTRES = Array.from({ length: 10 }, (_, i) => ({ valeur: `S${i + 1}`, libelle: `Semestre ${i + 1}` }));
 
 const CONFIG_UES = {
+  filtres: [{ cle: 'semestre', label: 'Semestre' }],
   ressource: 'ues', libelleNouveau: 'Nouvelle UE', libelleLigne: (u) => u.code ?? 'l’UE',
   colonnes: [
     { key: 'code', label: 'Code' },
@@ -25,13 +26,14 @@ const CONFIG_UES = {
 };
 
 const CONFIG_ECS = {
+  filtres: [{ cle: 'ue_code', label: 'UE' }, { cle: 'departement_libelle', label: 'Département' }],
   ressource: 'ecs', libelleNouveau: 'Nouvel EC', libelleLigne: (e) => e.code ?? 'l’EC',
   colonnes: [
     { key: 'code', label: 'Code' },
     { key: 'libelle', label: 'Intitulé' },
     { key: 'ue_code', label: 'UE' },
     { key: 'credits', label: 'Crédits' },
-    { key: 'heures_total', label: 'Heures', render: (e) => `${e.heures_total} h (CM ${e.heures_cm} · TD ${e.heures_td} · TP ${e.heures_tp})` },
+    { key: 'heures_total', label: 'Heures', render: (e) => `${e.heures_total} h (CM ${e.heures_cm}, TD ${e.heures_td}, TP ${e.heures_tp})` },
     { key: 'departement_libelle', label: 'Département' },
   ],
   champs: [

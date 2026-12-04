@@ -42,8 +42,16 @@ class InscriptionSerializer(serializers.ModelSerializer):
             self.fields['type'].read_only = True
 
     def create(self, donnees):
-        return inscrire(donnees['etudiant'], donnees['classe'], type=donnees.get('type', 'reinscription'),
-                        date=donnees.get('date_inscription'))
+        with transaction.atomic():
+            inscription = inscrire(donnees['etudiant'], donnees['classe'], type=donnees.get('type', 'reinscription'),
+                                   date=donnees.get('date_inscription'))
+            # Comme la promotion : s'inscrire pour une année clôt les inscriptions encore actives des années
+            # précédentes (redoublant, diplômé qui poursuit en master). Une année archivée reste figée.
+            Inscription.objects.filter(
+                etudiant=inscription.etudiant, statut='active', annee__statut='active',
+                annee__date_debut__lt=inscription.annee.date_debut,
+            ).update(statut='terminee')
+        return inscription
 
 
 class InscriptionCouranteSerializer(serializers.ModelSerializer):

@@ -24,6 +24,23 @@ export function evenementsDepuisSeances(seances = [], { modifiable = false } = {
 }
 
 /**
+ * Place d'une séance dans la grille, calée sur les lignes d'heure : début ramené à l'heure pleine,
+ * durée arrondie à l'heure (1 h au moins). Une séance 9 h – 11 h 15 occupe les lignes 9 h – 11 h,
+ * 11 h 15 – 13 h 15 occupe 11 h – 13 h. Les heures réelles restent dans extendedProps (affichées
+ * sur la carte) ; une séance déplaçable garde sa place exacte, le glisser-déposer en dépend.
+ */
+export function calerSurHeures(evenement) {
+  if (evenement.startEditable) return evenement;
+  const debut = new Date(evenement.start);
+  const fin = new Date(evenement.end);
+  if (Number.isNaN(debut.getTime()) || Number.isNaN(fin.getTime())) return evenement;
+  const heures = Math.max(1, Math.round((fin - debut) / 3600000));
+  const cale = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate(), debut.getHours());
+  const jusqua = new Date(cale.getTime() + heures * 3600000);
+  return { ...evenement, start: cale, end: jusqua };
+}
+
+/**
  * Enregistre le nouveau créneau d'une séance déplacée. En cas de refus, la
  * séance revient à sa place et le message du serveur est affiché.
  */

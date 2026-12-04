@@ -4,7 +4,7 @@
 @tailwind utilities;
 
 @layer base {
-  /* Thème « institutionnel premium » : toile gris chaud, cartes blanches en léger relief,
+  /* Thème « institutionnel premium » : pages sur fond blanc, cartes blanches détachées par un filet,
      neutres chauds, vert UCCB (#0B7A3E) en primaire. Chaque module pose sa couleur
      d'accent dans --module (voir app/modules.js → couleur). */
   :root {
@@ -16,9 +16,10 @@
     --uccb-rouge: 350 85% 42%;
     /* Vert éclairci de la bande tricolore sur fond vert foncé (barre latérale). */
     --uccb-vert-clair: 147.6 60% 45%;
-    --canvas: 40 14% 97%;
-    /* Toile vert sauge du launchpad et de « Mon espace » (voir app/modules.js). */
-    --canvas-sauge: 105 12% 93%;
+    /* Fond des pages : blanc (demande de novembre 2026 : plus épuré que l'ancienne toile gris chaud). */
+    --canvas: 0 0% 100%;
+    /* Fond du launchpad et de « Mon espace » (voir app/modules.js) : blanc aussi en clair. */
+    --canvas-sauge: 0 0% 100%;
     --background: 0 0% 100%;
     --foreground: 222 28% 12%;
     --primary: 147.6 83.4% 26.1%;
@@ -112,7 +113,7 @@
 @layer components {
   /* Carte de contenu : la brique visuelle de tous les écrans. */
   .carte {
-    @apply rounded-xl border border-border/70 bg-card shadow-card;
+    @apply rounded-xl border border-border bg-card shadow-card;
   }
   /* Échelle des titres (Inter) : page, section, carte. */
   .titre-page {
@@ -135,7 +136,7 @@
     font-variant-numeric: tabular-nums;
   }
   .carte-interactive {
-    @apply carte transition-all duration-200 hover:-translate-y-0.5 hover:border-border hover:shadow-card-hover;
+    @apply carte transition-[border-color,box-shadow] duration-150 hover:border-foreground/20 hover:shadow-card-hover;
   }
 }
 
@@ -146,5 +147,131 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  /* Barre de défilement fine et discrète : sans rail blanc ni flèches, le pouce seul,
+     teinté selon le fond (variable --pouce). Plus visible au survol. */
+  .defilement-discret {
+    --pouce: hsl(var(--foreground) / 0.18);
+    --pouce-survol: hsl(var(--foreground) / 0.32);
+    scrollbar-width: thin;
+    scrollbar-color: var(--pouce) transparent;
+  }
+  .defilement-discret::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .defilement-discret::-webkit-scrollbar-track,
+  .defilement-discret::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .defilement-discret::-webkit-scrollbar-button {
+    display: none;
+  }
+  .defilement-discret::-webkit-scrollbar-thumb {
+    background-color: var(--pouce);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  .defilement-discret:hover::-webkit-scrollbar-thumb {
+    background-color: var(--pouce-survol);
+  }
+  /* Sur la barre latérale sombre : pouce clair. */
+  .defilement-sombre {
+    --pouce: rgb(255 255 255 / 0.16);
+    --pouce-survol: rgb(255 255 255 / 0.3);
+  }
+}
+
+/* Listes déroulantes (<select> de ListeDeroulante) : là où le navigateur le permet (Chrome, Edge
+   récents : `appearance: base-select`), la liste ouverte est habillée comme les panneaux de l'app,
+   au lieu du menu gris du système : carte arrondie, ombre douce, options aérées, survol discret,
+   option choisie en vert avec sa coche. Ailleurs, le menu natif reste (même comportement). */
+@supports (appearance: base-select) {
+  .liste-deroulante,
+  .liste-deroulante::picker(select) {
+    appearance: base-select;
+  }
+  .liste-deroulante {
+    display: flex;
+    align-items: center;
+  }
+  .liste-deroulante::picker-icon {
+    display: none; /* la flèche de ListeDeroulante suffit */
+  }
+  .liste-deroulante::picker(select) {
+    margin-block: 6px;
+    min-width: anchor-size(width);
+    max-height: min(20rem, 60vh);
+    padding: 6px;
+    border: 1px solid hsl(var(--border));
+    border-radius: 0.75rem;
+    background: hsl(var(--popover));
+    color: hsl(var(--popover-foreground));
+    box-shadow: 0 10px 30px -12px hsl(var(--foreground) / 0.25), 0 2px 6px -2px hsl(var(--foreground) / 0.08);
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.18) transparent;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.12s ease-out, translate 0.12s ease-out, display 0.12s allow-discrete, overlay 0.12s allow-discrete;
+  }
+  .liste-deroulante:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    .liste-deroulante:open::picker(select) {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+  .liste-deroulante option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.625rem;
+    border-radius: 0.5rem;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.1s;
+  }
+  .liste-deroulante option:hover,
+  .liste-deroulante option:focus-visible {
+    background: hsl(var(--muted));
+    outline: none;
+  }
+  .liste-deroulante option:checked {
+    background: hsl(var(--primary) / 0.1);
+    color: hsl(var(--primary));
+    font-weight: 500;
+  }
+  .liste-deroulante option::checkmark {
+    order: 1;
+    margin-left: auto;
+    content: '✓';
+    font-weight: 600;
+  }
+  .liste-deroulante option:not(:checked)::checkmark {
+    visibility: hidden;
+  }
+  .liste-deroulante option:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .liste-deroulante optgroup {
+    padding-top: 0.25rem;
+  }
+  .liste-deroulante optgroup + optgroup {
+    margin-top: 0.25rem;
+    border-top: 1px solid hsl(var(--border));
+  }
+  .liste-deroulante optgroup legend {
+    padding: 0.5rem 0.625rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: hsl(var(--muted-foreground));
   }
 }

@@ -1,6 +1,6 @@
 /**
- * Signature de la marque : bande vert / or / rouge UCCB. Réservée à la page de connexion,
- * au haut de la barre latérale et à l'en-tête du launchpad (docs/identite-visuelle.md).
+ * Signature de la marque : bande vert / or / rouge UCCB. Réservée à la page de connexion
+ * (docs/identite-visuelle.md) ; retirée de la barre latérale et du launchpad, jugée trop chargée.
  */
 import { cn } from '@/lib/utils';
 

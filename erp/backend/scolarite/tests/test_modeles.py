@@ -34,6 +34,16 @@ class FormuleTests(TestCase):
         self.assertEqual(n.calculer(), 0.0)
         self.assertEqual(n.moyenne, Decimal('0'))
 
+    def test_rattrapage_d_un_absent_retenu(self):
+        # Absent en session : normale = 0 ; SR (8 + 2×14)/3 = 12.
+        n = noter(self.i, self.m.algo, devoir=8, sr=14, absent=True)
+        self.assertEqual(n.calculer(), 12.0)
+        self.assertEqual(n.moyenne, Decimal('12.00'))
+
+    def test_rattrapage_d_un_absent_sans_devoir(self):
+        # Sans devoir, le devoir compte 0 : (0 + 2×15)/3 = 10.
+        self.assertEqual(noter(self.i, self.m.algo, sr=15, absent=True).calculer(), 10.0)
+
     def test_non_saisi_sans_moyenne(self):
         self.assertIsNone(self.i.notes.get(ec=self.m.algo).moyenne)
         n = noter(self.i, self.m.algo, devoir=12)

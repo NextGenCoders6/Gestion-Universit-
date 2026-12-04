@@ -7,7 +7,7 @@ export default function Enseignants() {
   return (
     <ListeFiches role="enseignant" titre="Enseignants" lister={api.listerEnseignants}
       colonnes={[
-        { key: 'departement', label: 'Département', render: (e) => `${e.departement_libelle} (${e.faculte})${e.est_chef ? ' · chef' : ''}` },
+        { key: 'departement', label: 'Département', render: (e) => `${e.departement_libelle} (${e.faculte})${e.est_chef ? ', chef' : ''}` },
         { key: 'grade', label: 'Grade', render: (e) => e.grade || '—' },
       ]}
       filtres={[

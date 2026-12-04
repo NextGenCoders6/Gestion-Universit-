@@ -8,7 +8,7 @@ async function connecter(page, identifiant) {
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe', { exact: true }).fill(MDP);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 
 const demain = () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };

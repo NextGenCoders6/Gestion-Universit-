@@ -22,7 +22,7 @@ function rendre() {
 async function remplir(user, { confirmation = 'Etudiant-UCCB-2026!' } = {}) {
   await user.type(screen.getByLabelText('Matricule'), 'UCCB26MOUDI00001');
   await user.type(screen.getByLabelText('E-mail'), 'divine@example.org');
-  await user.type(screen.getByLabelText('Date de naissance'), '2006-03-14');
+  await user.type(screen.getByLabelText('Date de naissance'), '14/03/2006');
   await user.type(screen.getByLabelText('Mot de passe'), 'Etudiant-UCCB-2026!');
   await user.type(screen.getByLabelText('Confirmer le mot de passe'), confirmation);
   await user.click(screen.getByRole('button', { name: 'Activer mon compte' }));

@@ -28,7 +28,7 @@ function Semestre({ s, onReleve, secretariat }) {
           {resultat ? (
             <>
               <span className={`rounded px-2 py-0.5 text-xs font-semibold ${couleurDecision(resultat.decision)}`}>{resultat.decision}</span>
-              <span>{note(resultat.moyenne)} / 20 · {resultat.credits_obtenus}/{resultat.credits_totaux} crédits · rang {resultat.rang}</span>
+              <span>{note(resultat.moyenne)} / 20, {resultat.credits_obtenus}/{resultat.credits_totaux} crédits, rang {resultat.rang}</span>
               {secretariat && <Button size="sm" variant="outline" onClick={onReleve}><Printer /> Relevé PDF</Button>}
             </>
           ) : <span className="text-muted-foreground">En attente de délibération</span>}
@@ -94,7 +94,7 @@ export default function FicheEtudiant() {
       <Link to=".." relative="path" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> Tous les étudiants
       </Link>
-      <PageHeader titre={p.nom_complet} description={`Matricule ${e.matricule} · ${e.a_un_compte ? 'compte activé' : 'compte non activé'}`}>
+      <PageHeader titre={p.nom_complet} description={`Matricule ${e.matricule}, ${e.a_un_compte ? 'compte activé' : 'compte non activé'}`}>
         {secretariat && (
           <Button variant="outline" onClick={() => telecharger(`/scolarite/etudiants/${id}/attestation.pdf`, params, `attestation-${e.matricule}.pdf`)}>
             <FileText /> Attestation PDF
@@ -128,7 +128,7 @@ export default function FicheEtudiant() {
                 <li key={i.id}>
                   <button type="button" className={`w-full rounded px-2 py-1 text-left hover:bg-muted ${String(i.annee) === annee ? 'bg-muted' : ''}`}
                     onClick={() => setAnnee(String(i.annee))}>
-                    {i.classe_libelle} <span className="text-muted-foreground">· {i.type === 'premiere' ? 'première inscription' : 'réinscription'} · {i.statut}</span>
+                    {i.classe_libelle}<span className="text-muted-foreground">, {i.type === 'premiere' ? 'première inscription' : 'réinscription'}, {i.statut}</span>
                   </button>
                 </li>
               ))}

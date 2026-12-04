@@ -39,6 +39,24 @@ describe('Contrôles de formulaire communs', () => {
   );
 });
 
+describe('Typographie', () => {
+  // Charte : pas de libellés en majuscules espacées (en-têtes de tableau compris), casse de phrase.
+  it.each(fichiersSources(DOSSIERS_SURVEILLES).filter((f) => !f.endsWith('/LoginPage.jsx')))(
+    '%s : pas de majuscules espacées', (fichier) => {
+      expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toMatch(/\buppercase\b[^"'`]*\btracking-(?:wide|wider|widest)\b/);
+    },
+  );
+});
+
+describe('Champs de date', () => {
+  // Saisie à la française quelle que soit la langue du navigateur : jamais d'<input type="date"> natif visible.
+  it.each(fichiersSources(DOSSIERS_SURVEILLES).filter((f) => !f.endsWith('/saisie-date.jsx') && !f.endsWith('/Formulaire.jsx')))(
+    '%s : dates via Input ou SaisieDate', (fichier) => {
+      expect(fs.readFileSync(path.resolve(process.cwd(), fichier), 'utf8')).not.toMatch(/<input[^>]*type=["'](?:date|time|month)["']/);
+    },
+  );
+});
+
 describe('Polices', () => {
   it('aucune police chargée depuis Google Fonts', () => {
     const html = fs.readFileSync(path.resolve(process.cwd(), 'index.html'), 'utf8');

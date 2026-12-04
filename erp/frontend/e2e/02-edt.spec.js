@@ -7,21 +7,22 @@ async function connecter(page, identifiant) {
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe', { exact: true }).fill(MDP);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 
 test('le référent crée puis publie une séance de L1 MIP', async ({ page }) => {
   await connecter(page, 'referent');
   await page.getByRole('main').getByRole('link', { name: /Emploi du temps/ }).click();
-  await page.getByRole('link', { name: 'Séances' }).click();
+  await page.getByRole('link', { name: 'Suivi des séances' }).click();
   await page.getByRole('button', { name: /Nouvelle séance/ }).click();
   const dialog = page.getByRole('dialog');
-  await dialog.getByLabel('Classe').selectOption({ label: 'L1 MIP — 2026-2027' });
-  await dialog.getByLabel('Élément constitutif').selectOption({ label: 'PROG1 — Programmation 1 (S1)' });
-  await dialog.getByLabel('Enseignant').selectOption({ label: 'NKOUNKOU Arsène (Informatique)' });
+  await dialog.getByLabel('Classe').selectOption({ label: 'L1 MIP' });
+  await dialog.getByLabel('Matière').selectOption({ label: 'Programmation 1 (PROG1, S1)' });
+  const enseignant = dialog.getByLabel('Enseignant');
+  const option = enseignant.locator('option', { hasText: 'NKOUNKOU Arsène' });
+  await enseignant.selectOption(await option.getAttribute('value'));
   await dialog.getByLabel('Date').fill('2026-11-07');           // un samedi libre
-  await dialog.getByLabel('Début').fill('09:00');
-  await dialog.getByLabel('Fin').fill('11:00');
+  await dialog.getByRole('radio', { name: '09:00 – 11:00' }).click();
   await dialog.getByRole('button', { name: 'Enregistrer' }).click();
   await expect(dialog).toBeHidden();
 
@@ -41,7 +42,7 @@ test('le chef Informatique ne voit pas les classes de L1', async ({ page }) => {
 test("l'enseignante voit ses séances dans Mon espace", async ({ page, request }) => {
   await connecter(page, 'enseignant');
   await page.getByRole('main').getByRole('link', { name: /Mon espace/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Mon planning' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mon emploi du temps' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Semaine suivante' })).toBeVisible();
   // La grille affiche la semaine courante ; les séances de démonstration sont en octobre 2026 :
   // on vérifie qu'elles sont bien servies à l'enseignante par l'API du planning personnel.
@@ -51,7 +52,7 @@ test("l'enseignante voit ses séances dans Mon espace", async ({ page, request }
   const seances = await r.json();
   expect(seances.some((x) => x.ec_code === 'ALGO1')).toBe(true);
   expect(seances.every((x) => x.enseignant_nom === 'MBEMBA Christelle')).toBe(true);
-  await page.getByRole('link', { name: 'Mes enseignements' }).click();
+  await page.getByRole('link', { name: 'Cours et avancement' }).click();
   await expect(page.getByText(/BDD — Bases de données/)).toBeVisible();
 });
 

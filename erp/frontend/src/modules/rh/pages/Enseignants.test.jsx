@@ -50,7 +50,7 @@ describe('RH — enseignants', () => {
     await user.selectOptions(dialog.getByLabelText(/^Genre/), 'M');
     await user.selectOptions(dialog.getByLabelText(/^Département/), '1');
     await user.selectOptions(dialog.getByLabelText(/^Type de contrat/), 'vacataire');
-    await user.type(dialog.getByLabelText(/^Début du contrat/), '2026-09-01');
+    await user.type(dialog.getByLabelText(/^Début du contrat/), '01/09/2026');
     await user.type(dialog.getByLabelText(/^Taux horaire/), '6000');
     await user.click(dialog.getByRole('button', { name: 'Enregistrer' }));
     await waitFor(() => expect(api.creerEnseignant).toHaveBeenCalled());

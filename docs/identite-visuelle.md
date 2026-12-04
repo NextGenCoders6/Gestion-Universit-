@@ -28,12 +28,15 @@ Conception : `docs/superpowers/specs/2026-11-26-identite-visuelle-design.md`.
   toute taille sous 48 px (barre latérale, launchpad, favicon).
 - À côté du pictogramme, le nom s'écrit en Inter : « UCCB » en gras, la suite
   (« · ERP », nom de l'université) en poids normal et couleur atténuée.
+- Dans la barre latérale des modules, l'en-tête porte la marque seule : « UCCB » en gras,
+  « Université Catholique du Congo-Brazzaville » dessous (deux lignes au plus). Ni nom de
+  module (il est dans la barre du haut) ni « ERP », mot que les utilisateurs ne connaissent pas.
 
 ## Signature
 
 La bande tricolore vert / or / rouge (`components/shared/BandeTricolore.jsx`) est
-réservée à trois endroits : page de connexion, haut de la barre latérale, en-tête du
-launchpad. Nulle part ailleurs.
+réservée à la page de connexion. Nulle part ailleurs : elle a été retirée de la barre
+latérale et du launchpad (novembre 2026), où elle chargeait l'écran.
 
 ## Typographie
 

@@ -69,6 +69,7 @@ const ONGLETS_REFERENTIEL = [
   {
     code: 'departements', titre: 'Départements',
     config: {
+      filtres: [{ cle: 'faculte_code', label: 'Faculté' }],
       ressource: 'departements', libelleNouveau: 'Nouveau département', libelleLigne: (d) => d.libelle ?? 'le département',
       colonnes: [
         { key: 'libelle', label: 'Département' },
@@ -84,6 +85,7 @@ const ONGLETS_REFERENTIEL = [
   {
     code: 'portails', titre: 'Portails',
     config: {
+      filtres: [{ cle: 'faculte_code', label: 'Faculté' }],
       ressource: 'portails', libelleNouveau: 'Nouveau portail', libelleLigne: (p) => p.code ?? 'le portail',
       colonnes: [
         { key: 'code', label: 'Code' },
@@ -100,6 +102,7 @@ const ONGLETS_REFERENTIEL = [
   {
     code: 'filieres', titre: 'Filières',
     config: {
+      filtres: [{ cle: 'departement_libelle', label: 'Département' }],
       ressource: 'filieres', libelleNouveau: 'Nouvelle filière', libelleLigne: (f) => f.nom ?? 'la filière',
       colonnes: [
         { key: 'code', label: 'Code' },

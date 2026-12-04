@@ -9,9 +9,15 @@ import Champ from '@/components/shared/Champ';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
 import PageHeader from '@/components/shared/PageHeader';
+import BarreFiltres from '@/components/shared/BarreFiltres';
+import Selecteur from '@/components/shared/Selecteur';
+import { useFiltres } from '@/hooks/useFiltres';
+import { egal, optionsDistinctes } from '@/lib/filtrer';
 import { useToast } from '@/hooks/use-toast';
 import { confirmer } from '@/lib/confirmer';
 import { erreursServeur } from '@/lib/erreurs';
+import { LigneMobile, ListeMobile } from '@/components/shared/ListeMobile';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 import * as api from '@/modules/finance/api';
 import { echeancier } from '@/modules/finance/lib/echeancier';
 import { dateFr, fcfa } from '@/modules/finance/lib/format';
@@ -54,7 +60,7 @@ function TarifDialog({ tarif, annees, parcours, onFermer }) {
           {apercu.length === 0 ? <span className="text-muted-foreground">Renseignez le montant et l’année pour voir l’échéancier.</span> : (
             <>
               <p className="font-medium">{apercu.length} mensualités de {fcfa(apercu[0].montant)}{apercu[apercu.length - 1].montant !== apercu[0].montant && ` (la dernière : ${fcfa(apercu[apercu.length - 1].montant)})`}</p>
-              <p className="text-xs text-muted-foreground">{apercu.map((l) => `${moisFr(l.mois)} → ${dateFr(l.date_limite)}`).join(' · ')}</p>
+              <p className="text-xs text-muted-foreground">{apercu.map((l) => `${moisFr(l.mois)} avant le ${dateFr(l.date_limite)}`).join(', ')}</p>
             </>
           )}
         </div>
@@ -64,6 +70,8 @@ function TarifDialog({ tarif, annees, parcours, onFermer }) {
   );
 }
 
+const FILTRES = { annee: '', niveau: '' };
+
 export default function Tarifs() {
   const client = useQueryClient();
   const { toast } = useToast();
@@ -71,6 +79,10 @@ export default function Tarifs() {
   const annees = useQuery({ queryKey: ['annees'], queryFn: api.listerAnnees });
   const parcours = useQuery({ queryKey: ['parcours'], queryFn: api.listerParcours });
   const [edition, setEdition] = useState(null);
+  const etroit = useEcranEtroit();
+  const filtres = useFiltres(FILTRES);
+  const tous = tarifs.data ?? [];
+  const lignes = tous.filter((t) => egal(filtres.valeurs.annee, t.annee_libelle) && egal(filtres.valeurs.niveau, t.parcours_code));
   const supprimer = async (t) => {
     if (!(await confirmer({ titre: `Supprimer le tarif ${t.parcours_code} ${t.annee_libelle} ?`, description: 'Les dossiers déjà créés gardent leur montant.', libelleConfirmer: 'Supprimer', destructif: true }))) return;
     try { await api.supprimerTarif(t.id); client.invalidateQueries({ queryKey: ['tarifs'] }); } catch (e) {
@@ -82,17 +94,35 @@ export default function Tarifs() {
       <PageHeader titre="Tarifs" description="Frais de scolarité par année et par niveau, payables par mensualités.">
         <Button onClick={() => setEdition('nouveau')}><Plus /> Nouveau tarif</Button>
       </PageHeader>
+      <BarreFiltres actifs={filtres.actifs} nombre={lignes.length} total={tous.length} onEffacer={filtres.effacer} mot="tarif">
+        <Selecteur id="filtre-annee" label="Année" vide="Toutes" valeur={filtres.valeurs.annee} onChange={filtres.changer('annee')}
+          options={optionsDistinctes(tous, (t) => t.annee_libelle)} />
+        <Selecteur id="filtre-niveau" label="Niveau" vide="Tous" valeur={filtres.valeurs.niveau} onChange={filtres.changer('niveau')}
+          options={optionsDistinctes(tous, (t) => t.parcours_code)} />
+      </BarreFiltres>
+      {etroit ? (
+        <ListeMobile vide={filtres.actifs ? 'Aucun tarif ne correspond aux filtres.' : 'Aucun tarif.'}>
+          {lignes.map((t) => (
+            <LigneMobile key={t.id} titre={t.parcours_code} sousTitre={t.annee_libelle} montant={fcfa(t.montant)}
+              details={<span>{t.nombre_mensualites} × {fcfa(t.echeancier?.[0]?.montant)} dès {t.premier_mois}, le {t.jour_echeance}</span>}
+              actions={<>
+                <Button size="icon-sm" variant="ghost" aria-label={`Modifier ${t.parcours_code}`} onClick={() => setEdition(t)}><Pencil /></Button>
+                <Button size="icon-sm" variant="ghost" aria-label={`Supprimer ${t.parcours_code}`} className="text-destructive" onClick={() => supprimer(t)}><Trash2 /></Button>
+              </>} />
+          ))}
+        </ListeMobile>
+      ) : (
       <div className="carte overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
-          <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
+          <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground"><tr>
             <th className="px-3 py-2 text-left">Année</th><th className="px-3 py-2 text-left">Niveau</th><th className="px-3 py-2 text-right">Montant</th><th className="px-3 py-2 text-left">Modalité</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
-            {(tarifs.data ?? []).length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucun tarif.</td></tr>}
-            {(tarifs.data ?? []).map((t) => (
+            {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">{filtres.actifs ? 'Aucun tarif ne correspond aux filtres.' : 'Aucun tarif.'}</td></tr>}
+            {lignes.map((t) => (
               <tr key={t.id} className="border-t border-border">
                 <td className="px-3 py-1.5">{t.annee_libelle}</td><td className="px-3 py-1.5 font-medium">{t.parcours_code}</td>
-                <td className="px-3 py-1.5 text-right">{fcfa(t.montant)}</td>
+                <td className="chiffres whitespace-nowrap px-3 py-1.5 text-right">{fcfa(t.montant)}</td>
                 <td className="px-3 py-1.5 text-xs">{t.nombre_mensualites} × {fcfa(t.echeancier?.[0]?.montant)} à partir de {t.premier_mois}, le {t.jour_echeance} du mois suivant</td>
                 <td className="px-2 py-1.5 text-right whitespace-nowrap">
                   <Button size="icon-sm" variant="ghost" aria-label={`Modifier ${t.parcours_code}`} onClick={() => setEdition(t)}><Pencil /></Button>
@@ -103,6 +133,7 @@ export default function Tarifs() {
           </tbody>
         </table>
       </div>
+      )}
       {edition && <TarifDialog tarif={edition === 'nouveau' ? null : edition} annees={annees.data ?? []} parcours={parcours.data ?? []} onFermer={() => setEdition(null)} />}
     </div>
   );

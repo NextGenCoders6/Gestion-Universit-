@@ -21,7 +21,7 @@ export default function FicheRH({ id, cle, charger, retour, enseignant, infosRol
       <Link to=".." relative="path" className="inline-flex min-h-6 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" /> {retour}
       </Link>
-      <PageHeader titre={f.nom_complet} description={`Matricule ${f.matricule} · ${libelleContrat(f.contrat_en_cours)}`} />
+      <PageHeader titre={f.nom_complet} description={`Matricule ${f.matricule}, ${libelleContrat(f.contrat_en_cours)}`} />
       <dl className="grid grid-cols-2 gap-3 carte p-4 sm:grid-cols-4">
         <Info label="Genre">{p.genre === 'F' ? 'Féminin' : 'Masculin'}</Info>
         <Info label="Date de naissance">{p.date_naissance && dateFr(p.date_naissance)}</Info>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ArrowRightCircle } from '@/components/ui/icons';
+import InviteSelection from '@/components/shared/InviteSelection';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/hooks/use-toast';
 import { confirmer } from '@/lib/confirmer';
@@ -10,12 +11,17 @@ import { erreursServeur } from '@/lib/erreurs';
 import * as api from '../api';
 import Selecteur from '@/components/shared/Selecteur';
 import { useClasses, useSelection } from '../hooks';
-import { couleurDecision, optionsClasses } from '../lib/format';
+import { couleurDecision } from '../lib/format';
 import { pluriel } from '@/lib/texte';
 import { classeTon } from '@/lib/tons';
 import ListeDeroulante from '@/components/shared/ListeDeroulante';
+import useAuthStore from '@/store/authStore';
+import SelecteurClasse from '@/components/shared/SelecteurClasse';
+import { LigneMobile, ListeMobile } from '@/components/shared/ListeMobile';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 
 export default function Promotion() {
+  const anneeCourante = useAuthStore((state) => state.user?.annee_courante);
   const { toast } = useToast();
   const client = useQueryClient();
   const classes = useClasses();
@@ -28,6 +34,7 @@ export default function Promotion() {
     enabled: Boolean(classeChoisie),
   });
   const [coches, setCoches] = useState({});
+  const etroit = useEcranEtroit();
   const [filieres, setFilieres] = useState({});
   const [bilan, setBilan] = useState(null);
 
@@ -56,10 +63,15 @@ export default function Promotion() {
     <div className="space-y-4">
       <PageHeader titre="Promotion et orientation"
         description="Inscrit les étudiants choisis dans la classe du niveau suivant, l'année suivante. Les deux semestres doivent être délibérés.">
-        <Button onClick={valider} disabled={!nbChoisis || appliquer.isPending}><ArrowRightCircle /> Inscrire ({nbChoisis})</Button>
+        {donnees.data && <Button onClick={valider} disabled={!nbChoisis || appliquer.isPending}><ArrowRightCircle /> Inscrire ({nbChoisis})</Button>}
       </PageHeader>
-      <Selecteur id="classe" label="Classe" valeur={classe} options={optionsClasses(classes.data)} className="max-w-sm"
+      <SelecteurClasse id="classe" valeur={classe} classes={classes.data} anneeCourante={anneeCourante} className="max-w-sm"
         onChange={(v) => { setBilan(null); setCoches({}); setFilieres({}); choisir({ classe: v }); }} />
+      {!classeChoisie && (
+        <InviteSelection icone={ArrowRightCircle} titre="Choisissez une classe">
+          Ses étudiants s’affichent avec leur décision de fin d’année ; cochez ceux à inscrire dans la classe du niveau suivant.
+        </InviteSelection>
+      )}
       {donnees.isError && <p className="text-sm text-destructive">{erreursServeur(donnees.error).global}</p>}
       {classeChoisie && !l1 && donnees.data && !donnees.data.classe_cible && (
         <p className="text-sm text-warning">Aucune classe de niveau suivant pour l'année suivante (fin de cycle ou classe à créer dans Paramètres).</p>
@@ -70,10 +82,39 @@ export default function Promotion() {
           <ul className="list-disc pl-5">{bilan.ignores.map((x) => <li key={x.etudiant}>{x.motif}</li>)}</ul>
         </div>
       )}
-      {donnees.data && (
+      {donnees.data && etroit && (
+        <ListeMobile vide="Aucun étudiant.">
+          {etudiants.map((e) => (
+            <LigneMobile key={e.etudiant}
+              titre={!l1 ? (
+                <label className="flex items-start gap-2.5">
+                  <input type="checkbox" className="mt-0.5 size-5 shrink-0 accent-primary" aria-label={`Promouvoir ${e.nom_complet}`}
+                    disabled={e.statut !== 'active'} checked={Boolean(coches[e.etudiant])}
+                    onChange={(ev) => setCoches((c) => ({ ...c, [e.etudiant]: ev.target.checked }))} />
+                  <span>{e.nom_complet}</span>
+                </label>
+              ) : e.nom_complet}
+              sousTitre={<span className={!l1 ? 'pl-[1.875rem]' : ''}>{e.matricule}, {e.statut === 'active' ? 'en cours' : e.statut}</span>}
+              details={<span className={`flex flex-wrap gap-1 ${!l1 ? 'pl-[1.875rem]' : ''}`}>
+                {e.resultats.length === 0 ? <span>non délibéré</span> : e.resultats.map((r) => (
+                  <span key={r.semestre} className={`rounded px-1.5 py-0.5 text-xs font-semibold ${couleurDecision(r.decision)}`}>{r.semestre} {r.decision}</span>
+                ))}
+              </span>}>
+              {l1 && (
+                <ListeDeroulante compacte aria-label={`Filière de ${e.nom_complet}`} disabled={e.statut !== 'active'} className="w-full"
+                  value={filieres[e.etudiant] ?? ''} onChange={(ev) => setFilieres((f) => ({ ...f, [e.etudiant]: ev.target.value }))}>
+                  <option value="">Filière en L2…</option>
+                  {(donnees.data.filieres ?? []).map((f) => <option key={f.id} value={f.id}>{f.code} — {f.nom}</option>)}
+                </ListeDeroulante>
+              )}
+            </LigneMobile>
+          ))}
+        </ListeMobile>
+      )}
+      {donnees.data && !etroit && (
         <div className="carte overflow-x-auto">
           <table className="w-full min-w-[40rem] text-sm">
-            <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground">
+            <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground">
               <tr>
                 <th className="relative w-10 px-2 py-2"><span className="sr-only">Sélection</span></th>
                 <th className="px-3 py-2 text-left">Étudiant</th>

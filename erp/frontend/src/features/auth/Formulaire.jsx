@@ -3,6 +3,7 @@
 import { forwardRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Loader2 } from '@/components/ui/icons';
+import { SaisieDate } from '@/components/ui/saisie-date';
 import logoUccb from '@/assets/marque/logo-uccb.svg';
 
 const CHAMP = 'w-full h-[46px] box-border rounded-lg border border-input px-3.5 text-[16px] text-foreground bg-card '
@@ -13,7 +14,9 @@ export const Ligne = forwardRef(function Ligne({ id, label, type = 'text', erreu
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-foreground">{label}</label>
-      <input id={id} ref={ref} type={type} className={CHAMP} aria-invalid={erreur ? 'true' : undefined} {...props} />
+      {type === 'date'
+        ? <SaisieDate id={id} ref={ref} type="date" className={CHAMP} aria-invalid={erreur ? 'true' : undefined} {...props} />
+        : <input id={id} ref={ref} type={type} className={CHAMP} aria-invalid={erreur ? 'true' : undefined} {...props} />}
       {aide && !erreur && <p className="mt-1 text-xs text-muted-foreground">{aide}</p>}
       {erreur && <p className="mt-1 text-xs font-medium text-destructive">{erreur}</p>}
     </div>
@@ -27,7 +30,7 @@ export function CadrePublic({ titre, sousTitre, children }) {
         <div className="mb-6 flex items-center gap-3">
           <img src={logoUccb} alt="" className="size-12" />
           <div>
-            <h1 className="text-xl font-bold text-foreground">{titre}</h1>
+            <h1 className="text-xl font-semibold text-foreground">{titre}</h1>
             <p className="text-sm text-muted-foreground">{sousTitre}</p>
           </div>
         </div>
@@ -48,7 +51,7 @@ export function Alerte({ children }) {
 export function BoutonEnvoi({ envoi, children }) {
   return (
     <button type="submit" disabled={envoi}
-      className="flex h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary font-bold text-primary-foreground transition hover:brightness-95 disabled:opacity-60">
+      className="flex h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-primary-foreground transition hover:brightness-95 disabled:opacity-60">
       {envoi && <Loader2 className="size-4 animate-spin" />} {children}
     </button>
   );

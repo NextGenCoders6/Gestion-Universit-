@@ -1,18 +1,17 @@
-/** En-tête de l'accueil : date du jour en toutes lettres et salutation au prénom
- *  (le nom complet est déjà dans la barre du haut) ; nom complet faute de prénom connu. */
-import { dateLongue, salutation } from '@/lib/dates';
-import useAuthStore from '@/store/authStore';
+/** En-tête de l'accueil : la semaine en cours comme titre (le contexte, pas une salutation),
+ *  la date du jour dessous. Le nom de la personne est déjà dans la barre du haut. */
+import { dateLongue } from '@/lib/dates';
+
+const lundiDe = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() - ((d.getDay() + 6) % 7));
 
 export default function EnTeteAccueil() {
-  const user = useAuthStore((s) => s.user);
   const maintenant = new Date();
-  const nom = user?.prenom || user?.nom_complet || '';
+  const lundi = lundiDe(maintenant);
+  const titre = `Semaine du ${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long' }).format(lundi)}`;
   return (
-    <header className="space-y-1">
-      <p className="text-sm font-medium text-muted-foreground">{dateLongue(maintenant)}</p>
-      <h1 className="titre-page text-balance">
-        {nom ? `${salutation(maintenant)}, ${nom}` : salutation(maintenant)}
-      </h1>
+    <header className="space-y-1.5">
+      <h1 className="titre-page text-balance text-3xl">{titre}</h1>
+      <p className="text-sm text-muted-foreground first-letter:uppercase">{dateLongue(maintenant)}</p>
     </header>
   );
 }

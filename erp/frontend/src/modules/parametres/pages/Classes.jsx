@@ -1,13 +1,15 @@
 import RessourceCrud from '../components/RessourceCrud';
+import { classeCourte } from '@/lib/classe';
 
 const CONFIG_CLASSES = {
   ressource: 'classes',
+  filtres: [{ cle: 'annee_libelle', label: 'Année' }, { cle: 'parcours_code', label: 'Niveau' }],
   titre: 'Classes',
   description: 'Une classe par niveau et par année : rattachée au portail en L1, à une filière ensuite.',
   libelleNouveau: 'Nouvelle classe',
   libelleLigne: (c) => c.libelle ?? 'la classe',
   colonnes: [
-    { key: 'libelle', label: 'Classe' },
+    { key: 'libelle', label: 'Classe', render: (c) => classeCourte(c.libelle) },
     { key: 'parcours_code', label: 'Niveau' },
     { key: 'annee_libelle', label: 'Année' },
   ],

@@ -9,6 +9,7 @@ import * as api from '../api';
 import { bilanEnseignements, heuresSeances, prochainesSeances, regrouperMutualisees } from './calculs';
 import { INDISPONIBLE, quatorzeJours } from './commun';
 import EnTeteAccueil from './EnTeteAccueil';
+import FriseSemaine from './FriseSemaine';
 import LigneSeance from './LigneSeance';
 import ListeCarte from './ListeCarte';
 
@@ -35,6 +36,8 @@ export default function AccueilEnseignant() {
   const documents = useQuery({ queryKey: ['moi', 'documents'], queryFn: api.mesDocuments });
 
   const bilan = bilanEnseignements(affectations.data);
+  const [an, mois, jour] = semaine.debut.split('-').map(Number);
+  const lundi = new Date(an, mois - 1, jour);
   const prochaines = prochainesSeances(regrouperMutualisees(seancesAVenir.data), maintenant);
 
   return (
@@ -50,24 +53,32 @@ export default function AccueilEnseignant() {
         <Indicateur libelle="Documents déposés" icone={FileText} lien="/moi/documents"
           {...selon(documents, (d) => ({ valeur: String(d.length) }))} />
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <ListeCarte titre="Cette semaine" lien="/moi/planning" libelleLien="Emploi du temps" chargement={seancesSemaine.isPending}
+            erreur={seancesSemaine.isError && INDISPONIBLE}
+            vide={(seancesSemaine.data ?? []).length === 0 && 'Aucun cours prévu cette semaine.'}>
+            <FriseSemaine seances={regrouperMutualisees(seancesSemaine.data)} lundi={lundi} maintenant={maintenant} />
+          </ListeCarte>
+        </div>
         <ListeCarte titre="Prochaines séances" lien="/moi/planning" chargement={seancesAVenir.isPending}
           erreur={seancesAVenir.isError && INDISPONIBLE} vide={prochaines.length === 0 && 'Aucune séance dans les 14 prochains jours.'}>
           <ul className="divide-y divide-border">
-            {prochaines.map((s) => <LigneSeance key={s.id} seance={s} detail={s.classes.join(' · ')} />)}
+            {prochaines.map((s) => <LigneSeance key={s.id} seance={s} detail={s.classes.join(', ')} />)}
           </ul>
         </ListeCarte>
+        <div className="lg:col-span-3">
         <ListeCarte titre="Avancement" lien="/moi/enseignements" chargement={affectations.isPending}
           erreur={affectations.isError && INDISPONIBLE} vide={affectations.data?.length === 0 && 'Aucune affectation pour l’instant.'}>
           <ul className="space-y-3">
             {(affectations.data ?? []).map((a) => {
               // Classe et type de séance : un même EC peut être donné dans deux classes, ou en CM et en TD.
-              const precision = [a.classe_libelle, a.type_seance].filter(Boolean).join(' · ');
+              const precision = [a.classe_libelle, a.type_seance].filter(Boolean).join(', ');
               return (
                 <li key={a.id} className="space-y-1.5">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{a.ec_code} — {a.ec_libelle}</p>
+                      <p className="line-clamp-2 font-medium text-foreground sm:truncate">{a.ec_code} — {a.ec_libelle}</p>
                       {precision && <p className="truncate text-xs text-muted-foreground">{precision}</p>}
                     </div>
                     <p className="chiffres shrink-0 text-xs text-muted-foreground">{a.heures_effectuees} / {a.heures_prevues} h</p>
@@ -80,6 +91,7 @@ export default function AccueilEnseignant() {
             })}
           </ul>
         </ListeCarte>
+        </div>
       </div>
     </div>
   );

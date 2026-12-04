@@ -7,7 +7,7 @@ async function connecter(page, identifiant) {
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe', { exact: true }).fill(MDP);
   await page.getByRole('button', { name: 'Se connecter' }).click();
-  await expect(page.getByRole('heading', { name: 'Vos modules' })).toBeVisible();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
 }
 
 async function nouvellePage(browser, identifiant) {
@@ -51,8 +51,12 @@ test('la caisse encaisse un paiement partiel, le reçu se télécharge et le jou
   await expect(page.getByText('Paiement enregistré').first()).toBeVisible();
   await expect(page.getByRole('row', { name: /2026-10/ }).getByText('Payée')).toBeVisible();
 
-  const telechargement = page.waitForEvent('download');
+  // Le reçu s'ouvre d'abord en aperçu, puis se télécharge depuis la fenêtre.
   await page.getByRole('button', { name: /Reçu/ }).first().click();
+  const apercu = page.getByRole('dialog');
+  await expect(apercu.getByTitle(/Aperçu du reçu/)).toBeVisible();
+  const telechargement = page.waitForEvent('download');
+  await apercu.getByRole('button', { name: 'Télécharger' }).click();
   expect((await telechargement).suggestedFilename()).toMatch(/^recu-OP-\d{4}-\d{6}\.pdf$/);
 
   await page.goto('/finance/journal');
@@ -81,7 +85,7 @@ test('le responsable génère la paie du mois et paie la vacation confirmée par
 test("l'étudiant voit son échéancier et sa prochaine échéance", async ({ page }) => {
   await connecter(page, 'etudiant');
   await page.goto('/moi/frais');
-  await expect(page.getByRole('heading', { level: 1, name: 'Mes frais' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Frais de scolarité' })).toBeVisible();
   await expect(page.getByText(/Prochaine échéance/)).toBeVisible();
   await expect(page.getByRole('cell', { name: '2026-10' })).toBeVisible();
 });

@@ -32,7 +32,7 @@ class ProfilMoiTests(TestCase):
     def test_etudiante_avec_sa_classe_sans_l_annee(self):
         inscription = inscrit(self.monde.l1)
         data = self.moi(self.compte(inscription.etudiant.personne))
-        self.assertEqual(data['profil'], 'Étudiante · L1 MIP')
+        self.assertEqual(data['profil'], 'Étudiante, L1 MIP')
         self.assertEqual(data['prenom'], 'Grâce')
         self.assertEqual(data['annee_courante'], '2026-2027')
 
@@ -46,7 +46,7 @@ class ProfilMoiTests(TestCase):
         self.monde.dep.chef = ens
         self.monde.dep.save()
         ReferentClasse.objects.create(enseignant=ens).classes.add(self.monde.l1)
-        self.assertEqual(self.moi(self.compte(ens.personne))['profil'], 'Chef de département · Informatique')
+        self.assertEqual(self.moi(self.compte(ens.personne))['profil'], 'Chef de département, Informatique')
 
     def test_referent_de_classes(self):
         ens = self.enseignant('Nkounkou')

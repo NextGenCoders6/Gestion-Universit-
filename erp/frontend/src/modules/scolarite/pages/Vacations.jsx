@@ -15,6 +15,7 @@ import { TableHistorique, TableVacations } from '@/modules/rh/components/TablesV
 import { heures, montant } from '@/modules/rh/lib/format';
 import SelecteurAnnee from '@/modules/rh/components/SelecteurAnnee';
 import * as api from '../api';
+import { classeCourte } from '@/lib/classe';
 
 const ONGLETS = [['a_confirmer', 'À confirmer'], ['en_cours', 'En cours'], ['confirmee', 'Confirmées'], ['historique', 'Historique']];
 
@@ -27,7 +28,7 @@ function ConfirmerDialog({ ligne, onFermer }) {
     mutationFn: (v) => api.confirmerVacation(ligne.affectation, { heures_retenues: String(v.heures_retenues), motif: v.motif.trim() }),
     onSuccess: (r) => {
       client.invalidateQueries({ queryKey: ['scolarite', 'vacations'] });
-      toast({ title: 'Vacation confirmée', description: `${ligne.enseignant_nom} · ${montant(r.vacation?.montant)}` });
+      toast({ title: 'Vacation confirmée', description: `${ligne.enseignant_nom}, ${montant(r.vacation?.montant)}` });
       onFermer();
     },
     onError: (e) => setErreurs(erreursServeur(e, ['heures_retenues', 'motif'])),
@@ -44,7 +45,7 @@ function ConfirmerDialog({ ligne, onFermer }) {
   const erreur = (n) => erreurs.champs[n] ?? form.formState.errors[n]?.message;
   return (
     <FormModal open onClose={onFermer} title={`Vacation — ${ligne.enseignant_nom}`} confirmLabel="Confirmer la vacation"
-      description={`${ligne.ec_code} · ${ligne.classe_libelle} · ${heures(ligne.heures_effectuees)} faites sur ${heures(ligne.heures_prevues)} prévues, taux ${montant(ligne.taux_horaire)} / h.`}
+      description={`${ligne.ec_code} en ${classeCourte(ligne.classe_libelle)}, ${heures(ligne.heures_effectuees)} faites sur ${heures(ligne.heures_prevues)} prévues, taux ${montant(ligne.taux_horaire)} / h.`}
       onConfirm={form.handleSubmit(valider)} isPending={confirmer.isPending}>
       <div className="space-y-3">
         <Champ nom="heures_retenues" label="Heures retenues" type="number" requis register={form.register} erreur={erreur('heures_retenues')}
@@ -69,7 +70,7 @@ function RetirerDialog({ ligne, onFermer }) {
   });
   return (
     <FormModal open onClose={onFermer} title="Retirer la confirmation ?" confirmLabel="Retirer la confirmation" isDestructive
-      description={`${ligne.enseignant_nom} · ${ligne.ec_code} · ${montant(ligne.vacation?.montant)}`}
+      description={`${ligne.enseignant_nom}, ${ligne.ec_code}, ${montant(ligne.vacation?.montant)}`}
       onConfirm={form.handleSubmit((v) => retirer.mutate(v))} isPending={retirer.isPending}>
       <div className="space-y-3">
         <Champ nom="motif" label="Motif" type="textarea" requis register={form.register}

@@ -11,6 +11,13 @@ const MODULES = [
   ['', 'Tous les modules'], ['parametres', 'Paramètres'], ['scolarite', 'Scolarité'], ['edt', 'Emploi du temps'],
   ['rh', 'Ressources humaines'], ['finance', 'Finance'], ['logistique', 'Logistique'],
 ];
+const LIBELLE_MODULE = Object.fromEntries(MODULES.filter(([v]) => v));
+// « annulation_paiement_paie » → « Annulation paiement paie » : lisible sans connaître les codes internes.
+const libelleAction = (code) => {
+  const t = String(code ?? '').replace(/_/g, ' ');
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+const FMT_DATE = new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 export default function Audit() {
   const [module, setModule] = useState('');
@@ -39,12 +46,12 @@ export default function Audit() {
       </PageHeader>
       <DataTable
         columns={[
-          { key: 'date', label: 'Date', render: (e) => new Date(e.date).toLocaleString('fr-FR') },
+          { key: 'date', label: 'Date', render: (e) => <span className="chiffres whitespace-nowrap">{FMT_DATE.format(new Date(e.date))}</span> },
           { key: 'utilisateur', label: 'Utilisateur' },
-          { key: 'module', label: 'Module' },
-          { key: 'action', label: 'Action' },
+          { key: 'module', label: 'Module', render: (e) => LIBELLE_MODULE[e.module] ?? e.module },
+          { key: 'action', label: 'Action', render: (e) => <span title={e.action}>{libelleAction(e.action)}</span> },
           { key: 'description', label: 'Détail' },
-          { key: 'adresse_ip', label: 'Adresse IP' },
+          { key: 'adresse_ip', label: 'Adresse IP', render: (e) => <span className="chiffres text-muted-foreground">{e.adresse_ip}</span> },
         ]}
         data={requete.data?.results ?? []}
         isLoading={requete.isLoading}

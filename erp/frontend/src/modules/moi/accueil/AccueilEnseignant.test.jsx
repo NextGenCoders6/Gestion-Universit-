@@ -37,7 +37,7 @@ describe('Accueil enseignant', () => {
 
   it('résume séances, heures, classes et documents', async () => {
     rendre();
-    expect(screen.getByRole('heading', { name: 'Bonsoir, MBEMBA Christelle' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Semaine du 16 novembre' })).toBeInTheDocument();
     expect(await screen.findByText('3,5 h')).toBeInTheDocument();
     expect(await screen.findByText('22 h / 76 h')).toBeInTheDocument();
     expect(screen.getByText('2')).toBeInTheDocument();
@@ -71,7 +71,7 @@ describe('Accueil enseignant', () => {
     api.monPlanning.mockResolvedValue([paire(7, 9, 'L1 MIP — 2026-2027'), paire(9, 7, 'L1 INFO — 2026-2027')]);
     rendre();
     expect(await screen.findByText('2 h')).toBeInTheDocument();
-    expect(await screen.findByText('L1 MIP — 2026-2027 · L1 INFO — 2026-2027')).toBeInTheDocument();
+    expect(await screen.findByText('L1 MIP — 2026-2027, L1 INFO — 2026-2027')).toBeInTheDocument();
   });
 
   it('avancement : un même EC dans deux classes se distingue', async () => {
@@ -80,7 +80,7 @@ describe('Accueil enseignant', () => {
       { ...AFFECTATIONS[0], id: 4, classe: 2, classe_libelle: 'L1 BCG — 2026-2027', type_seance: null },
     ]);
     rendre();
-    expect(await screen.findByRole('progressbar', { name: 'Avancement de ALGO1 — L1 MIP — 2026-2027 · CM' })).toBeInTheDocument();
+    expect(await screen.findByRole('progressbar', { name: 'Avancement de ALGO1 — L1 MIP — 2026-2027, CM' })).toBeInTheDocument();
     expect(screen.getByRole('progressbar', { name: 'Avancement de ALGO1 — L1 BCG — 2026-2027' })).toBeInTheDocument();
   });
 

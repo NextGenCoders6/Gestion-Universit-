@@ -281,7 +281,7 @@ class Command(BaseCommand):
         for niveau in (1, 2, 3):
             Tarif.objects.get_or_create(annee=precedente, parcours=Parcours.objects.get(type_parcours='Licence',
                                                                                          niveau=niveau),
-                                        defaults={'montant': Decimal('1200000'), 'nombre_mensualites': 10})
+                                        defaults={'montant': Decimal('1500000'), 'nombre_mensualites': 10})
         # Les L2 INFO de cette année ont fait leur L1 MIP l'an dernier.
         anciens = [i.etudiant for i in self._classe('L2', 'INFO').inscriptions.order_by('pk')]
         inscriptions = [self._inscription(e, l1_mip, 'premiere', date(2025, 10, 1)) for e in anciens]
@@ -495,7 +495,7 @@ class Command(BaseCommand):
         seed_finance.responsable = resp
         seed_finance._paie()
         suivante = AnneeAcademique.objects.get(libelle='2027-2028')
-        for niveau, montant in ((1, '1600000'), (2, '1600000'), (3, '1700000')):
+        for niveau, montant in ((1, '1500000'), (2, '1500000'), (3, '1500000')):
             Tarif.objects.get_or_create(annee=suivante, parcours=Parcours.objects.get(type_parcours='Licence',
                                                                                        niveau=niveau),
                                         defaults={'montant': Decimal(montant), 'nombre_mensualites': 8,

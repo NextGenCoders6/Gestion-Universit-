@@ -31,9 +31,9 @@ describe('Paramètres — Classes', () => {
     api.lister.mockImplementation((ressource) => Promise.resolve(DONNEES[ressource] ?? []));
   });
 
-  it('liste les classes', async () => {
+  it('liste les classes (sans répéter l’année, déjà dans sa colonne)', async () => {
     rendre();
-    expect(await screen.findByText('L1 MIP — 2026-2027')).toBeInTheDocument();
+    expect(await screen.findByText('L1 MIP')).toBeInTheDocument();
   });
 
   it('affiche l’erreur de champ du serveur sous le champ Filière', async () => {

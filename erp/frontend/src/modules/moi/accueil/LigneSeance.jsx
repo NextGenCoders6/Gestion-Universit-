@@ -10,7 +10,7 @@ export default function LigneSeance({ seance, detail }) {
   return (
     <li className="flex items-center gap-3.5 py-3">
       <div className="flex w-12 shrink-0 flex-col items-center rounded-[10px] bg-accent py-1.5 leading-tight">
-        <span className="text-[11px] font-semibold uppercase text-muted-foreground">{jourCourt(debut)}</span>
+        <span className="text-xs font-medium capitalize text-muted-foreground">{jourCourt(debut)}</span>
         <span className="chiffres text-lg font-semibold text-titre">{debut.getDate()}</span>
       </div>
       <div className="min-w-0 flex-1">

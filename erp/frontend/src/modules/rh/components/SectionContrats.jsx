@@ -85,11 +85,11 @@ export default function SectionContrats({ personne, contrats, enseignant }) {
           <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-sm">
             <div>
               <div className="font-medium">
-                {c.type === 'permanent' ? 'Permanent' : 'Vacataire'} · {dateFr(c.date_debut)} → {c.date_fin ? dateFr(c.date_fin) : 'durée indéterminée'}
+                {c.type === 'permanent' ? 'Permanent' : 'Vacataire'}, du {dateFr(c.date_debut)} {c.date_fin ? `au ${dateFr(c.date_fin)}` : 'pour une durée indéterminée'}
               </div>
               <div className="text-xs text-muted-foreground">
                 {c.type === 'permanent' ? `${montant(c.salaire_mensuel)} / mois` : `${montant(c.taux_horaire)} / heure`}
-                {c.rib && ` · RIB ${c.rib}`}{c.numero_secu && ` · Sécu ${c.numero_secu}`}{c.diplome && ` · ${c.diplome}`}
+                {c.rib && `, RIB ${c.rib}`}{c.numero_secu && `, Sécu ${c.numero_secu}`}{c.diplome && `, ${c.diplome}`}
               </div>
             </div>
             <div className="flex items-center gap-2">

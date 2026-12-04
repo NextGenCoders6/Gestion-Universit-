@@ -1,3 +1,4 @@
+import Archives from './pages/Archives';
 import Deliberation from './pages/Deliberation';
 import Etudiants from './pages/Etudiants';
 import FicheEtudiant from './pages/FicheEtudiant';
@@ -12,4 +13,5 @@ export const ROUTES_SCOLARITE = [
   { path: 'deliberation', element: <Deliberation /> },
   { path: 'promotion', element: <Promotion /> },
   { path: 'vacations', element: <Vacations /> },
+  { path: 'archives', element: <Archives /> },
 ];

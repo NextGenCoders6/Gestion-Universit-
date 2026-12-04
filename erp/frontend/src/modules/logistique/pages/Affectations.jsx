@@ -8,6 +8,11 @@ import Champ from '@/components/shared/Champ';
 import ErreurFormulaire from '@/components/shared/ErreurFormulaire';
 import FormModal from '@/components/shared/FormModal';
 import PageHeader from '@/components/shared/PageHeader';
+import BarreFiltres from '@/components/shared/BarreFiltres';
+import ChampRecherche from '@/components/shared/ChampRecherche';
+import Selecteur from '@/components/shared/Selecteur';
+import { useFiltres } from '@/hooks/useFiltres';
+import { contient, egal, optionsDistinctes } from '@/lib/filtrer';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { erreursServeur, messageErreur } from '@/lib/erreurs';
@@ -15,6 +20,8 @@ import * as api from '../api';
 import Formulaire from '../Formulaire';
 import { useEstResponsableLogistique } from '../hooks';
 import { CellulePersonne } from '@/components/shared/AvatarInitiales';
+import { LigneMobile, ListeMobile } from '@/components/shared/ListeMobile';
+import { useEcranEtroit } from '@/hooks/useMediaQuery';
 
 const dateFr = (d) => (d ? new Date(`${d}T00:00:00`).toLocaleDateString('fr-FR') : '—');
 const aujourdhui = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -54,6 +61,8 @@ function NouvelleAffectation({ onFermer, onCree }) {
   );
 }
 
+const FILTRES = { q: '', trajet: '' };
+
 export default function Affectations() {
   const client = useQueryClient();
   const { toast } = useToast();
@@ -63,20 +72,50 @@ export default function Affectations() {
   const liste = useQuery({ queryKey: ['logistique', 'affectations', onglet],
     queryFn: () => api.listerAffectations(onglet === 'actives' ? { actives: 'true', page_size: 200 } : { page_size: 200 }) });
   const rafraichir = () => client.invalidateQueries({ queryKey: ['logistique'] });
-  const lignes = liste.data?.results ?? [];
+  const filtres = useFiltres(FILTRES);
+  const { q, trajet } = filtres.valeurs;
+  const toutes = liste.data?.results ?? [];
+  const lignes = toutes.filter((a) => egal(trajet, a.trajet_nom) && contient(q, `bus ${a.bus_numero}`, a.chauffeur_nom, a.trajet_nom));
+  const etroit = useEcranEtroit();
   return (
     <div className="space-y-4">
       <PageHeader titre="Affectations" description="Un chauffeur, un bus, un trajet : une seule affectation active par bus et par chauffeur.">
         {responsable && <Button onClick={() => setDialogue('nouvelle')}><Plus /> Nouvelle affectation</Button>}
       </PageHeader>
       <Tabs value={onglet} onValueChange={setOnglet}><TabsList><TabsTrigger value="actives">En cours</TabsTrigger><TabsTrigger value="toutes">Toutes</TabsTrigger></TabsList>
-      <TabsContent value={onglet} className="pt-2"><div className="carte overflow-x-auto">
+      <TabsContent value={onglet} className="space-y-3 pt-2">
+      <BarreFiltres actifs={filtres.actifs} nombre={lignes.length} total={toutes.length} onEffacer={filtres.effacer} mot="affectation">
+        <ChampRecherche id="recherche-affectation" className="sm:col-span-2" placeholder="Bus, chauffeur ou trajet"
+          valeur={q} onChange={filtres.changer('q')} />
+        <Selecteur id="filtre-trajet" label="Trajet" vide="Tous" valeur={trajet} onChange={filtres.changer('trajet')}
+          options={optionsDistinctes(toutes, (a) => a.trajet_nom)} />
+      </BarreFiltres>
+      {etroit ? (
+        <ListeMobile vide={filtres.actifs ? 'Aucune affectation ne correspond aux filtres.' : 'Aucune affectation.'}>
+          {lignes.map((a) => (
+            <LigneMobile key={a.id} titre={a.chauffeur_nom} sousTitre={a.trajet_nom}
+              montant={<span className="font-medium">Bus {a.bus_numero}</span>}
+              details={<>
+                <span>{dateFr(a.date_debut)} → {a.date_fin ? dateFr(a.date_fin) : '…'}</span>
+                {a.active && <Badge variant="secondary">en cours</Badge>}{a.a_venir && <Badge variant="outline">à venir</Badge>}
+              </>}
+              actions={(responsable && (a.active || a.a_venir)) ? <>
+                {a.active && <Button size="sm" variant="outline" onClick={() => setDialogue({ terminer: a })}>Terminer</Button>}
+                {a.a_venir && <Button size="sm" variant="ghost" className="text-destructive" onClick={async () => {
+                  try { await api.annulerAffectation(a.id); rafraichir(); toast({ title: 'Affectation annulée' }); }
+                  catch (e) { toast({ title: 'Annulation impossible', description: messageErreur(e), variant: 'destructive' }); }
+                }}>Annuler</Button>}
+              </> : null} />
+          ))}
+        </ListeMobile>
+      ) : (
+      <div className="carte overflow-x-auto">
         <table className="w-full min-w-[40rem] text-sm">
-          <thead className="bg-muted/50 text-xs uppercase tracking-wider text-muted-foreground"><tr>
+          <thead className="bg-muted/50 text-xs font-semibold text-muted-foreground"><tr>
             <th className="px-3 py-2 text-left">Bus</th><th className="px-3 py-2 text-left">Chauffeur</th><th className="px-3 py-2 text-left">Trajet</th><th className="px-3 py-2">Période</th><th className="relative px-2 py-2"><span className="sr-only">Actions</span></th>
           </tr></thead>
           <tbody>
-            {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">Aucune affectation.</td></tr>}
+            {lignes.length === 0 && <tr><td colSpan={5} className="px-3 py-8 text-center text-muted-foreground">{filtres.actifs ? 'Aucune affectation ne correspond aux filtres.' : 'Aucune affectation.'}</td></tr>}
             {lignes.map((a) => (
               <tr key={a.id} className="border-t border-border">
                 <td className="px-3 py-1.5 font-medium">Bus {a.bus_numero}</td><td className="px-3 py-2"><CellulePersonne nom={a.chauffeur_nom} /></td><td className="px-3 py-1.5">{a.trajet_nom}</td>
@@ -92,7 +131,9 @@ export default function Affectations() {
             ))}
           </tbody>
         </table>
-      </div></TabsContent></Tabs>
+      </div>
+      )}
+      </TabsContent></Tabs>
       {dialogue === 'nouvelle' && <NouvelleAffectation onFermer={() => setDialogue(null)}
         onCree={() => { rafraichir(); toast({ title: 'Affectation enregistrée' }); }} />}
       {dialogue?.terminer && <Formulaire titre={`Terminer — Bus ${dialogue.terminer.bus_numero}`} valeurs={{ date_fin: aujourdhui() }} onFermer={() => setDialogue(null)}

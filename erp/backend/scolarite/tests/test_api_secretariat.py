@@ -108,6 +108,20 @@ class InscriptionsTests(Base):
         self.assertEqual(Inscription.objects.get().notes.count(), 1)
         self.assertTrue(JournalAudit.objects.filter(action='inscription').exists())
 
+    def test_reinscription_l_annee_suivante_clot_l_inscription_precedente(self):
+        """Un redoublant réinscrit pour l'année suivante n'a plus d'inscription active sur l'année écoulée."""
+        from core.models import Classe
+        from core.tests import fabriques as f
+        ancienne = inscrit(self.m.l1)
+        suivante = f.annee('2027-2028')
+        l1_suivante = Classe.objects.create(annee=suivante, parcours=self.m.l1.parcours, portail=self.m.mip)
+        r = self.secretariat.post('/api/scolarite/inscriptions/', {
+            'etudiant': ancienne.etudiant.pk, 'classe': l1_suivante.pk, 'type': 'reinscription'}, format='json')
+        self.assertEqual(r.status_code, 201, r.data)
+        ancienne.refresh_from_db()
+        self.assertEqual(ancienne.statut, 'terminee')
+        self.assertEqual(Inscription.objects.get(pk=r.data['id']).statut, 'active')
+
     def test_changement_de_classe_sans_note(self):
         i = inscrit(self.m.l1)
         r = self.secretariat.patch(f'/api/scolarite/inscriptions/{i.pk}/', {'classe': self.m.l2.pk}, format='json')
